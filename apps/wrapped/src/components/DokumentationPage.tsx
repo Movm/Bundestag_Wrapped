@@ -18,7 +18,7 @@ export function DokumentationPage() {
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
-    headline: `${surface.title} – Methodik und Dokumentation`,
+    headline: `${surface.title}: Methodik und Dokumentation`,
     description: PAGE_META.documentation.description,
     author: {
       '@type': 'Person',

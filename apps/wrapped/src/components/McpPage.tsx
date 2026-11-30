@@ -15,7 +15,7 @@ const CAN_ASK: { title: string; plain: string; example: string }[] = [
   {
     title: 'Gesetzgebung nachverfolgen',
     plain:
-      'Zeigt den Weg eines Gesetzes — von der Einbringung über die Ausschüsse bis zur Abstimmung.',
+      'Zeigt den Weg eines Gesetzes von der Einbringung über die Ausschüsse bis zur Abstimmung.',
     example: 'Verfolge das Energieeffizienzgesetz von der Einbringung bis zum Beschluss.',
   },
   {
@@ -27,26 +27,26 @@ const CAN_ASK: { title: string; plain: string; example: string }[] = [
   {
     title: 'Reden nach Bedeutung finden',
     plain:
-      'Findet Reden und Passagen nach Sinn — auch wenn du nicht die genauen Worte kennst — und kann dir die neuesten zuerst zeigen.',
-    example: 'Finde Redepassagen zum Windkraft-Ausbau an Land — auch ohne exakten Wortlaut.',
+      'Findet Reden und Passagen nach Sinn, auch wenn du nicht die genauen Worte kennst, und kann dir die neuesten zuerst zeigen.',
+    example: 'Finde Redepassagen zum Windkraft-Ausbau an Land, auch ohne exakten Wortlaut.',
   },
   {
     title: 'Sprache & Rhetorik vergleichen',
     plain:
-      'Vergleicht, wie Parteien und Abgeordnete reden: Ton, Themen und Lieblingswörter — dieselbe Analyse, die Bundestag Wrapped antreibt.',
+      'Vergleicht, wie Parteien und Abgeordnete reden: Ton, Themen und Lieblingswörter. Dieselbe Analyse treibt Bundestag Wrapped an.',
     example: 'Vergleiche SPD und CDU/CSU rhetorisch beim Thema Migration.',
   },
   {
     title: 'Zahlen & Statistik',
     plain:
-      'Zählt und schlüsselt auf — etwa wie oft eine Fraktion etwas eingebracht hat, auch als Zeitreihe.',
+      'Zählt und schlüsselt auf, etwa wie oft eine Fraktion etwas eingebracht hat, auch als Zeitreihe.',
     example: 'Wie viele Kleine Anfragen hat die AfD in dieser Wahlperiode gestellt?',
   },
   {
     title: 'Transparenz',
     plain:
       'Namentliches Abstimmungsverhalten und gemeldete Nebentätigkeiten einzelner Abgeordneter (über Abgeordnetenwatch).',
-    example: 'Wie hat diese Abgeordnete namentlich abgestimmt — und welche Nebentätigkeiten meldet sie?',
+    example: 'Wie hat diese Abgeordnete namentlich abgestimmt, und welche Nebentätigkeiten meldet sie?',
   },
 ];
 

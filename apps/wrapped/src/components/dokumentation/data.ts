@@ -61,7 +61,7 @@ export const quizQuestions: QuizQuestion[] = [
     id: 'speaking',
     question: 'Wie oft würdest du im Bundestag reden?',
     options: [
-      { value: 'often', label: 'So oft wie möglich – ich habe viel zu sagen!' },
+      { value: 'often', label: 'So oft wie möglich, ich habe viel zu sagen!' },
       { value: 'sometimes', label: 'Regelmäßig, aber nur wenn es wichtig ist' },
       { value: 'rarely', label: 'Selten, aber dann ausführlich' },
     ],
@@ -70,8 +70,8 @@ export const quizQuestions: QuizQuestion[] = [
     id: 'length',
     question: 'Wie lang wären deine Reden?',
     options: [
-      { value: 'long', label: 'Ausführlich – jedes Detail zählt' },
-      { value: 'medium', label: 'Normal – auf den Punkt' },
+      { value: 'long', label: 'Ausführlich, jedes Detail zählt' },
+      { value: 'medium', label: 'Normal, auf den Punkt' },
       { value: 'short', label: 'Kurz und präzise' },
     ],
   },
@@ -99,39 +99,39 @@ export function calculateAnimal(answers: Record<string, string>): QuizResult {
   const { speaking, length, interruptions, specialty } = answers;
 
   if (speaking === 'often' && length === 'long') {
-    return { emoji: '🐘', name: 'Elefant', title: 'Wortgewaltige:r Redner:in', reason: 'Du redest viel und ausführlich – ein echtes Schwergewicht im Parlament!' };
+    return { emoji: '🐘', name: 'Elefant', title: 'Wortgewaltige:r Redner:in', reason: 'Du redest viel und ausführlich. Ein echtes Schwergewicht im Parlament!' };
   }
   if (speaking === 'often' && (length === 'medium' || length === 'long')) {
-    return { emoji: '🦅', name: 'Adler', title: 'Parlamentarischer Überflieger', reason: 'Du bist aktiv und präsent – ein Allrounder mit Überblick!' };
+    return { emoji: '🦅', name: 'Adler', title: 'Parlamentarischer Überflieger', reason: 'Du bist aktiv und präsent. Ein Allrounder mit Überblick!' };
   }
   if (specialty === 'expert') {
     return { emoji: '🦉', name: 'Eule', title: 'Themenexpert:in', reason: 'Dein Fachwissen macht dich unersetzlich in Debatten!' };
   }
   if (interruptions === 'give') {
-    return { emoji: '🐺', name: 'Wolf', title: 'Mutiger Einwerfer', reason: 'Du scheust dich nicht, dazwischenzurufen – mutig und direkt!' };
+    return { emoji: '🐺', name: 'Wolf', title: 'Mutiger Einwerfer', reason: 'Du scheust dich nicht, dazwischenzurufen. Mutig und direkt!' };
   }
   if (interruptions === 'receive') {
     return { emoji: '🐻', name: 'Bär', title: 'Standhafter Debattierer', reason: 'Du lässt dich nicht beirren und stehst zu deiner Meinung!' };
   }
   if (length === 'long' && speaking !== 'often') {
-    return { emoji: '🦚', name: 'Pfau', title: 'Eloquente:r Redner:in', reason: 'Wenn du redest, dann richtig – mit Stil und Substanz!' };
+    return { emoji: '🦚', name: 'Pfau', title: 'Eloquente:r Redner:in', reason: 'Wenn du redest, dann richtig: mit Stil und Substanz!' };
   }
   if (speaking === 'often' && length === 'short') {
-    return { emoji: '🐦', name: 'Kolibri', title: 'Präziser Wortführer', reason: 'Viele Beiträge, aber immer auf den Punkt – effizient!' };
+    return { emoji: '🐦', name: 'Kolibri', title: 'Präziser Wortführer', reason: 'Viele Beiträge, aber immer auf den Punkt. Effizient!' };
   }
   if (interruptions === 'avoid' && speaking === 'sometimes') {
-    return { emoji: '🐬', name: 'Delfin', title: 'Diplomatische:r Redner:in', reason: 'Du bist aktiv aber respektvoll – ein echter Teamplayer!' };
+    return { emoji: '🐬', name: 'Delfin', title: 'Diplomatische:r Redner:in', reason: 'Du bist aktiv, aber respektvoll. Ein echter Teamplayer!' };
   }
   if (speaking === 'rarely' && length === 'long') {
-    return { emoji: '🦢', name: 'Schwan', title: 'Bedächtige:r Redner:in', reason: 'Wenige, aber durchdachte Beiträge – Qualität vor Quantität!' };
+    return { emoji: '🦢', name: 'Schwan', title: 'Bedächtige:r Redner:in', reason: 'Wenige, aber durchdachte Beiträge. Qualität vor Quantität!' };
   }
   if (specialty === 'some') {
     return { emoji: '🦊', name: 'Fuchs', title: 'Cleverer Stratege', reason: 'Du kennst deine Themen und setzt sie geschickt ein!' };
   }
   if (speaking === 'rarely') {
-    return { emoji: '🐢', name: 'Schildkröte', title: 'Gründlicher Analyst', reason: 'Du nimmst dir Zeit – wenn du sprichst, ist es durchdacht!' };
+    return { emoji: '🐢', name: 'Schildkröte', title: 'Gründlicher Analyst', reason: 'Du nimmst dir Zeit. Wenn du sprichst, ist es durchdacht!' };
   }
-  return { emoji: '🐝', name: 'Biene', title: 'Fleißige:r Abgeordnete:r', reason: 'Zuverlässig und engagiert – das Parlament braucht dich!' };
+  return { emoji: '🐝', name: 'Biene', title: 'Fleißige:r Abgeordnete:r', reason: 'Zuverlässig und engagiert. Das Parlament braucht dich!' };
 }
 
 export const categories: Category[] = [

@@ -388,7 +388,7 @@ export function buildEditionQuizModel(data: WrappedData, configuration?: Edition
     const partyDetail = topParty ? ` Die meisten Treffer entfielen auf ${topParty.party} (${number.format(topParty.count)}).` : '';
     return question(
       'quiz-youth-language',
-      'Welches Wort aus unserer Jugendwortliste kam im Bundestag am häufigsten vor?',
+      'Welches Wort aus der Jugendwortliste kam im Bundestag am häufigsten vor?',
       words.map(item => item.word),
       winner.word,
       `„${winner.word}“ kommt auf ${number.format(winner.count)} kontextuell bestätigte Treffer.${partyDetail}`,
@@ -428,10 +428,10 @@ export function buildEditionQuizModel(data: WrappedData, configuration?: Edition
       return configuration
         ? question(
           'quiz-signature',
-          `Welches Wort steht ${atParty(signatureParty.party)} auf Platz 1 unserer Liste typischer Wörter?`,
+          `Welches Wort steht ${atParty(signatureParty.party)} auf Platz 1 der Liste typischer Wörter?`,
           signatureParty.signatureWords.map(word => capitalize(word.word)),
           capitalize(winnerWord.word),
-          `„${capitalize(winnerWord.word)}“ liegt vorn. ${theParty(signatureParty.party)} verwendet das Wort ${ratioPhrase(winnerWord.ratio)} wie die übrigen Fraktionen im Schnitt – gemessen pro 1.000 Wörter. Für unsere Rangliste zählt beides: wie häufig ein Wort fällt und wie stark es sich von den anderen Fraktionen abhebt.`,
+          `„${capitalize(winnerWord.word)}“ liegt vorn. ${theParty(signatureParty.party)} verwendet das Wort ${ratioPhrase(winnerWord.ratio)} wie die übrigen Fraktionen im Schnitt, gemessen pro 1.000 Wörter. Für die Rangliste zählt beides: wie häufig ein Wort fällt und wie stark es sich von den anderen Fraktionen abhebt.`,
         )
         : question('quiz-signature', `Welches Wort nutzt ${signatureParty.party} am meisten im Vergleich zu anderen?`, signatureParty.signatureWords.map(word => word.word), winnerWord.word, `„${winnerWord.word}“ ist bei ${signatureParty.party} ${ratio}× häufiger vertreten.`);
     }

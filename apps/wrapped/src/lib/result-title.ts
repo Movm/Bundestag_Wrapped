@@ -16,7 +16,7 @@ const PRO = 'Parlamentsprofi';
 const FIVE_QUESTIONS: readonly ResultTitle[] = [
   { title: EXPLORER, line: 'Der Bundestag hatte ein paar Überraschungen für dich.' },
   { title: EXPLORER, line: 'Ein Treffer. Und ein paar Geschichten fürs nächste Gespräch.' },
-  { title: EYE, line: 'Zwei Treffer – du bist einigen auf die Spur gekommen.' },
+  { title: EYE, line: 'Zwei Treffer. Du bist einigen auf die Spur gekommen.' },
   { title: REGULAR, line: 'Mehr als die Hälfte richtig. Du hast ein Gespür dafür.' },
   { title: PRO, line: 'Fast alles gewusst. Was war bei der einen Frage los?' },
   { title: PRO, line: 'Alles richtig. Du hast doch heimlich die Protokolle gelesen.' },

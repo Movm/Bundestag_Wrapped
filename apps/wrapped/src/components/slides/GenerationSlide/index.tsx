@@ -51,7 +51,7 @@ export function GenerationIntroSlide({ generations }: { generations: GenerationC
     >
       <Display size="lg">Die nächste Generation steht schon am <Mark>Rednerpult.</Mark></Display>
       <motion.p variants={ENTER.rise} className="ds-statement ds-genz-statement">
-        {number.format(generations.speakerCount)} von {number.format(generations.totalSpeakers)} erfassten Abgeordneten mit Redebeiträgen wurden ab {generations.bornFrom} geboren. Sie zählen in unserer Auswertung zur Gen Z.
+        {number.format(generations.speakerCount)} von {number.format(generations.totalSpeakers)} erfassten Abgeordneten mit Redebeiträgen wurden ab {generations.bornFrom} geboren. In dieser Auswertung zählen sie zur Gen Z.
       </motion.p>
       <Dots total={generations.totalSpeakers} highlighted={generations.speakerCount} />
     </Slide>

@@ -120,7 +120,7 @@ export const EndSlide = memo(function EndSlide({ onRestart }: EndSlideProps) {
           {/* Reading mode and reduced motion open on the credits, where the quote has already given way. */}
           {!still && <div className="ds-end__fold" data-open={!credits || undefined}>
             <p className="ds-end__quote ds-end__in" style={delay(0.7)} inert={credits} {...on(shown && !credits)}>
-              Die meisten demokratischen Politiker:innen leisten harte Arbeit für unser Land – unabhängig von ihrer Partei.
+              Die meisten demokratischen Politiker:innen leisten harte Arbeit für dieses Land, unabhängig von ihrer Partei.
             </p>
           </div>}
           <div className="ds-end__fold" data-open={credits || undefined}>
