@@ -31,6 +31,10 @@ on:
       quizConfig:
         description: Repository-relative, reviewed quiz configuration JSON (optional).
         required: false
+      proposePullRequest:
+        description: Preview only. Open a pull request that ships the artifact as the edition's preview data.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -86,6 +90,60 @@ jobs:
           path: ${{ runner.temp }}/wrapped-preview/${{ env.EDITION }}/${{ env.VERSION }}
           if-no-files-found: error
           retention-days: 14
+
+  propose:
+    name: Propose preview data
+    needs: preview
+    if: ${{ github.event_name == 'schedule' || inputs.proposePullRequest }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GHCR_PAT }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: wrapped-edition-${{ env.EDITION }}-${{ env.VERSION }}
+          path: apps/wrapped/public/data/${{ env.EDITION }}/${{ env.VERSION }}
+      - name: Replace the shipped preview
+        run: |
+          set -euo pipefail
+          index=apps/wrapped/public/data/editions.json
+          old=$(jq -r --arg id "$EDITION" '.editions[] | select(.id == $id and .status == "preview") | .manifestUrl | split("/")[3]' "$index")
+          if [[ -z "$old" ]]; then echo "Edition $EDITION has no preview entry"; exit 1; fi
+          if [[ "$old" == "$VERSION" ]]; then echo "$VERSION is already shipped"; exit 1; fi
+          last() { jq -r '.coverage.lastProtocolDate' "apps/wrapped/public/data/$EDITION/$1/manifest.json"; }
+          if [[ "$(last "$old")" == "$(last "$VERSION")" ]]; then
+            echo "No protocol after $(last "$old"); keeping $old"
+            git clean -fdq apps/wrapped/public/data
+            exit 0
+          fi
+          jq --arg id "$EDITION" --arg url "/data/$EDITION/$VERSION/manifest.json" \
+            '(.editions[] | select(.id == $id) | .manifestUrl) = $url' "$index" > "$RUNNER_TEMP/editions.json"
+          mv "$RUNNER_TEMP/editions.json" "$index"
+          git rm -rq "apps/wrapped/public/data/$EDITION/$old"
+          # Tests and scripts read the shipped preview by path.
+          git grep -lF "$old" -- ':!apps/wrapped/public/data' | xargs -r sed -i "s#$old#$VERSION#g"
+      - name: Create reviewed preview-data pull request
+        env:
+          GH_TOKEN: ${{ secrets.GHCR_PAT }}
+        run: |
+          set -euo pipefail
+          git config user.name wrapped-data-bot
+          git config user.email 41898282+github-actions[bot].users.noreply.github.com
+          git add -A apps services
+          git diff --cached --quiet && exit 0
+          branch="automation/wrapped-preview-$EDITION"
+          git switch -C "$branch"
+          coverage=$(jq -r '.coverage | "\(.firstProtocolDate) to \(.lastProtocolDate), \(.protocolCount) protocols"' "apps/wrapped/public/data/$EDITION/$VERSION/manifest.json")
+          git commit -m "chore(data): refresh the Wrapped $EDITION preview to $VERSION"
+          git push --force origin "HEAD:refs/heads/$branch"
+          pr_url=$(gh pr list --head "$branch" --base main --state open --json url --jq '.[0].url')
+          body="Preview data $VERSION from run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Coverage: $coverage."
+          if [[ -z "$pr_url" ]]; then
+            gh pr create --base main --head "$branch" --title "chore(data): refresh the Wrapped $EDITION preview" --body "$body"
+          else
+            gh pr edit "$pr_url" --body "$body"
+          fi
 
   freeze:
     name: Freeze immutable edition
