@@ -32,7 +32,7 @@ export function SpeakerQuizSlide({ speaker, storedAnswer, onQuizAnswer, onComple
     return (
       <Slide shapes="band">
         <Display size="xl">Bereit für die <Mark>Statistiken</Mark>?</Display>
-        <Lead>Lass uns sehen, wie du im Bundestag performt hast.</Lead>
+        <Lead>Mal sehen, wie du im Bundestag performt hast.</Lead>
       </Slide>
     );
   }

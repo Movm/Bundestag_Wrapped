@@ -30,22 +30,22 @@ export const INFO_SLIDES: Record<string, InfoSlideContent> = {
   'info-youth-language': {
     emoji: '🗣️',
     title: 'Jugendsprache trifft Plenarprotokoll.',
-    body: 'Wir haben nach Begriffen aus der Jugendwort-Auswahl gesucht. Zitate zählen mit. Bei mehrdeutigen Wörtern prüfen wir den Zusammenhang.',
+    body: 'Gesucht wurde nach Begriffen aus der Jugendwort-Auswahl. Zitate zählen mit. Bei mehrdeutigen Wörtern entscheidet der Zusammenhang.',
   },
   'info-topics': {
     emoji: '📊',
     title: 'Themen-Analyse',
-    body: 'Wir analysieren die Themen der Reden dieser Edition und machen ihre Schwerpunkte vergleichbar.',
+    body: 'Die Themen der Reden dieser Edition werden ausgewertet, ihre Schwerpunkte vergleichbar gemacht.',
   },
   'info-party-topics': {
     emoji: '',
     title: 'Und die Parteien?',
-    body: 'Jede Fraktion hat ihre eigenen Schwerpunkte. Manche Ergebnisse sind erwartbar – andere vielleicht nicht.',
+    body: 'Jede Fraktion hat ihre eigenen Schwerpunkte. Manche Ergebnisse sind erwartbar, andere vielleicht nicht.',
   },
   'info-signature': {
     emoji: '📊',
     title: 'Was macht ein Wort typisch?',
-    body: 'Es fällt in einer Fraktion häufig – und deutlich häufiger als bei den anderen. Beides zusammen bestimmt den Platz in unserer Liste.',
+    body: 'Es fällt in einer Fraktion häufig und deutlich häufiger als bei den anderen. Beides zusammen bestimmt den Platz in der Liste.',
   },
   'info-speeches': {
     emoji: '🎤',
@@ -65,7 +65,7 @@ export const INFO_SLIDES: Record<string, InfoSlideContent> = {
   'info-tone': {
     emoji: '🎭',
     title: 'Tonfall-Profile',
-    body: 'Jede Fraktion hat einen eigenen sprachlichen Stil. Wir messen sieben Dimensionen – von kooperativ bis fordernd, von lösungsorientiert bis konfrontativ – und fassen sie zu einem Persönlichkeitsprofil zusammen.',
+    body: 'Jede Fraktion hat einen eigenen sprachlichen Stil. Sieben Dimensionen von kooperativ bis fordernd und von lösungsorientiert bis konfrontativ ergeben zusammen ein Persönlichkeitsprofil.',
   },
   'info-gender': {
     emoji: '👩‍💼',
@@ -75,7 +75,7 @@ export const INFO_SLIDES: Record<string, InfoSlideContent> = {
   'info-discriminatory': {
     emoji: '⚠️',
     title: 'Diskriminierende Sprache',
-    body: 'Wir tracken vier Kategorien: fremdenfeindlich (z.B. "Überfremdung"), homophob (z.B. "Genderideologie"), islamophob (z.B. "Islamisierung") und Dog Whistles (z.B. "Remigration"). Aber wie oft verwenden die Parteien diskriminierende oder herablassende Sprache pro 1000 Wörter?',
+    body: 'Erfasst werden vier Kategorien: fremdenfeindlich (z.B. "Überfremdung"), homophob (z.B. "Genderideologie"), islamophob (z.B. "Islamisierung") und Dog Whistles (z.B. "Remigration"). Aber wie oft verwenden die Parteien diskriminierende oder herablassende Sprache pro 1000 Wörter?',
   },
 };
 
@@ -100,7 +100,7 @@ export function resolveInfoSlide(slide: string, context: InfoSlideContext): Info
     const history = context.hasPastWinners ? ' Dazu kommen die Jugendwörter früherer Jahre.' : '';
     return {
       ...content,
-      body: `Wir haben nach${count} Begriffen aus der Jugendwort-Auswahl gesucht.${history} Zitate zählen mit. Bei mehrdeutigen Wörtern prüfen wir den Zusammenhang.`,
+      body: `Gesucht wurde nach${count} Begriffen aus der Jugendwort-Auswahl.${history} Zitate zählen mit. Bei mehrdeutigen Wörtern entscheidet der Zusammenhang.`,
     };
   }
   return content;

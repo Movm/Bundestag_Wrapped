@@ -73,7 +73,7 @@ function MpSearch({ quizUrl }: { quizUrl: (slug: string) => string }) {
         />
       </div>
       <p className="ds-next__hint" aria-live="polite">
-        {searching ? (hits.length ? `${hits.length} Treffer` : 'Niemand gefunden – anderer Name?') : 'Oder gleich loslegen:'}
+        {searching ? (hits.length ? `${hits.length} Treffer` : 'Niemand gefunden. Anderer Name?') : 'Oder gleich loslegen:'}
       </p>
       {hits.length > 0 && (
         <ul className="ds-next__hits">

@@ -29,7 +29,7 @@ export function MusicCreditsSection() {
 
           <div className="bg-wr-card rounded-lg p-4 mb-6">
             <p className="text-sm text-on-muted leading-relaxed">
-              Alle Musiktitel stehen unter Creative-Commons-Lizenzen. Lizenz und Quelle stehen bei jedem Titel; wir spielen jeweils einen Ausschnitt.
+              Alle Musiktitel stehen unter Creative-Commons-Lizenzen. Lizenz und Quelle stehen bei jedem Titel; gespielt wird jeweils ein Ausschnitt.
             </p>
           </div>
 
@@ -106,7 +106,7 @@ export function MusicCreditsSection() {
                   >
                     nckn
                   </a>{' '}
-                  – Lizenz:{' '}
+                  · Lizenz:{' '}
                   <a
                     href="https://creativecommons.org/licenses/by-nc/4.0/"
                     target="_blank"
@@ -139,7 +139,7 @@ export function MusicCreditsSection() {
                   >
                     The-Sacha-Rush
                   </a>{' '}
-                  – Lizenz:{' '}
+                  · Lizenz:{' '}
                   <a
                     href="https://creativecommons.org/publicdomain/zero/1.0/"
                     target="_blank"

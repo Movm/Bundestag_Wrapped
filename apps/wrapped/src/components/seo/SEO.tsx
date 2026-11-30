@@ -29,7 +29,7 @@ export function SEO({
   const siteName = surface.title;
   const fullTitle = title
     ? `${title} | ${siteName}`
-    : `${siteName} – Deine Bundestagsstatistiken`;
+    : `${siteName} · Deine Bundestagsstatistiken`;
 
   const absoluteOgImage = ogImage.startsWith('http')
     ? ogImage

@@ -245,7 +245,7 @@ test('retains speaker answers until restart and uses edition-safe share output',
   await page.getByRole('button', { name: 'Teilen' }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('fixture-speaker-share'))).toBe(JSON.stringify({
     filename: 'bundestag-wrapped-2026-bea-ausgabe-zwei.png',
-    title: 'Bea Ausgabe Zwei – Fixture Wrapped 2026',
+    title: 'Bea Ausgabe Zwei · Fixture Wrapped 2026',
     url: new URL('/2026/wrapped/shared-speaker', page.url()).href,
   }));
 

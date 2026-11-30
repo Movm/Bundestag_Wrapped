@@ -34,15 +34,15 @@ export function BefragungSection() {
           <h4 className="font-medium text-on mb-4">Das Problem</h4>
           <div className="bg-wr-card border border-track rounded-lg p-4 mb-4">
             <p className="text-sm text-on">
-              <strong>Beispiel:</strong> Friedrich Merz hatte ursprünglich 98 "Reden" – aber nur
+              <strong>Beispiel:</strong> Friedrich Merz hatte ursprünglich 98 "Reden", aber nur
               12 davon waren tatsächliche Plenarvorträge. Die restlichen 86 waren Antworten auf
               Abgeordnetenfragen in der Regierungsbefragung.
             </p>
           </div>
           <p className="text-sm text-on-muted">
             Regierungsmitglieder sprechen im Format <code className="px-1.5 py-0.5 bg-wr-card rounded text-xs">Name, Rolle:</code> statt
-            <code className="px-1.5 py-0.5 bg-wr-card rounded text-xs mx-1">Name (Partei):</code> –
-            ohne Session-Erkennung würden alle ihre Beiträge als formelle Reden gezählt.
+            <code className="px-1.5 py-0.5 bg-wr-card rounded text-xs mx-1">Name (Partei):</code>.
+            Ohne Session-Erkennung würden alle ihre Beiträge als formelle Reden gezählt.
           </p>
         </motion.div>
 
@@ -153,9 +153,9 @@ export function BefragungSection() {
                 Top 3 Befragung-Responder
               </div>
               <ol className="text-sm text-on-muted space-y-1">
-                <li>1. Friedrich Merz (CDU/CSU) – 86</li>
-                <li>2. Lars Klingbeil (SPD) – 79</li>
-                <li>3. Frank Schwabe (SPD) – 62</li>
+                <li>1. Friedrich Merz (CDU/CSU): 86</li>
+                <li>2. Lars Klingbeil (SPD): 79</li>
+                <li>3. Frank Schwabe (SPD): 62</li>
               </ol>
             </div>
           </div>

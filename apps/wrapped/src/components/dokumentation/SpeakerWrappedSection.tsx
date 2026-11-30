@@ -43,7 +43,7 @@ export function SpeakerWrappedSection() {
                 </div>
                 <div>
                   <span className="font-medium text-on text-sm">{slide.name}</span>
-                  <span className="text-on-muted text-sm ml-2">– {slide.desc}</span>
+                  <span className="text-on-muted text-sm ml-2">{slide.desc}</span>
                 </div>
               </div>
             ))}

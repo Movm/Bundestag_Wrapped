@@ -251,12 +251,12 @@ export async function shareSpeakerImage(
         if (navigator.canShare?.({ files: [file] })) {
           await navigator.share({
             files: [file],
-            title: `${speakerName} – ${editionTitle}`,
+            title: `${speakerName} · ${editionTitle}`,
             url,
           });
         } else {
           await navigator.share({
-            title: `${speakerName} – ${editionTitle}`,
+            title: `${speakerName} · ${editionTitle}`,
             url,
           });
         }

@@ -36,7 +36,7 @@ export const SPEAKER_CONTENT = {
     title: 'Wort-Quiz',
     fallbackEmoji: '✨',
     fallbackTitle: 'Bereit für die Statistiken?',
-    fallbackSubtitle: 'Lass uns sehen, wie du im Bundestag performt hast.',
+    fallbackSubtitle: 'Mal sehen, wie du im Bundestag performt hast.',
     successEmoji: '🎉',
     successText: 'Richtig!',
     wrongEmoji: '😅',

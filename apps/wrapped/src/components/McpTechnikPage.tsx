@@ -18,7 +18,7 @@ const CAPABILITIES: { title: string; badge: string; purpose: string; tools: stri
     title: 'Dokumente & Protokolle',
     badge: '6 Tools · DIP',
     purpose:
-      'Drucksachen und Plenarprotokolle nach Titel, Typ, Datum, Urheber oder Wahlperiode finden, einzeln abrufen und den Volltext gezielt laden — mit Größencheck vorab, weil Protokolle 50k–200k Tokens umfassen.',
+      'Drucksachen und Plenarprotokolle nach Titel, Typ, Datum, Urheber oder Wahlperiode finden, einzeln abrufen und den Volltext gezielt laden, mit Größencheck vorab, weil Protokolle 50k bis 200k Tokens umfassen.',
     tools: [
       'search_drucksachen',
       'get_drucksache',
@@ -32,42 +32,42 @@ const CAPABILITIES: { title: string; badge: string; purpose: string; tools: stri
     title: 'Vorgänge & Gesetzgebung',
     badge: '4 Tools',
     purpose:
-      'Gesetzgebungsverfahren von der Einbringung bis zum Beschluss verfolgen — als kompakte Timeline mit Beratungen, Ausschüssen, Beschlusstenor und den beteiligten Dokumenten.',
+      'Gesetzgebungsverfahren von der Einbringung bis zum Beschluss verfolgen, als kompakte Timeline mit Beratungen, Ausschüssen, Beschlusstenor und den beteiligten Dokumenten.',
     tools: ['search_vorgaenge', 'get_vorgang', 'search_vorgangspositionen', 'vorgang_timeline'],
   },
   {
     title: 'Personen & Aktivitäten',
     badge: '4 Tools',
     purpose:
-      'Abgeordnete, Ministerinnen und Minister suchen und ihre parlamentarische Arbeit nachvollziehen — Reden, Anfragen und weitere Aktivitäten, gefiltert nach Person, Zeitraum oder Wahlperiode.',
+      'Abgeordnete, Ministerinnen und Minister suchen und ihre parlamentarische Arbeit nachvollziehen: Reden, Anfragen und weitere Aktivitäten, gefiltert nach Person, Zeitraum oder Wahlperiode.',
     tools: ['search_personen', 'get_person', 'search_aktivitaeten', 'get_aktivitaet'],
   },
   {
     title: 'Semantische Suche',
     badge: '4 Tools · KI-Embeddings',
     purpose:
-      'Vektorsuche über Reden und Dokumentabschnitte (Qdrant + Mistral-Embeddings): findet Inhalte nach Bedeutung, auch wenn der genaue Wortlaut unbekannt ist — die DIP-API selbst kann keine Volltextsuche. Ergebnisse nach Relevanz oder Aktualität sortierbar und auf einen Zeitraum eingrenzbar; einzelne Reden strukturiert extrahieren.',
+      'Vektorsuche über Reden und Dokumentabschnitte (Qdrant + Mistral-Embeddings): findet Inhalte nach Bedeutung, auch wenn der genaue Wortlaut unbekannt ist. Die DIP-API selbst kann keine Volltextsuche. Ergebnisse nach Relevanz oder Aktualität sortierbar und auf einen Zeitraum eingrenzbar; einzelne Reden strukturiert extrahieren.',
     tools: ['semantic_search', 'search_speeches', 'search_document_sections', 'extract_speeches'],
   },
   {
     title: 'Sprach- & Rhetorik-Analyse',
     badge: '5 Tools · NLP',
     purpose:
-      'Tonalität, Themenfelder, Partei-Vergleiche und Sprachprofile einzelner Abgeordneter — dieselbe spaCy-Pipeline, die Bundestag Wrapped antreibt: Aggression, Kooperation, Lösungsorientierung, Lieblingswörter.',
+      'Tonalität, Themenfelder, Partei-Vergleiche und Sprachprofile einzelner Abgeordneter mit derselben spaCy-Pipeline, die Bundestag Wrapped antreibt: Aggression, Kooperation, Lösungsorientierung, Lieblingswörter.',
     tools: ['analyze_text', 'analyze_tone', 'classify_topics', 'speaker_profile', 'compare_parties'],
   },
   {
     title: 'Statistik & Zählung',
     badge: '1 Tool',
     purpose:
-      'Treffer zählen und gruppieren, ohne jede Zeile in den Kontext zu laden — Summen, Zeitreihen (pro Monat/Jahr) oder Aufschlüsselungen nach Dokumenttyp, Vorgangstyp oder Fraktion.',
+      'Treffer zählen und gruppieren, ohne jede Zeile in den Kontext zu laden: Summen, Zeitreihen (pro Monat/Jahr) oder Aufschlüsselungen nach Dokumenttyp, Vorgangstyp oder Fraktion.',
     tools: ['count'],
   },
   {
     title: 'Transparenz',
     badge: '6 Tools · Abgeordnetenwatch',
     purpose:
-      'Namentliches Abstimmungsverhalten, gemeldete Nebentätigkeiten und kombinierte Transparenzprofile einzelner Abgeordneter — inklusive Suche nach namentlichen Abstimmungen und aggregierten Ergebnissen. Präfix abgeordnetenwatch_…',
+      'Namentliches Abstimmungsverhalten, gemeldete Nebentätigkeiten und kombinierte Transparenzprofile einzelner Abgeordneter, inklusive Suche nach namentlichen Abstimmungen und aggregierten Ergebnissen. Präfix abgeordnetenwatch_…',
     tools: [
       'search_politicians',
       'voting_record',
@@ -116,11 +116,11 @@ export function McpTechnikPage() {
               MCP · Technische Referenz
             </p>
             <h1 className="ds-display ds-display--lg mb-5">
-              Bundestag-MCP — technische Details
+              Bundestag-MCP: technische Details
             </h1>
             <p className="text-lg text-on-muted leading-relaxed max-w-2xl">
               38 nur-lesende Werkzeuge über <strong className="text-on font-semibold">Streamable HTTP</strong>,
-              ohne Anmeldung. Diese Seite listet den vollständigen Tool-Katalog, die Filter und die Sortierung —
+              ohne Anmeldung. Diese Seite listet den vollständigen Tool-Katalog, die Filter und die Sortierung
               für die Einbindung in eigene MCP-Clients.
             </p>
           </motion.header>
@@ -208,7 +208,7 @@ export function McpTechnikPage() {
                   ruft es einmal auf, statt Werte zu raten.
                 </p>
                 <p className="text-sm text-on-muted leading-relaxed border-l-2 border-wr-pink pl-4">
-                  <strong className="text-on">Achtung — Parteinamen je Ebene:</strong> die Reden-Collection
+                  <strong className="text-on">Achtung, Parteinamen je Ebene:</strong> die Reden-Collection
                   speichert Kurznamen (<code className={code}>GRÜNE</code>), DIP-Tools und{' '}
                   <code className={code}>semantic_search</code> nutzen die langen Namen
                   (<code className={code}>BÜNDNIS 90/DIE GRÜNEN</code>). <code className={code}>CDU/CSU</code>,{' '}
@@ -234,7 +234,7 @@ export function McpTechnikPage() {
               </p>
               <p className="mb-3">
                 <strong className="text-on">Acht Meta-Werkzeuge</strong> für Filter-Discovery, Betrieb &amp;
-                Diagnose — <code className={code}>get_filters</code> für gültige Filterwerte, dazu Größencheck vor
+                Diagnose: <code className={code}>get_filters</code> für gültige Filterwerte, dazu Größencheck vor
                 dem Volltextabruf, Status- und Health-Endpunkte, Cache-Statistik und fertige Client-Konfiguration:
               </p>
               <div className="flex flex-wrap gap-2">

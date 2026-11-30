@@ -234,8 +234,8 @@ export function ZwischenrufeSection() {
                 score = absolute_count × √(total_count)
               </code>
               <p className="text-xs text-on-muted mt-2">
-                Gewichtet sowohl absolute Anzahl als auch Gesamtaktivität –
-                nur Personen mit ≥50 Zwischenrufen werden berücksichtigt.
+                Gewichtet sowohl absolute Anzahl als auch Gesamtaktivität.
+                Nur Personen mit ≥50 Zwischenrufen werden berücksichtigt.
               </p>
             </div>
           </div>

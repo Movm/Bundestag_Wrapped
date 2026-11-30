@@ -147,12 +147,12 @@ export const ShareSlide = memo(function ShareSlide({
           </Lead>
         </div>
         <label className="share-name">
-          <span className="sr-only">Dein Name – wenn du magst</span>
+          <span className="sr-only">Dein Name, wenn du magst</span>
           <input
             type="text"
             value={userName}
             onChange={(e) => setUserName(e.target.value)}
-            placeholder="Dein Name – wenn du magst"
+            placeholder="Dein Name, wenn du magst"
             maxLength={30}
             className="share-name__input"
           />
