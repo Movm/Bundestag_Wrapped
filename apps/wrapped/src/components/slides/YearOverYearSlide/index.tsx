@@ -3,7 +3,7 @@ import { getPartyTone } from '@/lib/party-colors';
 import { TOPIC_BY_ID } from '@/shared/constants/topics';
 import type { TopicRiserContext } from '@/domain/topic-riser-context';
 import { Enter, Slide } from '@/design-system/components/Slide';
-import { Display, FitWord, Lead, Mark, Note } from '@/design-system/components/Type';
+import { Display, FitWord, Lead, Mark } from '@/design-system/components/Type';
 import { ChipCloud, Delta, RankCard } from '@/design-system/components/Data';
 import { PartyBlock, PartyGrid } from '@/design-system/components/PartyBlock';
 
@@ -98,7 +98,7 @@ export function TopicRiserContextSlide({ context }: { context: TopicRiserContext
   const { riser, words, speakers } = context;
   const name = topicName(riser.label);
   return (
-    <Slide shapes="corner" footer={<Note className="ds-note--plate">Verglichen wird der Anteil an den jeweils gesprochenen Wörtern.</Note>}>
+    <Slide shapes="corner">
       <div className="flex flex-col items-start gap-3">
         <Display size="xl">{riser.label === 'wirtschaft' && riser.currentRank === 1
           ? <>It’s the <Mark>Economy</Mark>.</>
