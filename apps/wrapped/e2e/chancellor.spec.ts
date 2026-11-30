@@ -5,7 +5,7 @@ import { installEditionFixtures } from './fixtures';
 import { answerQuiz, expectInlineQuizResult, jumpToSlide, storyStart } from './story-navigation';
 
 // The real section of the 2026 preview, on top of the small fixture edition.
-const chancellor = JSON.parse(readFileSync(new URL('../public/data/2026/preview-2026-11-10-match/wrapped.json', import.meta.url), 'utf8')).chancellor;
+const chancellor = JSON.parse(readFileSync(new URL('../public/data/2026/preview-2026-11-30/wrapped.json', import.meta.url), 'utf8')).chancellor;
 
 const SLIDES = ['intro-chancellor', 'quiz-chancellor', 'reveal-chancellor', 'reveal-chancellor-focus', 'reveal-chancellor-topics'];
 

@@ -1,14 +1,15 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import preview2026 from '../../../../public/data/2026/preview-2026-11-10-match/wrapped.json';
+// The chancellor section of the 2026 preview from 2026-11-10, frozen so data refreshes do not move the expected copy.
+import chancellorFixture from './chancellor.fixture.json';
 import type { ChancellorAnalysis } from '@/generated/wrapped-contract-v1';
 import { ChancellorFocusSlide, ChancellorIntroSlide, ChancellorSplitSlide, ChancellorTopicsSlide } from '.';
 
 // jsdom has no IntersectionObserver; slide entrances (whileInView) need one.
 globalThis.IntersectionObserver ??= class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } root = null; rootMargin = ''; thresholds = []; } as unknown as typeof IntersectionObserver;
 
-const chancellor = (preview2026 as { chancellor: ChancellorAnalysis }).chancellor;
+const chancellor = chancellorFixture as ChancellorAnalysis;
 
 let container: HTMLDivElement;
 let root: Root;
