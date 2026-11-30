@@ -249,12 +249,68 @@ async function getPoliticiansByIds(getJson, ids) {
   );
 }
 
-function getWikidataImageFilename(entity) {
-  const claims = entity?.claims?.P18 ?? [];
-  const claim = claims.find((candidate) => candidate.rank === 'preferred')
-    ?? claims.find((candidate) => candidate.rank !== 'deprecated');
-  const filename = claim?.mainsnak?.datavalue?.value;
-  return typeof filename === 'string' && filename.trim() ? filename.trim() : null;
+function getWikidataImageFilenames(entity) {
+  const claims = (entity?.claims?.P18 ?? []).filter((claim) => claim.rank !== 'deprecated');
+  const ordered = [
+    ...claims.filter((claim) => claim.rank === 'preferred'),
+    ...claims.filter((claim) => claim.rank !== 'preferred'),
+  ];
+  return [...new Set(ordered
+    .map((claim) => claim.mainsnak?.datavalue?.value)
+    .filter((filename) => typeof filename === 'string' && filename.trim())
+    .map((filename) => filename.trim()))];
+}
+
+const MONTHS = {
+  jan: 1, january: 1, januar: 1,
+  feb: 2, february: 2, februar: 2,
+  mar: 3, march: 3, mär: 3, märz: 3,
+  apr: 4, april: 4,
+  may: 5, mai: 5,
+  jun: 6, june: 6, juni: 6,
+  jul: 7, july: 7, juli: 7,
+  aug: 8, august: 8,
+  sep: 9, sept: 9, september: 9,
+  oct: 10, october: 10, okt: 10, oktober: 10,
+  nov: 11, november: 11,
+  dec: 12, december: 12, dez: 12, dezember: 12,
+};
+
+function isoDate(year, month, day) {
+  const y = Number(year);
+  const m = Number(month);
+  const d = Number(day);
+  if (y < 1900 || y > 2100) return null;
+  if (!m) return String(y);
+  if (m < 1 || m > 12) return null;
+  if (!d) return `${y}-${String(m).padStart(2, '0')}`;
+  if (d < 1 || d > 31) return null;
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+// Commons DateTimeOriginal is free text ("2013-01-23 11:19:22", "07.12.2019",
+// "Taken on 2 July 2020", "circa 2010 …"); reduce it to YYYY[-MM[-DD]].
+function normalizeTakenAt(value) {
+  const text = cleanHtmlText(value);
+  if (!text) return null;
+  let match = text.match(/(?<!\d)(\d{4})-(\d{2})(?:-(\d{2}))?(?!\d)/);
+  if (match) return isoDate(match[1], match[2], match[3]);
+  match = text.match(/(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)/);
+  if (match) return isoDate(match[3], match[2], match[1]);
+  match = text.match(/(?<!\d)(?:(\d{1,2})\.?\s+)?([a-zä]+)\.?\s+(\d{4})(?!\d)/i);
+  if (match && MONTHS[match[2].toLowerCase()]) {
+    return isoDate(match[3], MONTHS[match[2].toLowerCase()], match[1]);
+  }
+  match = text.match(/(?<!\d)(\d{4})(?!\d)/);
+  return match ? isoDate(match[1]) : null;
+}
+
+function pickNewestImage(images) {
+  return images.reduce((best, image) => (
+    image.takenAt && (!best.takenAt || image.takenAt.slice(0, 10) > best.takenAt.slice(0, 10))
+      ? image
+      : best
+  ), images[0]);
 }
 
 async function getWikidataImages(qids, requestDelayMs = 250) {
@@ -269,8 +325,8 @@ async function getWikidataImages(qids, requestDelayMs = 250) {
   })));
   const images = new Map();
   for (const entity of bodies.flatMap((body) => Object.values(body.entities ?? {}))) {
-    const filename = getWikidataImageFilename(entity);
-    if (filename) images.set(entity.id, filename);
+    const filenames = getWikidataImageFilenames(entity);
+    if (filenames.length > 0) images.set(entity.id, filenames);
   }
   return images;
 }
@@ -285,19 +341,18 @@ function mapCommonsImage(page) {
   const attributionRequired = metadata.AttributionRequired?.value === 'true';
   const licenseUrl = cleanWikimediaUrl(metadata.LicenseUrl?.value, ['creativecommons.org', 'www.gnu.org']);
   const creditParts = [photographer, 'Wikimedia Commons', license].filter(Boolean);
+  const takenAt = normalizeTakenAt(metadata.DateTimeOriginal?.value);
 
   return {
     url: cleanWikimediaUrl(image.url, ['upload.wikimedia.org']),
     ...(image.thumburl ? {
-      thumbnailUrl: cleanWikimediaUrl(image.thumburl, ['upload.wikimedia.org']),
+      thumbnailUrl: cleanWikimediaUrl(image.thumburl, ['upload.wikimedia.org', 'thumb.wikimedia.org']),
     } : {}),
     sourceUrl: cleanWikimediaUrl(image.descriptionurl, ['commons.wikimedia.org']),
     sourceLabel: 'Wikimedia Commons',
     ...(photographer ? { photographer } : {}),
     credit: creditParts.join(', '),
-    ...(cleanHtmlText(metadata.DateTimeOriginal?.value) ? {
-      takenAt: cleanHtmlText(metadata.DateTimeOriginal.value),
-    } : {}),
+    ...(takenAt ? { takenAt } : {}),
     usageNotice: attributionRequired
       ? `Wikimedia Commons: ${license ?? 'freie Lizenz'}; Namensnennung gemäß Lizenz erforderlich.`
       : `Wikimedia Commons: ${license ?? 'Lizenzhinweise auf der Dateiseite beachten'}.`,
@@ -314,6 +369,23 @@ function labelProfileImage(image, politicianName) {
   };
 }
 
+// Open deletion requests, speedy-deletion tags and unknown authors (which make
+// the required attribution impossible) disqualify a Commons file.
+const BLOCKING_COMMONS_TEMPLATES = [
+  'Template:Delete',
+  'Template:Copyvio',
+  'Template:No permission since',
+  'Template:No source since',
+  'Template:No license since',
+  'Template:Unknown',
+];
+
+function blockingCommonsTemplate(page) {
+  return (page?.templates ?? [])
+    .map((template) => template.title)
+    .find((title) => BLOCKING_COMMONS_TEMPLATES.includes(title)) ?? null;
+}
+
 async function getCommonsImages(filenames, requestDelayMs = 250) {
   const uniqueFilenames = [...new Set(filenames.filter(Boolean))];
   const getJson = createApiClient(requestDelayMs, COMMONS_API_BASE);
@@ -321,9 +393,11 @@ async function getCommonsImages(filenames, requestDelayMs = 250) {
     action: 'query',
     format: 'json',
     formatversion: 2,
-    prop: 'imageinfo',
+    prop: 'imageinfo|templates',
     iiprop: 'url|extmetadata',
     iiurlwidth: 960,
+    tltemplates: BLOCKING_COMMONS_TEMPLATES.join('|'),
+    tllimit: 'max',
     titles: batch.map((filename) => `File:${filename}`).join('|'),
   })));
 
@@ -331,7 +405,18 @@ async function getCommonsImages(filenames, requestDelayMs = 250) {
   for (const page of bodies.flatMap((body) => body.query?.pages ?? [])) {
     const filename = page.title?.replace(/^File:/, '');
     if (!filename) continue;
-    const image = mapCommonsImage(page);
+    const blockingTemplate = blockingCommonsTemplate(page);
+    if (blockingTemplate) {
+      console.warn(`Skipping Commons image ${filename}: tagged with ${blockingTemplate}`);
+      continue;
+    }
+    let image;
+    try {
+      image = mapCommonsImage(page);
+    } catch (error) {
+      console.warn(`Skipping Commons image ${filename}: ${error.message}`);
+      continue;
+    }
     if (image) images.set(filename, image);
   }
   return images;
@@ -501,16 +586,17 @@ async function main() {
   );
   const imageFilenames = [...new Set(
     [...politiciansById.values()]
-      .map((politician) => wikidataImagesByQid.get(politician.qid_wikidata))
-      .filter(Boolean)
+      .flatMap((politician) => wikidataImagesByQid.get(politician.qid_wikidata) ?? [])
   )];
   const commonsImagesByFilename = await getCommonsImages(
     imageFilenames
   );
   const profileImagesByPoliticianId = new Map();
   for (const politician of politiciansById.values()) {
-    const filename = wikidataImagesByQid.get(politician.qid_wikidata);
-    const image = commonsImagesByFilename.get(filename);
+    const candidates = (wikidataImagesByQid.get(politician.qid_wikidata) ?? [])
+      .map((filename) => commonsImagesByFilename.get(filename))
+      .filter(Boolean);
+    const image = candidates.length > 0 ? pickNewestImage(candidates) : null;
     if (image) {
       profileImagesByPoliticianId.set(
         politician.id,
@@ -631,14 +717,17 @@ if (require.main === module) {
 }
 
 module.exports = {
+  blockingCommonsTemplate,
   cleanHtmlText,
   getCommonsImages,
   getAllPages,
   getPoliticiansByIds,
-  getWikidataImageFilename,
+  getWikidataImageFilenames,
   groupByMandate,
   labelProfileImage,
   mapCommonsImage,
+  normalizeTakenAt,
+  pickNewestImage,
   shortPersonKey,
   speakerSlug,
 };
