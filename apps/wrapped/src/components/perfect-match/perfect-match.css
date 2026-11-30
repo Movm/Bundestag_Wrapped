@@ -8,7 +8,8 @@
  * never repaints a box-shadow per frame.
  */
 .pm {
-  display: flex; flex-direction: column; overflow: hidden;
+  /* clip, not hidden: a scroll container would stop the sticky swipe buttons. */
+  display: flex; flex-direction: column; overflow: hidden; overflow: clip;
   padding: calc(5rem + env(safe-area-inset-top, 0px)) var(--mp-pad-right) max(1.5rem, env(safe-area-inset-bottom, 0px)) var(--mp-pad-left);
 }
 .pm::before { content: ''; position: absolute; width: 56vw; max-width: 50rem; aspect-ratio: 1; border-radius: 50%; top: -24vw; right: -16vw; background: #2a1550; }
@@ -123,8 +124,10 @@
 .pm-match__visual > * { position: relative; }
 .pm-match__initials { position: absolute; top: clamp(0.75rem, 1.6vw, 1.25rem); left: clamp(1rem, 2vw, 1.5rem); font-weight: 900; font-stretch: 125%; font-size: clamp(4.5rem, 8vw, 6.5rem); line-height: 0.8; letter-spacing: -0.06em; opacity: 0.35; }
 .pm-match__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-/* The percentage sits on a band of party colour so it stays legible on any photo. */
-.pm-match__visual[data-photo='true']::before { inset: auto 0 0 0; width: 100%; height: 62%; aspect-ratio: auto; border-radius: 0; z-index: 1; background: linear-gradient(to bottom, transparent, var(--pm-party) 62%); }
+/* A light dark scrim at the bottom keeps the white percentage legible on any photo. */
+.pm-match__visual[data-photo='true'] { color: #fff; }
+.pm-match__visual[data-photo='true']::before { inset: auto 0 0 0; width: 100%; height: 45%; aspect-ratio: auto; border-radius: 0; z-index: 1; background: linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.5)); }
+.pm-match__visual[data-photo='true'] .pm-match__pct { text-shadow: 0 2px 12px rgb(0 0 0 / 0.35); }
 .pm-match__visual > :not(.pm-match__photo) { z-index: 2; }
 .pm-match__credit { margin-top: -0.75rem; padding: 0 clamp(0.625rem, 1.4vw, 1.125rem); font-size: 0.6875rem; font-weight: 600; opacity: 0.7; overflow-wrap: anywhere; }
 .pm-match__pct { font-weight: 900; font-stretch: 125%; font-size: clamp(3.5rem, 6vw, 5.5rem); line-height: 0.8; letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
@@ -144,6 +147,35 @@
 .pm-match__reasons li { display: flex; gap: 0.5rem; }
 .pm-match__reasons li::before { content: '→'; flex: none; font-weight: 900; }
 .pm__note { margin: 0; font-size: 0.9375rem; color: var(--mp-muted); }
+
+/* Swipe stack: every card sits in the same grid cell, so the stack is as tall as its tallest card. */
+.pm-swipe__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.pm-swipe__head .pm-result__title, .pm-swipe__head .pm-words__count { font-size: clamp(2.25rem, 6vw, 5rem); }
+.pm-swipe { display: grid; width: 100%; max-width: 24rem; margin-inline: auto; }
+.pm-swipe__slot { grid-area: 1 / 1; display: flex; transform-origin: 50% 100%; }
+.pm-swipe__slot > * { flex: 1; min-width: 0; }
+.pm-swipe__card { position: relative; display: flex; border-radius: 2rem; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pm-swipe__card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.pm-swipe .pm-match { box-shadow: 0 18px 40px rgb(0 0 0 / 0.35); }
+.pm-swipe .pm-match:hover { transform: none; }
+.pm-swipe__rank { position: absolute; top: 1.25rem; right: 1.25rem; z-index: 3; padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--color-wr-ink); color: #fff; font-family: var(--font-mono); font-weight: 700; font-size: 0.9375rem; }
+.pm-swipe__stamp {
+  position: absolute; top: 2.5rem; z-index: 4; padding: 0.25rem 0.875rem; border: 4px solid currentColor; border-radius: 0.75rem; background: rgb(0 0 0 / 0.25);
+  font-weight: 900; font-stretch: 125%; font-size: 2.25rem; line-height: 1; letter-spacing: -0.02em; text-transform: uppercase; pointer-events: none;
+}
+.pm-swipe__stamp--like { left: 1.5rem; color: var(--color-wr-mint); transform: rotate(-14deg); }
+.pm-swipe__stamp--skip { right: 1.5rem; color: var(--color-wr-pink); transform: rotate(14deg); }
+/* Sticky so the buttons stay reachable when the card is taller than the screen. */
+.pm-swipe__buttons { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem); z-index: 5; display: flex; justify-content: center; gap: 1.5rem; margin-top: -2.25rem; pointer-events: none; }
+.pm-swipe__buttons > * { pointer-events: auto; box-shadow: 0 10px 24px rgb(0 0 0 / 0.45); }
+.pm-swipe__btn {
+  display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; border: 3px solid currentColor; background: var(--color-wr-card); cursor: pointer;
+  transition: transform 0.15s var(--ease-wr-out);
+}
+.pm-swipe__btn:active { transform: scale(0.92); }
+.pm-swipe__btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.pm-swipe__btn--skip { color: var(--color-wr-pink); }
+.pm-swipe__btn--like { color: var(--color-wr-mint); }
 
 .pm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pm__stage:focus { outline: none; }

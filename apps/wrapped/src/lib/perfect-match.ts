@@ -64,7 +64,7 @@ export function wordPoints(ratio: number): number {
   return ratio > 0 ? clamp01(Math.log2(ratio) / 3) : 0;
 }
 
-export function scoreMatches(data: MatchData, answers: MatchAnswers, limit = 3): MatchResult[] {
+export function scoreMatches(data: MatchData, answers: MatchAnswers, limit = 10): MatchResult[] {
   const topicIndex = answers.topics.map(id => data.topics.indexOf(id));
   const wordIndex = answers.words.map(word => data.words.findIndex(item => item.word === word)).filter(index => index >= 0);
 
