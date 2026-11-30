@@ -229,6 +229,8 @@
      chips grow into each line and the lines stretch down, type scaling with the cloud. */
   .ds-topic-context > .ds-chips { container-type: size; align-content: stretch; }
   .ds-topic-context > .ds-chips .ds-chip { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(1.25rem, min(9cqh, 7.5cqi), 3.5rem); }
+  /* The filled cloud reaches the corner shape; an outline chip must not let it show through. */
+  .ds-topic-context > .ds-chips .ds-chip--outline { background: var(--surface-bg); }
 }
 .ds-topic-speakers { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .ds-topic-context .ds-topic-speakers .ds-rank { margin-left: 0; padding-block: clamp(0.625rem, 0.4rem + 0.6vw, 0.875rem); gap: clamp(0.875rem, 0.5rem + 1.2vw, 1.5rem); }
