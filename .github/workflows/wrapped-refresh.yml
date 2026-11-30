@@ -68,16 +68,17 @@ jobs:
           pip install https://github.com/explosion/spacy-models/releases/download/de_core_news_lg-3.8.0/de_core_news_lg-3.8.0-py3-none-any.whl
       - name: Validate release inputs
         run: python -c "from noun_analysis.edition.release import validate_release_input; import os; validate_release_input(os.environ['EDITION'], os.environ['FROM'], os.environ['TO'][:10], os.environ['VERSION'])"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Same recipe as a local preview (mentions, youth words, chancellor, gender
+      # check, year-over-year baseline), so the artifact can be shipped as is.
       - name: Download, parse, analyse, and export preview
-        working-directory: services/analysis
         run: |
           set -euo pipefail
-          bundestag-analysis --server "$MCP_SERVER" download ./data --from "$FROM" --to "${TO:0:10}" -w "$WP"
-          bundestag-analysis parse ./data
-          bundestag-analysis analyze ./data -w "$WP" -o ./results -q
           quiz_config=()
           if [[ -n "$QUIZ_CONFIG" ]]; then quiz_config=(--quiz-config "$GITHUB_WORKSPACE/$QUIZ_CONFIG"); fi
-          bundestag-analysis generate-edition --edition "$EDITION" --from "$FROM" --to "$TO" --wahlperiode "$WP" --data-version "$VERSION" --data-dir ./data --results-dir ./results --output "$RUNNER_TEMP/wrapped-preview" "${quiz_config[@]}"
+          node apps/wrapped/scripts/prepare-dev-edition.mjs --edition "$EDITION" --from "$FROM" --to "${TO:0:10}" --wahlperiode "$WP" --version "$VERSION" --server "$MCP_SERVER" --output "$RUNNER_TEMP/wrapped-preview" "${quiz_config[@]}"
       - name: Upload preview artifact
         uses: actions/upload-artifact@v7
         with:

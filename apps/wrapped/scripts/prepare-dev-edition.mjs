@@ -21,12 +21,14 @@ function parseArgs(values) {
     mentions: '',
     generations: '',
     chancellor: '',
+    genderCheck: '',
     signatureConfig: '',
     editionSignatureConfig: '',
     comparisonFrom: '',
     comparisonTo: '',
     comparisonWahlperioden: '',
     comparisonVersion: '',
+    output: '',
   };
   for (let index = 0; index < values.length; index += 2) {
     const key = values[index]
@@ -91,12 +93,14 @@ export function prepareDevEdition(rawArgs = process.argv.slice(2)) {
     options.mentions ||= path.join(appRoot, 'config/2026/mentions.json');
     options.generations ||= 'true';
     options.chancellor ||= 'Friedrich Merz';
+    options.genderCheck ||= path.join(appRoot, 'config/2026/gender-check.json');
     options.signatureConfig ||= path.join(appRoot, 'config/signature-words.json');
     options.editionSignatureConfig ||= path.join(appRoot, 'config/2026/signature-words.json');
     options.comparisonFrom ||= '2025-01-01';
-    options.comparisonTo ||= '2025-10-12';
+    // The year-over-year baseline covers the same calendar period one year earlier.
+    options.comparisonTo ||= `2025${options.to.slice(4)}`;
     options.comparisonWahlperioden ||= '20,21';
-    options.comparisonVersion ||= 'comparison-2025-10-12-signatures-v1';
+    options.comparisonVersion ||= `comparison-${options.comparisonTo}-signatures-v1`;
   }
 
   const executable = analysisExecutable();
@@ -107,7 +111,7 @@ export function prepareDevEdition(rawArgs = process.argv.slice(2)) {
   );
   const dataDir = path.join(workRoot, 'data');
   const resultsDir = path.join(workRoot, 'results');
-  const outputRoot = path.join(appRoot, '.dev-editions');
+  const outputRoot = options.output ? path.resolve(options.output) : path.join(appRoot, '.dev-editions');
   const target = path.join(outputRoot, options.edition, options.version);
   mkdirSync(workRoot, { recursive: true });
 
@@ -170,6 +174,7 @@ export function prepareDevEdition(rawArgs = process.argv.slice(2)) {
   if (options.mentions) editionArgs.push('--mentions', options.mentions);
   if (options.generations === 'true') editionArgs.push('--generations');
   if (options.chancellor) editionArgs.push('--chancellor', options.chancellor);
+  if (options.genderCheck) editionArgs.push('--gender-check', options.genderCheck);
   if (options.signatureConfig) editionArgs.push('--signature-config', options.signatureConfig);
   if (options.editionSignatureConfig) editionArgs.push('--signature-config', options.editionSignatureConfig);
   run(executable, editionArgs);
