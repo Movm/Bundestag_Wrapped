@@ -149,6 +149,31 @@ test('mapCommonsImage creates generic, attributed image metadata', () => {
   assert.equal(cleanHtmlText('<span>Ein&nbsp;Name</span>'), 'Ein Name');
 });
 
+test('mapCommonsImage shortens reuse notices in the author field', () => {
+  const page = (extmetadata) => ({
+    imageinfo: [{
+      url: 'https://upload.wikimedia.org/example.jpg',
+      descriptionurl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+      extmetadata: { LicenseShortName: { value: 'CC BY-SA 4.0' }, ...extmetadata },
+    }],
+  });
+  const notice = 'This image is a work by Wikimedia Commons user C.Suthorn. When reusing, credit me as described below. '.repeat(3);
+
+  const withAttribution = mapCommonsImage(page({
+    Artist: { value: notice },
+    Attribution: { value: 'C.Suthorn / cc-by-sa-4.0 / commons.wikimedia.org (Note the three necessary links.)' },
+  }));
+  assert.equal(withAttribution.photographer, 'C.Suthorn / cc-by-sa-4.0 / commons.wikimedia.org');
+  assert.equal(withAttribution.credit, 'C.Suthorn / cc-by-sa-4.0 / commons.wikimedia.org');
+
+  const withoutAttribution = mapCommonsImage(page({ Artist: { value: notice } }));
+  assert.equal(withoutAttribution.photographer, 'This image is a work by Wikimedia Commons user C.Suthorn');
+  assert.equal(withoutAttribution.credit, 'This image is a work by Wikimedia Commons user C.Suthorn, CC BY-SA 4.0');
+
+  const short = mapCommonsImage(page({ Artist: { value: 'Steffen Prößdorf' }, Attribution: { value: 'Datenquelle: irgendwas' } }));
+  assert.equal(short.credit, 'Steffen Prößdorf, Wikimedia Commons, CC BY-SA 4.0');
+});
+
 test('mapCommonsImage does not repeat Wikimedia Commons in the credit', () => {
   const image = mapCommonsImage({
     imageinfo: [{
