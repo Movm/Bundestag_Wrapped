@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { applyEditionQuizConfiguration, buildEditionQuizModel, pickRiserOptions } from './edition-quiz';
 import edition2025 from '../../public/data/2025/final/wrapped.json';
 import content2025 from '../../public/data/2025/final/content.json';
@@ -389,10 +389,18 @@ describe('edition quiz configuration', () => {
     expect(configured['quiz-bonus']?.correctAnswer).toBe('A');
   });
 
-  it('rejects duplicate, unavailable, and contradictory configuration entries', () => {
+  it('leaves out a group this build cannot produce, so newer data does not break older clients', () => {
+    const generated = buildEditionQuizModel(fixture('Europa', 'Partei A') as never);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const configured = applyEditionQuizConfiguration(generated, { version: 1, groups: [{ id: 'quiz-future' }, { id: 'quiz-topics' }] });
+    expect(Object.keys(configured)).toEqual(['quiz-topics']);
+    expect(warn).toHaveBeenCalledWith('Quiz configuration references unavailable group: quiz-future');
+    warn.mockRestore();
+  });
+
+  it('rejects duplicate and contradictory configuration entries', () => {
     const generated = buildEditionQuizModel(fixture('Europa', 'Partei A') as never);
     expect(() => applyEditionQuizConfiguration(generated, { version: 1, groups: [{ id: 'quiz-topics' }, { id: 'quiz-topics' }] })).toThrow('duplicate group ID');
-    expect(() => applyEditionQuizConfiguration(generated, { version: 1, groups: [{ id: 'quiz-missing' }] })).toThrow('unavailable group');
     expect(() => applyEditionQuizConfiguration(generated, { version: 1, groups: [{ id: 'quiz-bonus', question: { id: 'quiz-bonus', type: 'prediction', question: 'Bonus?', options: ['A', 'B', 'C', 'D'], correctAnswer: 'Z', explanation: 'Testdaten' } }] })).toThrow('matching correct answer');
   });
 
