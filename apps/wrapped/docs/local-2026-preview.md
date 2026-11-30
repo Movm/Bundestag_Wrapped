@@ -36,8 +36,17 @@ node apps/wrapped/scripts/prepare-dev-edition.mjs \
   --version preview-2027-10-12 --wahlperiode 21
 ```
 
+This script is the single recipe for an edition: the `Build Wrapped edition`
+workflow (`.github/workflows/wrapped-refresh.yml`) runs it too, with
+`--output` pointing outside the app. Its weekly run, and a manual preview run
+with `proposePullRequest`, opens the pull request
+`automation/wrapped-preview-<edition>`: the new data version, the
+`editions.json` switch, the old preview folder removed and every path that
+named it updated. Weeks without a new protocol open nothing. Merging ships the
+data; nothing else is needed.
+
 The 2026 preparation step creates a local 2025 baseline for the same calendar
-period (January 1 through October 12, using WP20 and WP21) and stores the result
+period (January 1 through the cutoff, using WP20 and WP21) and stores the result
 in the optional `yearOverYear` block of `wrapped.json`. It contains topic and
 word rank movements plus youth-language counts. The comparison records the
 exact baseline edition and period, so future editions do not silently change
