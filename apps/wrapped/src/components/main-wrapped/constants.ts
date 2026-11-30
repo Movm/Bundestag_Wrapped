@@ -112,9 +112,10 @@ export const SLIDES = [
   // Share
   'share',
 
-  // Finale: "Das war …", then the thanks and credits
+  // Finale: "Das war …", the MP quiz, Perfect Match (editions with match data), then the thanks and credits
   'outro',
   'next',
+  'match',
   'finale',
 ] as const;
 
