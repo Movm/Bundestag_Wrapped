@@ -7,6 +7,7 @@ import { SpeakerQuizSlide } from './SpeakerQuizSlide';
 import { SpeakerWordsSlide } from './SpeakerWordsSlide';
 import { SpeakerTopicsSlide } from './SpeakerTopicsSlide';
 import { SpeakerShareSlide } from './SpeakerShareSlide';
+import { SpeakerMatchSlide } from './SpeakerMatchSlide';
 
 interface SpeakerSlideRendererProps {
   slide: SpeakerSlideType;
@@ -54,6 +55,9 @@ export const SpeakerSlideRenderer = memo(function SpeakerSlideRenderer({
 
     case 'speaker-topics':
       return <SpeakerTopicsSlide speaker={speaker} />;
+
+    case 'speaker-match':
+      return <SpeakerMatchSlide speaker={speaker} />;
 
     case 'speaker-share':
       return <SpeakerShareSlide speaker={speaker} onRestart={onRestart} />;

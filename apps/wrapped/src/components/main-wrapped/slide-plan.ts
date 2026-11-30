@@ -63,6 +63,7 @@ const STORY_TEMPLATE: readonly (SlideType | StoryGroup)[] = [
   'share',
   'outro',
   'next',
+  'match',
   'finale',
 ];
 
@@ -90,7 +91,9 @@ export function buildActiveSlidePlan(
   moinSpeakers: readonly MoinQuizCandidate[] | null | undefined,
   configuration?: EditionQuizConfiguration,
   hasYearOverYear = false,
+  hasMatch = false,
 ): SlideType[] {
+  const withoutMatch = (slides: SlideType[]) => hasMatch ? slides : slides.filter((slide) => slide !== 'match');
   const groupSlides = (group: StoryGroup): SlideType[] => [
     ...group.slides.flatMap((entry) => {
       if (!isStoryGroup(entry)) return [entry];
@@ -116,16 +119,17 @@ export function buildActiveSlidePlan(
       'share',
       'outro',
       'next',
+      ...(hasMatch ? ['match' as const] : []),
       'finale',
     ]);
   }
-  return once(STORY_TEMPLATE.flatMap((entry) => {
+  return withoutMatch(once(STORY_TEMPLATE.flatMap((entry) => {
     if (!isStoryGroup(entry)) return [entry];
     const available = entry.quiz === 'quiz-moin'
       ? hasAvailableMoinQuiz(moinSpeakers)
       : hasQuiz(model, entry.quiz);
     return available ? groupSlides(entry) : [];
-  }));
+  })));
 }
 
 export function getQuizSlides(slides: readonly SlideType[]): `quiz-${string}`[] {

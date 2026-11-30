@@ -110,3 +110,51 @@ export function scoreMatches(data: MatchData, answers: MatchAnswers, limit = 10)
     };
   });
 }
+
+/** What an MP would answer: their group first, their three strongest topics, the three match words they say most, their own spirit animal. */
+export function mpAnswers(data: MatchData, mp: MatchData['mps'][number]): MatchAnswers {
+  const own = data.parties[mp.party];
+  const strongest = (values: number[]) => values.map((value, index) => [value, index]).filter(([value]) => value > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, index]) => index);
+  return {
+    order: [own, ...data.parties.filter(party => party !== own)],
+    topics: strongest(mp.topics).map(index => data.topics[index]),
+    words: strongest(mp.words).map(index => data.words[index].word),
+    animal: mp.animal >= 0 ? data.animals[mp.animal]?.id ?? null : null,
+  };
+}
+
+export interface MpPerfectMatch {
+  /** Names of the MP's own strongest topics. */
+  topics: string[];
+  match: Pick<MatchResult, 'slug' | 'name' | 'party' | 'pct'>;
+  /** Why the two fit, said about the match (works in any voice). */
+  reasons: string[];
+}
+
+const capitalize = (word: string) => word.charAt(0).toLocaleUpperCase('de-DE') + word.slice(1);
+
+/** An MP's own Perfect Match among everyone else, scored with their own answers. */
+export function mpPerfectMatch(data: MatchData, slug: string): MpPerfectMatch | null {
+  const mp = data.mps.find(entry => entry.slug === slug);
+  if (!mp) return null;
+  const answers = mpAnswers(data, mp);
+  const best = scoreMatches(data, answers, 2).find(result => result.slug !== slug);
+  const other = best && data.mps.find(entry => entry.slug === best.slug);
+  if (!best || !other) return null;
+
+  const reasons: string[] = [];
+  const top = Math.max(...other.topics, 1);
+  const shared = answers.topics.filter(id => other.topics[data.topics.indexOf(id)] / top >= TOPIC_REASON_SHARE).map(topicName);
+  if (shared.length) reasons.push(`Spricht viel über ${LIST.format(shared)}`);
+  const words = answers.words.map(word => ({ word, ratio: other.words[data.words.findIndex(item => item.word === word)] / 10 }));
+  const word = words.reduce<(typeof words)[number] | null>((winner, item) => (item.ratio > (winner?.ratio ?? 0) ? item : winner), null);
+  if (word && word.ratio >= WORD_REASON_RATIO) reasons.push(`Sagt „${capitalize(word.word)}“ ${formatTimes(word.ratio)} so oft`);
+  const animal = other.animal >= 0 ? data.animals[other.animal] : null;
+  if (animal && animal.id === answers.animal) reasons.push(`Gleiches Spirit Animal ${animal.emoji}`);
+
+  return {
+    topics: answers.topics.map(topicName),
+    match: { slug: best.slug, name: best.name, party: best.party, pct: best.pct },
+    reasons,
+  };
+}

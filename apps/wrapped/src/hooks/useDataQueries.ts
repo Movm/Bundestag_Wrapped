@@ -166,14 +166,14 @@ export function useMatchData(options?: { enabled?: boolean }) {
   );
 }
 
-/** Profile photos for a few MPs, keyed by slug; a missing photo is null. */
-export function useSpeakerPortraits(slugs: string[]): Record<string, ProfileImageMetadata | null> {
+/** Profile photos for a few MPs, keyed by slug; a missing photo is null, one still loading undefined. */
+export function useSpeakerPortraits(slugs: string[]): Record<string, ProfileImageMetadata | null | undefined> {
   return useQueries({
     queries: slugs.map(slug => ({
       queryKey: ['speaker-portrait', slug],
       queryFn: async () => speakerPortrait(await loadSpeakerEnrichment(slug)),
       ...STATIC_DATA_OPTIONS,
     })),
-    combine: results => Object.fromEntries(slugs.map((slug, index) => [slug, results[index]?.data ?? null])),
+    combine: results => Object.fromEntries(slugs.map((slug, index) => [slug, results[index]?.isPending ? undefined : results[index]?.data ?? null])),
   });
 }
