@@ -130,8 +130,8 @@ function Portrait({ speaker, name }: { speaker: SpeakerWrapped; name: string }) 
         </div>
         <figcaption>
           {image ? (
-            <a href={image.sourceUrl} target="_blank" rel="noreferrer">
-              Foto: {image.sourceLabel === 'Wikimedia Commons' ? 'Wikimedia' : image.sourceLabel ?? 'Bundestag'} ↗
+            <a href={image.sourceUrl} target="_blank" rel="noreferrer" title={`Foto: ${image.credit}`}>
+              Foto: {image.credit} ↗
             </a>
           ) : 'Kein frei lizenziertes Foto verfügbar'}
         </figcaption>
