@@ -3,13 +3,16 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const {
+  blockingCommonsTemplate,
   cleanHtmlText,
   getAllPages,
   getPoliticiansByIds,
-  getWikidataImageFilename,
+  getWikidataImageFilenames,
   groupByMandate,
   labelProfileImage,
   mapCommonsImage,
+  normalizeTakenAt,
+  pickNewestImage,
   shortPersonKey,
   speakerSlug,
 } = require('./sync-abgeordnetenwatch.cjs');
@@ -72,18 +75,50 @@ test('getPoliticiansByIds batches and de-duplicates politician detail requests',
   assert.equal(politicians.get(51).qid_wikidata, 'Q51');
 });
 
-test('getWikidataImageFilename prefers a preferred P18 claim and ignores deprecated claims', () => {
+test('getWikidataImageFilenames lists preferred P18 claims first and drops deprecated ones', () => {
   const entity = {
     claims: {
       P18: [
         { rank: 'normal', mainsnak: { datavalue: { value: 'Normal.jpg' } } },
+        { rank: 'deprecated', mainsnak: { datavalue: { value: 'Deprecated.jpg' } } },
         { rank: 'preferred', mainsnak: { datavalue: { value: 'Preferred.jpg' } } },
       ],
     },
   };
 
-  assert.equal(getWikidataImageFilename(entity), 'Preferred.jpg');
-  assert.equal(getWikidataImageFilename({ claims: { P18: [{ rank: 'deprecated' }] } }), null);
+  assert.deepEqual(getWikidataImageFilenames(entity), ['Preferred.jpg', 'Normal.jpg']);
+  assert.deepEqual(getWikidataImageFilenames({ claims: { P18: [{ rank: 'deprecated' }] } }), []);
+});
+
+test('normalizeTakenAt reduces Commons date text to ISO dates or years', () => {
+  assert.equal(normalizeTakenAt('2013-01-23 11:19:22'), '2013-01-23');
+  assert.equal(normalizeTakenAt('2013-05-15/16'), '2013-05-15');
+  assert.equal(normalizeTakenAt('07.12.2019'), '2019-12-07');
+  assert.equal(normalizeTakenAt('Taken on 2 July 2020, 13:43:08'), '2020-07-02');
+  assert.equal(normalizeTakenAt('15 July 2021 (according to Exif data)'), '2021-07-15');
+  assert.equal(normalizeTakenAt('März 2018'), '2018-03');
+  assert.equal(normalizeTakenAt('circa 2010 date QS:P,+2010-00-00T00:00:00Z/9,P1480,Q5727902'), '2010');
+  assert.equal(normalizeTakenAt('2009'), '2009');
+  assert.equal(normalizeTakenAt('Unknown date'), null);
+  assert.equal(normalizeTakenAt(''), null);
+});
+
+test('pickNewestImage prefers the newest dated image and falls back to the first', () => {
+  const preferred = { url: 'a', takenAt: '2011-05-11' };
+  const newer = { url: 'b', takenAt: '2021' };
+  const undated = { url: 'c' };
+
+  assert.equal(pickNewestImage([preferred, newer, undated]), newer);
+  assert.equal(pickNewestImage([undated, preferred]), preferred);
+  assert.equal(pickNewestImage([undated, { url: 'd' }]), undated);
+  assert.equal(pickNewestImage([{ url: 'e', takenAt: '2021-06-01' }, newer]).url, 'e');
+});
+
+test('blockingCommonsTemplate flags deletion requests and unknown authors', () => {
+  assert.equal(blockingCommonsTemplate({ templates: [{ title: 'Template:Delete' }] }), 'Template:Delete');
+  assert.equal(blockingCommonsTemplate({ templates: [{ title: 'Template:Unknown' }] }), 'Template:Unknown');
+  assert.equal(blockingCommonsTemplate({ templates: [{ title: 'Template:Information' }] }), null);
+  assert.equal(blockingCommonsTemplate({}), null);
 });
 
 test('mapCommonsImage creates generic, attributed image metadata', () => {
@@ -107,6 +142,7 @@ test('mapCommonsImage creates generic, attributed image metadata', () => {
   assert.equal(image.url, 'https://upload.wikimedia.org/example.jpg');
   assert.equal(image.photographer, 'Erika & Max Mustermann');
   assert.equal(image.alt, 'Porträt von Erika Beispiel.');
+  assert.equal(image.takenAt, '2026-01-02');
   assert.equal(image.license, 'CC BY-SA 4.0');
   assert.equal(image.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0');
   assert.match(image.usageNotice, /Namensnennung/);

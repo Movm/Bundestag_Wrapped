@@ -4,12 +4,12 @@
     "sourceUrl": "https://www.abgeordnetenwatch.de/profile/carsten-becker",
     "license": "CC0 1.0",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
-    "updatedAt": "2026-08-31",
+    "updatedAt": "2026-11-30",
     "politician": {
       "id": 177567,
       "url": "https://www.abgeordnetenwatch.de/profile/carsten-becker",
       "party": "AfD",
-      "bundestagAdministrationId": "11000125",
+      "bundestagAdministrationId": "11005412",
       "yearOfBirth": 1990,
       "education": "Elektroniker für Betriebstechnik",
       "residence": "Saarlouis",
@@ -86,9 +86,28 @@
         "apiUrl": "https://www.abgeordnetenwatch.de/api/v2/sidejobs/20301"
       },
       {
-        "id": 20302,
+        "id": 20295,
+        "title": "Mitglied des Aufsichtsrates (bis 15.05.2025)",
+        "organization": "Beschäftigungs- und Qualifizierungsgesellschaft im Landkreis Saarlouis - Gemeinnützige GmbH",
+        "category": "29228",
+        "categoryLabel": "Funktionen in Unternehmen",
+        "income": null,
+        "incomeLevel": null,
+        "interval": null,
+        "intervalLabel": null,
+        "city": "Saarlouis",
+        "country": "Deutschland",
+        "topics": [
+          "Arbeit und Beschäftigung",
+          "Bildung und Erziehung"
+        ],
+        "dataChangeDate": "2026-01-30",
+        "apiUrl": "https://www.abgeordnetenwatch.de/api/v2/sidejobs/20295"
+      },
+      {
+        "id": 20297,
         "title": "Fraktionsvorsitzender",
-        "organization": "Landkreis Saarlouis",
+        "organization": "Europastadt Saarlouis",
         "category": "29229",
         "categoryLabel": "Funktionen in Körperschaften und Anstalten des öffentlichen Rechts",
         "income": null,
@@ -101,7 +120,7 @@
           "Staat und Verwaltung"
         ],
         "dataChangeDate": "2026-01-30",
-        "apiUrl": "https://www.abgeordnetenwatch.de/api/v2/sidejobs/20302"
+        "apiUrl": "https://www.abgeordnetenwatch.de/api/v2/sidejobs/20297"
       },
       {
         "id": 20294,
@@ -157,100 +176,154 @@
         ],
         "dataChangeDate": "2026-01-30",
         "apiUrl": "https://www.abgeordnetenwatch.de/api/v2/sidejobs/20297"
+      },
+      {
+        "id": 20298,
+        "title": "Mitglied des Verwaltungsrates (bis 15.05.2025)",
+        "organization": "Kreissparkasse Saarlouis",
+        "category": "29229",
+        "categoryLabel": "Funktionen in Körperschaften und Anstalten des öffentlichen Rechts",
+        "income": null,
+        "incomeLevel": null,
+        "interval": null,
+        "intervalLabel": null,
+        "city": "Saarlouis",
+        "country": "Deutschland",
+        "topics": [
+          "Finanzen"
+        ],
+        "dataChangeDate": "2026-01-30",
+        "apiUrl": "https://www.abgeordnetenwatch.de/api/v2/sidejobs/20298"
+      },
+      {
+        "id": 20299,
+        "title": "Stellv. Mitglied des Medienrates",
+        "organization": "Landesmedienanstalt Saarland",
+        "category": "29229",
+        "categoryLabel": "Funktionen in Körperschaften und Anstalten des öffentlichen Rechts",
+        "income": null,
+        "incomeLevel": null,
+        "interval": null,
+        "intervalLabel": null,
+        "city": "Saarbrücken",
+        "country": "Deutschland",
+        "topics": [
+          "Medien"
+        ],
+        "dataChangeDate": "2026-01-30",
+        "apiUrl": "https://www.abgeordnetenwatch.de/api/v2/sidejobs/20299"
+      },
+      {
+        "id": 20302,
+        "title": "Fraktionsvorsitzender",
+        "organization": "Landkreis Saarlouis",
+        "category": "29229",
+        "categoryLabel": "Funktionen in Körperschaften und Anstalten des öffentlichen Rechts",
+        "income": null,
+        "incomeLevel": null,
+        "interval": null,
+        "intervalLabel": null,
+        "city": "Saarlouis",
+        "country": "Deutschland",
+        "topics": [
+          "Staat und Verwaltung"
+        ],
+        "dataChangeDate": "2026-01-30",
+        "apiUrl": "https://www.abgeordnetenwatch.de/api/v2/sidejobs/20302"
       }
     ],
     "votes": {
-      "total": 63,
+      "total": 96,
       "recent": [
         {
-          "id": 665253,
-          "pollId": 6606,
-          "pollLabel": "Sportfördergesetz",
+          "id": 691066,
+          "pollId": 6783,
+          "pollLabel": "Bundeshaushalt 2027",
+          "vote": "no",
+          "reasonNoShow": null,
+          "fraction": "AfD (Bundestag 2025 - 2029)",
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/bundeshaushalt-2027"
+        },
+        {
+          "id": 690067,
+          "pollId": 6782,
+          "pollLabel": "Etat des Kanzleramtes für 2027",
+          "vote": "no_show",
+          "reasonNoShow": null,
+          "fraction": "AfD (Bundestag 2025 - 2029)",
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/etat-des-kanzleramtes-fuer-2027"
+        },
+        {
+          "id": 689149,
+          "pollId": 6754,
+          "pollLabel": "Fortsetzung des Bundeswehreinsatzes SEA GUARDIAN im Mittelmeer",
+          "vote": "no",
+          "reasonNoShow": null,
+          "fraction": "AfD (Bundestag 2025 - 2029)",
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/fortsetzung-des-bundeswehreinsatzes-sea-guardian-im-mittelmeer"
+        },
+        {
+          "id": 688519,
+          "pollId": 6771,
+          "pollLabel": "Reform des Nachrichtendienstrechts",
+          "vote": "no",
+          "reasonNoShow": null,
+          "fraction": "AfD (Bundestag 2025 - 2029)",
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-des-nachrichtendienstrechts"
+        },
+        {
+          "id": 687889,
+          "pollId": 6773,
+          "pollLabel": "Neue Befugnisse des Verfassungsschutzes begrenzen (Änderungsantrag)",
           "vote": "yes",
           "reasonNoShow": null,
           "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/sportfoerdergesetz"
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/neue-befugnisse-des-verfassungsschutzes-begrenzen-aenderungsantrag"
         },
         {
-          "id": 664623,
-          "pollId": 6605,
-          "pollLabel": "Gebäudemodernisierungsgesetz",
-          "vote": "no",
-          "reasonNoShow": null,
-          "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gebaeudemodernisierungsgesetz"
-        },
-        {
-          "id": 663993,
-          "pollId": 6601,
-          "pollLabel": "GKV-Reform",
-          "vote": "no",
-          "reasonNoShow": null,
-          "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gkv-reform"
-        },
-        {
-          "id": 663363,
-          "pollId": 6600,
-          "pollLabel": "Einführung eines allgemeinen Tempolimits",
-          "vote": "no",
-          "reasonNoShow": null,
-          "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-eines-allgemeinen-tempolimits"
-        },
-        {
-          "id": 662733,
-          "pollId": 6598,
-          "pollLabel": "Ukraine zusätzlich militärisch und humanitär unterstützen",
-          "vote": "no",
-          "reasonNoShow": null,
-          "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/ukraine-zusaetzlich-militaerisch-und-humanitaer-unterstuetzen"
-        },
-        {
-          "id": 662007,
-          "pollId": 6575,
-          "pollLabel": "Letzte Verlängerung des Bundeswehreinsatzes im Libanon",
+          "id": 687259,
+          "pollId": 6772,
+          "pollLabel": "Besserer Schutz von Berufsgeheimnissen vor Nachrichtendiensten (Änderungsantrag)",
           "vote": "yes",
           "reasonNoShow": null,
           "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/letzte-verlaengerung-des-bundeswehreinsatzes-im-libanon"
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/besserer-schutz-von-berufsgeheimnissen-vor-nachrichtendiensten-aenderungsantrag"
         },
         {
-          "id": 660997,
-          "pollId": 6566,
-          "pollLabel": "Strengere Regeln bei Vaterschaftsanerkennung",
-          "vote": "abstain",
-          "reasonNoShow": null,
-          "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/strengere-regeln-bei-vaterschaftsanerkennung"
-        },
-        {
-          "id": 660367,
-          "pollId": 6552,
-          "pollLabel": "Neue Emissionsobergrenzen für die Jahre 2031 bis 2040",
+          "id": 686629,
+          "pollId": 6770,
+          "pollLabel": "Kindergeld beim Unterhaltsvorschuss nur zur Hälfte anrechnen",
           "vote": "no",
           "reasonNoShow": null,
           "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/neue-emissionsobergrenzen-fuer-die-jahre-2031-bis-2040"
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/kindergeld-beim-unterhaltsvorschuss-nur-zur-haelfte-anrechnen"
         },
         {
-          "id": 659737,
-          "pollId": 6541,
-          "pollLabel": "Fortsetzung des Bundeswehreinsatzes KFOR im Kosovo",
+          "id": 685999,
+          "pollId": 6755,
+          "pollLabel": "Bundeswehr soll Einsatz im Mittelmeer (EUNAVFOR MED IRINI) verlängern",
           "vote": "no",
           "reasonNoShow": null,
           "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/fortsetzung-des-bundeswehreinsatzes-kfor-im-kosovo"
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/bundeswehr-soll-einsatz-im-mittelmeer-eunavfor-med-irini-verlaengern"
         },
         {
-          "id": 659107,
-          "pollId": 6540,
-          "pollLabel": "Fortsetzung der Bundeswehrbeteiligung an EUFOR ALTHEA in Bosnien und Herzegowina",
+          "id": 685369,
+          "pollId": 6766,
+          "pollLabel": "Reform des Erneuerbare-Energien-Gesetzes",
           "vote": "no",
           "reasonNoShow": null,
           "fraction": "AfD (Bundestag 2025 - 2029)",
-          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/fortsetzung-der-bundeswehrbeteiligung-an-eufor-althea-in-bosnien-und-herzegowina"
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-des-erneuerbare-energien-gesetzes"
+        },
+        {
+          "id": 684739,
+          "pollId": 6767,
+          "pollLabel": "Mehr Geld und bessere Bedingungen für Kitas (Entschließungsantrag)",
+          "vote": "no",
+          "reasonNoShow": null,
+          "fraction": "AfD (Bundestag 2025 - 2029)",
+          "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/mehr-geld-und-bessere-bedingungen-fuer-kitas-entschliessungsantrag"
         }
       ]
     },
