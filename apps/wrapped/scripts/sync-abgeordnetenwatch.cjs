@@ -340,7 +340,11 @@ function mapCommonsImage(page) {
   const license = cleanHtmlText(metadata.LicenseShortName?.value);
   const attributionRequired = metadata.AttributionRequired?.value === 'true';
   const licenseUrl = cleanWikimediaUrl(metadata.LicenseUrl?.value, ['creativecommons.org', 'www.gnu.org']);
-  const creditParts = [photographer, 'Wikimedia Commons', license].filter(Boolean);
+  const creditParts = [
+    photographer,
+    photographer?.includes('Wikimedia Commons') ? null : 'Wikimedia Commons',
+    license,
+  ].filter(Boolean);
   const takenAt = normalizeTakenAt(metadata.DateTimeOriginal?.value);
 
   return {

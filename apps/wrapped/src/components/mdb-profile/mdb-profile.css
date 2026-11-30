@@ -98,7 +98,10 @@
 .mp-portrait__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mp-portrait__initials { font-weight: 900; font-stretch: 125%; font-size: clamp(4rem, 12vw, 8rem); color: var(--mp-muted); }
 .mp-portrait figcaption { position: relative; margin-top: 1.375rem; font-size: 0.8125rem; font-weight: 700; color: var(--mp-muted); }
-.mp-portrait figcaption a { color: inherit; text-decoration: none; }
+.mp-portrait figcaption a {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  overflow-wrap: anywhere; color: inherit; text-decoration: none;
+}
 .mp-portrait figcaption a:hover { color: var(--color-wr-pink); }
 
 /* ── Chapter nav ───────────────────────────────────────────────── */

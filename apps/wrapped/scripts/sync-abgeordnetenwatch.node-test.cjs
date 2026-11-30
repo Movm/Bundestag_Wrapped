@@ -148,3 +148,18 @@ test('mapCommonsImage creates generic, attributed image metadata', () => {
   assert.match(image.usageNotice, /Namensnennung/);
   assert.equal(cleanHtmlText('<span>Ein&nbsp;Name</span>'), 'Ein Name');
 });
+
+test('mapCommonsImage does not repeat Wikimedia Commons in the credit', () => {
+  const image = mapCommonsImage({
+    imageinfo: [{
+      url: 'https://upload.wikimedia.org/example.jpg',
+      descriptionurl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+      extmetadata: {
+        Artist: { value: 'Sandro Halank, Wikimedia Commons' },
+        LicenseShortName: { value: 'CC BY-SA 4.0' },
+      },
+    }],
+  });
+
+  assert.equal(image.credit, 'Sandro Halank, Wikimedia Commons, CC BY-SA 4.0');
+});
