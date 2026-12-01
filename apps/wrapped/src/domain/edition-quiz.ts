@@ -491,6 +491,10 @@ export function buildEditionQuizModel(data: WrappedData, configuration?: Edition
  * Applies an edition's ordered quiz configuration to the data-derived model.
  * A missing configuration intentionally returns the legacy model verbatim: it
  * is the compatibility boundary for the frozen 2025 edition.
+ *
+ * A group this build cannot produce is left out instead of failing: data is
+ * served live, so shipped apps and open tabs meet questions added after their
+ * release. The shipped-editions test keeps every configured group required.
  */
 export function applyEditionQuizConfiguration(
   generated: EditionQuizModel,
@@ -506,7 +510,10 @@ export function applyEditionQuizConfiguration(
     groupIds.add(group.id);
     const baseQuiz = group.question ?? generated[group.id];
     const quiz = baseQuiz && group.text ? { ...baseQuiz, ...group.text } : baseQuiz;
-    if (!quiz) throw new Error(`Quiz configuration references unavailable group: ${group.id}`);
+    if (!quiz) {
+      console.warn(`Quiz configuration references unavailable group: ${group.id}`);
+      continue;
+    }
     if (quiz.id !== group.id) throw new Error(`Quiz question ID must match its group ID: ${group.id}`);
     if (questionIds.has(quiz.id)) throw new Error(`Quiz configuration contains duplicate question ID: ${quiz.id}`);
     questionIds.add(quiz.id);
