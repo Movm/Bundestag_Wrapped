@@ -66,6 +66,11 @@ Canvas-based image generation for social sharing in `src/lib/`:
 - `speaker-share-canvas.ts` - Speaker-specific sharepics
 - `sharepic-configs/` - Per-slide sharepic configurations
 
+## Copy
+
+- **No dashes in copy.** No Gedankenstrich (– or —, nor " - " used as one): use a comma, colon or full stop instead. Title separators use "·", ranges use "bis" (50k bis 200k). Hyphens inside compound words (Jugendwort-Auswahl) are spelling and stay. A lone "–" as a placeholder for a missing value is a symbol, not copy.
+- **No "wir" form.** The app never speaks as "wir"/"uns"/"unser" (no "Wir analysieren …", "unsere Liste", "Lass uns …"). Address the reader with "du" or use neutral/passive phrasing ("Gesucht wurde …", "die Liste"). Exceptions: quoted speeches, word lists in the docs, and the legal pages (Datenschutz, Nutzungsbedingungen), where "wir" is the operator.
+
 ## Jumping to a Slide
 
 `/<edition>#<slideId>` (e.g. `/2026#reveal-drama`) opens the story directly on that slide. `ScrollContainer` reads the hash once on mount, so it also works for the speaker story (`/<edition>/wrapped/<slug>#speaker-quiz`). An unknown id is ignored and the story starts normally.

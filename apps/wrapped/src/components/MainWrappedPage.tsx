@@ -45,11 +45,12 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
   const { isLoading: loading, error, data } = useWrappedData();
   const scrollContainerRef = useRef<ScrollContainerRef>(null);
   const scrollElementRef = useRef<HTMLDivElement>(null);
-  const quizConfiguration = useOptionalEdition()?.content?.quiz;
+  const quizConfiguration = edition?.content?.quiz;
+  const hasMatch = Boolean(edition?.manifest?.assets.match);
   const quizModel = useMemo(() => (data ? buildConfiguredEditionQuizModel(data, quizConfiguration) : {}), [data, quizConfiguration]);
   const activeSlides = useMemo(
-    () => data ? buildActiveSlidePlan(quizModel, data.moinSpeakers, quizConfiguration, Boolean(data.yearOverYear)) : SLIDES,
-    [data, quizModel, quizConfiguration],
+    () => data ? buildActiveSlidePlan(quizModel, data.moinSpeakers, quizConfiguration, Boolean(data.yearOverYear), hasMatch) : SLIDES,
+    [data, quizModel, quizConfiguration, hasMatch],
   );
   const activeQuizSlides = useMemo(() => getQuizSlides(activeSlides), [activeSlides]);
 

@@ -50,7 +50,7 @@ export function DatenschutzPage() {
             </p>
             <p className="mb-3">
               Zur Verbesserung dieser Website nutzen wir Umami, ein datenschutzfreundliches
-              Analysetool. Umami wird von uns selbst gehostet – Ihre Daten verlassen unseren
+              Analysetool. Umami wird von uns selbst gehostet. Ihre Daten verlassen unseren
               Server nicht und werden nicht an Dritte übermittelt.
             </p>
             <p className="mb-2">Umami erfasst folgende anonymisierte Informationen:</p>
@@ -68,8 +68,8 @@ export function DatenschutzPage() {
               Umami verwendet <strong className="text-on">keine Cookies</strong> und speichert
               keine Informationen auf Ihrem Gerät. Es werden keine individuellen Nutzerprofile
               erstellt und kein Tracking über verschiedene Websites hinweg durchgeführt. Ihre
-              IP-Adresse wird zur Länderbestimmung verwendet und danach sofort anonymisiert –
-              sie wird nicht gespeichert.
+              IP-Adresse wird zur Länderbestimmung verwendet und danach sofort anonymisiert und
+              nicht gespeichert.
             </p>
             <p className="mb-4">
               <strong className="text-on">Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO

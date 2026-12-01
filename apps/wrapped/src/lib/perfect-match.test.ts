@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreMatches, wordPoints, type MatchData } from './perfect-match';
+import { mpAnswers, mpPerfectMatch, scoreMatches, wordPoints, type MatchData } from './perfect-match';
 
 const data: MatchData = {
   schemaVersion: 1,
@@ -55,5 +55,25 @@ describe('wordPoints', () => {
     expect(wordPoints(8)).toBe(1);
     expect(wordPoints(20)).toBe(1);
     expect(wordPoints(2)).toBeCloseTo(1 / 3);
+  });
+});
+
+describe('mpPerfectMatch', () => {
+  const twin: MatchData = { ...data, mps: [...data.mps, { slug: 'gruen-2', name: 'Grün Zwei', party: 2, animal: 0, topics: [700, 100, 300], words: [50, 5] }] };
+
+  it('answers for the MP from their own data', () => {
+    expect(mpAnswers(twin, twin.mps[0])).toEqual({ order: ['GRÜNE', 'CDU/CSU', 'SPD', 'DIE LINKE'], topics: ['klima', 'wirtschaft', 'soziales'], words: ['klimaschutz', 'rente'], animal: 'biber' });
+  });
+
+  it('finds someone else and says why in a voice that fits any slide', () => {
+    expect(mpPerfectMatch(twin, 'gruen')).toEqual({
+      topics: ['Klima & Umwelt', 'Wirtschaft', 'Soziales'],
+      match: { slug: 'gruen-2', name: 'Grün Zwei', party: 'GRÜNE', pct: expect.any(Number) },
+      reasons: ['Spricht viel über Klima & Umwelt', 'Sagt „Klimaschutz“ 5× so oft', 'Gleiches Spirit Animal 🦫'],
+    });
+  });
+
+  it('has no match for an MP outside the data', () => {
+    expect(mpPerfectMatch(twin, 'unbekannt')).toBeNull();
   });
 });

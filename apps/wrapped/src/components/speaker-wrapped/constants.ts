@@ -1,12 +1,13 @@
 /**
  * Speaker Wrapped slide configuration
  *
- * 6 slides for individual speaker wrapped experience:
+ * 7 slides for individual speaker wrapped experience:
  * - intro: Welcome with speaker name/party
  * - animal: Spirit animal reveal
  * - quiz: Signature word quiz (one question)
  * - words: Favorite and signature words
  * - topics: Top topics they speak about
+ * - match: Their own Perfect Match (only in editions with match data)
  * - share: Generate sharepic and navigation
  */
 
@@ -16,6 +17,7 @@ export const SPEAKER_SLIDES = [
   'speaker-quiz',
   'speaker-words',
   'speaker-topics',
+  'speaker-match',
   'speaker-share',
 ] as const;
 

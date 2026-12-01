@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback, useState } from 'react';
+import { useRef, useEffect, useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { useSpeakerData } from '@/hooks/useDataQueries';
 import { SpeakerSEO } from '@/components/seo/SpeakerSEO';
@@ -34,7 +34,10 @@ export function SpeakerWrappedPage() {
   const [restartCount, setRestartCount] = useState(0);
   const answerQuiz = useSpeakerQuizStore((state) => state.answerQuiz);
 
-  const sectionIndex = SPEAKER_SLIDES.indexOf(currentSection);
+  // The Perfect Match slide needs the edition's match data.
+  const hasMatch = Boolean(useOptionalEdition()?.manifest?.assets.match);
+  const slides = useMemo<readonly SpeakerSlideType[]>(() => (hasMatch ? SPEAKER_SLIDES : SPEAKER_SLIDES.filter(slide => slide !== 'speaker-match')), [hasMatch]);
+  const sectionIndex = slides.indexOf(currentSection);
 
   // Play sound on section change
   const prevSectionRef = useRef(currentSection);
@@ -110,7 +113,7 @@ export function SpeakerWrappedPage() {
           initialSection={initialSection}
           onSectionChange={handleSectionChange}
         >
-          {SPEAKER_SLIDES.map((slideId, index) => (
+          {slides.map((slideId, index) => (
             <SlideSection key={slideId} id={slideId} forwardBlocked={(slideId === 'speaker-intro' && !introStarted) || (slideId === 'speaker-quiz' && !!data.signatureQuiz && !isQuizAnswered)} active={Math.abs(index - sectionIndex) <= 1}>
               <SpeakerSlideRenderer
                 key={restartCount}

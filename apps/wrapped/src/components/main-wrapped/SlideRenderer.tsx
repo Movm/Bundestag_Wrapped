@@ -25,6 +25,7 @@ import {
   EndSlide,
   OutroSlide,
   NextSlide,
+  MatchSlide,
   RankingMovementSlide,
   SignatureWordMovementSlide,
   TopicRiserContextSlide,
@@ -525,6 +526,9 @@ export const SlideRenderer = memo(function SlideRenderer({
 
     case 'next':
       return <NextSlide />;
+
+    case 'match':
+      return <MatchSlide />;
 
     case 'finale':
       return <EndSlide onRestart={onRestart} />;

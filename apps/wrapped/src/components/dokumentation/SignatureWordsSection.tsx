@@ -205,7 +205,7 @@ export function SignatureWordsSection() {
               </div>
             </div>
             <p className="text-xs text-on-muted mt-3">
-              Ein 16× häufigeres Wort bekommt nur 4× mehr Gewicht – nicht 16×.
+              Ein 16× häufigeres Wort bekommt nur 4× mehr Gewicht, nicht 16×.
               So können seltene aber hochdistinktive Begriffe mithalten.
             </p>
           </div>

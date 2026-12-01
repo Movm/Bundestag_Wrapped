@@ -130,8 +130,8 @@ function Portrait({ speaker, name }: { speaker: SpeakerWrapped; name: string }) 
         </div>
         <figcaption>
           {image ? (
-            <a href={image.sourceUrl} target="_blank" rel="noreferrer">
-              Foto: {image.sourceLabel === 'Wikimedia Commons' ? 'Wikimedia' : image.sourceLabel ?? 'Bundestag'} ↗
+            <a href={image.sourceUrl} target="_blank" rel="noreferrer" title={`Foto: ${image.credit}`}>
+              Foto: {image.credit} ↗
             </a>
           ) : 'Kein frei lizenziertes Foto verfügbar'}
         </figcaption>
@@ -343,7 +343,7 @@ export function MdbProfilePage() {
   const lead = [
     topTopicName ? `${first} redet am meisten über ${topTopicName}` : null,
     signature?.bundestag ? `${topTopicName ? 'und sagt' : `${first} sagt`} „${signature.word}“ ${formatRatio(signature.bundestag)} so oft wie der Bundestag-Durchschnitt` : null,
-  ].filter(Boolean).join(' – ');
+  ].filter(Boolean).join(' ');
   const searchUrl = `${editionPath(surface, 'suche')}?tab=speeches&q=${encodeURIComponent(`"${displayName}"`)}`;
   const quizUrl = editionPath(surface, `abgeordnete/${speaker.slug}/quiz`);
   const longest = Math.max(1, ...speeches.map(speech => speech.words));
@@ -447,7 +447,7 @@ export function MdbProfilePage() {
                 <div className="mp-signature__aside">
                   <p>
                     {formatRatio(signature.bundestag)} häufiger als der Bundestag-Durchschnitt
-                    {signature.party ? ` – und ${formatRatio(signature.party)} häufiger als in der eigenen Fraktion.` : '.'}
+                    {signature.party ? ` und ${formatRatio(signature.party)} häufiger als in der eigenen Fraktion.` : '.'}
                   </p>
                   {quiz && (
                     <Link to={quizUrl} className="mp-btn mp-btn--ink mp-btn--lg">{genitive(first)} Wörter erraten<ArrowIcon /></Link>
@@ -548,7 +548,7 @@ export function MdbProfilePage() {
                   <span className="mp-kicker">{num('reden')} · Reden</span>
                   <h2 id="reden-title" className="mp-h2">So fängt {first} an</h2>
                 </div>
-                <p className="mp-source max-w-[22rem]">Reihenfolge laut Export – Datum und Tagesordnungspunkt fehlen noch in den Rededaten.</p>
+                <p className="mp-source max-w-[22rem]">Reihenfolge laut Export. Datum und Tagesordnungspunkt fehlen noch in den Rededaten.</p>
               </Reveal>
               <ul className="mp-speeches">
                 {speeches.slice(0, 6).map(speech => <Reveal as="li" key={speech.id}><SpeechCard speech={speech} longest={longest} /></Reveal>)}

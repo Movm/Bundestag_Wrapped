@@ -94,7 +94,7 @@ test('completes the fixture journey with a quiz gate, mixed answers, and the act
   await expect(page.locator('[data-slide-id="outro"]').getByRole('heading', { name: /Bundestag\s*Wrapped/i })).toBeVisible();
   await scrollToNextSlide(page, 'outro', 'next');
   const next = page.locator('[data-slide-id="next"]');
-  await expect(next.getByRole('heading', { name: /persönlich/i })).toBeVisible();
+  await expect(next.getByRole('heading', { name: /so ein Wrapped/i })).toBeVisible();
   await expect(next.getByRole('link', { name: 'Alle Abgeordneten' })).toHaveAttribute('href', /\/abgeordnete$/);
   await scrollToNextSlide(page, 'next', 'finale');
   const finale = page.locator('[data-slide-id="finale"]');
@@ -245,7 +245,7 @@ test('retains speaker answers until restart and uses edition-safe share output',
   await page.getByRole('button', { name: 'Teilen' }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('fixture-speaker-share'))).toBe(JSON.stringify({
     filename: 'bundestag-wrapped-2026-bea-ausgabe-zwei.png',
-    title: 'Bea Ausgabe Zwei – Fixture Wrapped 2026',
+    title: 'Bea Ausgabe Zwei · Fixture Wrapped 2026',
     url: new URL('/2026/wrapped/shared-speaker', page.url()).href,
   }));
 

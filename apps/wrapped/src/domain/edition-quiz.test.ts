@@ -33,7 +33,7 @@ describe('buildEditionQuizModel', () => {
 
     expect(buildEditionQuizModel(data as never)['quiz-signature']?.question).toContain('AfD');
     const pinned = buildEditionQuizModel(data as never, { version: 1, groups: [{ id: 'quiz-signature', party: 'SPD' }] })['quiz-signature'];
-    expect(pinned?.question).toBe('Welches Wort steht bei der SPD auf Platz 1 unserer Liste typischer Wörter?');
+    expect(pinned?.question).toBe('Welches Wort steht bei der SPD auf Platz 1 der Liste typischer Wörter?');
     expect(pinned?.correctAnswer).toBe('Bafög');
     expect(pinned?.explanation).toContain('Die SPD verwendet das Wort 1,3-mal so häufig wie die übrigen Fraktionen im Schnitt');
     // the frozen wording stays for editions without a configuration

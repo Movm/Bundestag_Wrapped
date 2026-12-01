@@ -110,12 +110,13 @@ export function MentionRevealSlide({ mention, eyebrow, heading }: { mention: Men
 
 /**
  * What happened, with the source of the facts. With several background lines
- * the first one is the heading ("Die Rettungsversuche blieben erfolglos."),
+ * the first one is the heading ("Timmy war nur der Einstieg."),
  * the rest is the story.
  */
 export function MentionInfoSlide({ mention }: { mention: Mention }) {
   const background = mention.background ?? [];
   const [heading, ...story] = background.length > 1 ? background : [null, ...background];
+  const statement = background.some(line => line.length > 160) ? 'ds-statement ds-statement--long' : 'ds-statement';
   const sources = mention.source ? `${mention.source.includes(';') ? 'Quellen' : 'Quelle'}: ${mention.source}` : null;
   return (
     <Slide shapes={false} footer={sources && <Note className="ds-note--plate">{sources}</Note>}>
@@ -124,7 +125,7 @@ export function MentionInfoSlide({ mention }: { mention: Mention }) {
       </motion.div>
       {heading && <Display size="lg">{heading}</Display>}
       {story.map(line => (
-        <motion.p key={line} variants={ENTER.rise} className="ds-statement">{line}</motion.p>
+        <motion.p key={line} variants={ENTER.rise} className={statement}>{line}</motion.p>
       ))}
     </Slide>
   );

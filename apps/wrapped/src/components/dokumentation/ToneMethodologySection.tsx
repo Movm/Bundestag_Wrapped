@@ -401,11 +401,11 @@ export function ToneMethodologySection() {
           <ul className="space-y-2 text-sm text-on-muted">
             <li className="flex items-start gap-2">
               <span className="text-on-muted mt-0.5">•</span>
-              <span><strong>Adjektive sind bewertend:</strong> "Das ist lächerlich" – direkte Wertung</span>
+              <span><strong>Adjektive sind bewertend:</strong> "Das ist lächerlich" ist eine direkte Wertung</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-on-muted mt-0.5">•</span>
-              <span><strong>Substantive sind rahmend:</strong> "Überfremdung" – setzt Deutungsrahmen</span>
+              <span><strong>Substantive sind rahmend:</strong> "Überfremdung" setzt einen Deutungsrahmen</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-on-muted mt-0.5">•</span>

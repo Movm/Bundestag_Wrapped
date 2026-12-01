@@ -186,4 +186,13 @@ describe('active slide plan', () => {
       'share', 'outro', 'next', 'finale',
     ]);
   });
+
+  it('promotes Perfect Match after the MP quiz only when the edition ships match data', () => {
+    const configuration = { version: 1 as const, groups: [{ id: 'quiz-genz' }] };
+    const model = quizModel(['quiz-genz']);
+    expect(buildActiveSlidePlan(model, [], configuration).slice(-3)).toEqual(['outro', 'next', 'finale']);
+    expect(buildActiveSlidePlan(model, [], configuration, false, true).slice(-4)).toEqual(['outro', 'next', 'match', 'finale']);
+    expect(buildActiveSlidePlan(model, [])).not.toContain('match');
+    expect(buildActiveSlidePlan(model, [], undefined, false, true).slice(-3)).toEqual(['next', 'match', 'finale']);
+  });
 });

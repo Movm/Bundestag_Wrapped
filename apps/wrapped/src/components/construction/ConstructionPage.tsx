@@ -26,9 +26,9 @@ export function ConstructionPage({ previewEditionId }: { previewEditionId: strin
       <a className="bw-site__logo" href="/"><img src={assetUrl('/logo.png')} alt="Bundestag Wrapped" width="160" height="32" /></a>
 
       <motion.main className="bw-site__main" initial="hidden" animate="visible" transition={{ staggerChildren: 0.07 }}>
-        <Display size="hero" level={1} face="wide">Wir bauen <Mark>2026</Mark></Display>
+        <Display size="hero" level={1} face="wide"><Mark>2026</Mark> im Bau</Display>
         <motion.p variants={ENTER.rise} className="bw-site__lead">
-          Die Ausgabe 2025 hat Platz gemacht. Gerade werten wir die Reden aus 2026 aus: Wer am meisten geredet hat,
+          Die Ausgabe 2025 hat Platz gemacht. Gerade werden die Reden aus 2026 ausgewertet: Wer am meisten geredet hat,
           welche Wörter das Jahr geprägt haben und welches Jugendwort es ins Plenum geschafft hat. Bald geht es hier weiter.
         </motion.p>
 

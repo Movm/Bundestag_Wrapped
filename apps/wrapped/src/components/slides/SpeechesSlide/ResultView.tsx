@@ -27,7 +27,7 @@ export const ResultView = memo(function ResultView({ parties }: ResultViewProps)
   return (
     <Slide
       shapes="corner"
-      footer={<Note className="ds-note--plate">Wir unterscheiden zwischen richtigen Reden und weiteren Wortbeiträgen (Fragestunden oder Ähnliches).</Note>}
+      footer={<Note className="ds-note--plate">Richtige Reden und weitere Wortbeiträge (Fragestunden oder Ähnliches) werden getrennt gezählt.</Note>}
     >
       <div className="flex flex-col gap-4">
         <Enter><Eyebrow>Die Reden</Eyebrow></Enter>

@@ -331,16 +331,42 @@ async function getWikidataImages(qids, requestDelayMs = 250) {
   return images;
 }
 
+const MAX_AUTHOR_LENGTH = 200;
+
+// Some Commons "Artist" fields hold a whole reuse notice instead of a name. Then
+// use the author's own "Attribution" line (complete credit), else the notice's
+// first sentence, which names the author.
+function commonsAuthor(metadata) {
+  const artist = cleanHtmlText(metadata.Artist?.value);
+  if (!artist || artist.length <= MAX_AUTHOR_LENGTH) return { photographer: artist, credit: null };
+
+  const attribution = cleanHtmlText(metadata.Attribution?.value)?.replace(/\s*\([^()]*\)$/, '');
+  if (attribution && attribution.length <= MAX_AUTHOR_LENGTH) {
+    return { photographer: attribution, credit: attribution };
+  }
+
+  const firstSentence = artist.match(/^(.{10,}?)[.!?](?:\s|$)/)?.[1];
+  return {
+    photographer: firstSentence && firstSentence.length <= MAX_AUTHOR_LENGTH ? firstSentence : artist,
+    credit: null,
+  };
+}
+
 function mapCommonsImage(page) {
   const image = page?.imageinfo?.[0];
   if (!image?.url || !image.descriptionurl) return null;
 
   const metadata = image.extmetadata ?? {};
-  const photographer = cleanHtmlText(metadata.Artist?.value);
+  const author = commonsAuthor(metadata);
+  const photographer = author.photographer;
   const license = cleanHtmlText(metadata.LicenseShortName?.value);
   const attributionRequired = metadata.AttributionRequired?.value === 'true';
   const licenseUrl = cleanWikimediaUrl(metadata.LicenseUrl?.value, ['creativecommons.org', 'www.gnu.org']);
-  const creditParts = [photographer, 'Wikimedia Commons', license].filter(Boolean);
+  const creditParts = author.credit ? [author.credit] : [
+    photographer,
+    photographer?.includes('Wikimedia Commons') ? null : 'Wikimedia Commons',
+    license,
+  ].filter(Boolean);
   const takenAt = normalizeTakenAt(metadata.DateTimeOriginal?.value);
 
   return {

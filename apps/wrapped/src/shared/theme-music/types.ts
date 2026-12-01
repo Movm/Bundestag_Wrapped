@@ -54,7 +54,7 @@ export const TRACKS = {
   pressure: { path: '/sounds/nyck-caution-pressure.mp3', title: 'PRESSURE!', artist: 'Nyck Caution', license: EPIDEMIC_LICENSE, source: EPIDEMIC },
   'i-still-break': { path: '/sounds/parellite-i-still-break.mp3', title: 'I Still Break', artist: 'Parellite', license: EPIDEMIC_LICENSE, source: EPIDEMIC },
   // Written for the Timmy chapter, made with Suno; the first 55 seconds with a 2 s fade-out.
-  timmy: { path: '/sounds/suno-er-hat-sich-das-nicht-ausgesucht.mp3', title: 'Er hat sich das nicht ausgesucht', artist: 'Eigene Kreation', license: SUNO_TERMS, source: SUNO },
+  timmy: { path: '/sounds/suno-er-hat-sich-das-nicht-ausgesucht.mp3', title: 'Er hat sich das nicht ausgesucht', artist: 'KI-Slop', license: SUNO_TERMS, source: SUNO },
   'take-2': { path: '/sounds/mushkilla-take-2-harrison-first-rework.mp3', title: 'Take 2 (Harrison First Rework)', artist: 'Mushkilla & Harrison First', license: EPIDEMIC_LICENSE, source: EPIDEMIC },
 } as const satisfies Record<string, Track>;
 
@@ -121,7 +121,7 @@ export const TRACK_INFO_DISPLAY_DURATION = 3000; // 3 seconds
 /** The section a slide belongs to, e.g. 'quiz-topics' → 'topics'. */
 export function sectionOfSlide(slideId: string): string {
   // "Das war …" opens the finale and already plays its music; "Weiter" keeps it.
-  if (slideId === 'outro' || slideId === 'next') return 'finale';
+  if (slideId === 'outro' || slideId === 'next' || slideId === 'match') return 'finale';
   return slideId === 'intro' ? 'intro' : slideId.replace(/^(intro|quiz|info|reveal|chart|details)-/, '');
 }
 
