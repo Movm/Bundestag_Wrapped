@@ -6,7 +6,7 @@ import { MpMatchStory } from '@/components/promo/MpMatchStory';
 export function SpeakerMatchSlide({ speaker }: { speaker: SpeakerWrapped }) {
   return (
     <Slide shapes={false}>
-      <MpMatchStory slug={speaker.slug} voice="you" />
+      <MpMatchStory slug={speaker.slug} />
     </Slide>
   );
 }
