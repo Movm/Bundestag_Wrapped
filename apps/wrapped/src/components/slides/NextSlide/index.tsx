@@ -7,8 +7,8 @@ import { editionPath, editionSurface } from '@/edition/surface';
 import { useSpeakerData, useSpeakerIndex } from '@/hooks/useDataQueries';
 import { assetUrl } from '@/lib/site';
 
-/** Chosen by hand: whose Wrapped the finale plays in miniature, and whose Perfect Match follows. */
-export const FINALE_MP = 'alexander-dobrindt';
+/** Chosen by hand: whose Wrapped the finale plays in miniature. */
+const FINALE_MP = 'alexander-dobrindt';
 const DURATIONS = [1900, 1900, 2100] as const;
 
 /** "2.4× häufiger …" in German notation. */
