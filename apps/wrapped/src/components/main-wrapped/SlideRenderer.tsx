@@ -148,7 +148,7 @@ function VocabularySlideWrapper({ phase }: { phase: 'intro' | 'result' }) {
   return <VocabularySlide parties={parties} signatureParty={quizParty} phase={phase} />;
 }
 
-/** Info slides: static text, with the years and counts its sentences name taken from the data. */
+/** Info slides: static text from INFO_SLIDES. */
 function InfoSlideWrapper({ slide }: { slide: string }) {
   return <SlideInfo {...INFO_SLIDES[slide]} slideId={slide} />;
 }
