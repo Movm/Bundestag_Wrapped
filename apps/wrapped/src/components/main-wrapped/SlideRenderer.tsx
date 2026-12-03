@@ -1,9 +1,9 @@
 import { memo } from 'react';
 import { useDebugRender } from '@/hooks/useDebugRender';
 import { buildConfiguredEditionQuizModel, signatureQuizParty, type EditionQuizModel } from '@/domain/edition-quiz';
-import { resolveInfoSlide } from '@/data/info-slides';
+import { INFO_SLIDES } from '@/data/info-slides';
 import { buildTopicRiserContext } from '@/domain/topic-riser-context';
-import { youthGeneration, youthSummary, type YouthGeneration } from '@/domain/youth-words';
+import { currentJugendwort, youthWordStory } from '@/domain/youth-words';
 import { findMention, GTA_MENTION_ID, WHALE_MENTION_ID } from '@/domain/mentions';
 import { times } from '@/lib/german-count';
 import { SLIDES, type SlideType } from './constants';
@@ -150,15 +150,7 @@ function VocabularySlideWrapper({ phase }: { phase: 'intro' | 'result' }) {
 
 /** Info slides: static text, with the years and counts its sentences name taken from the data. */
 function InfoSlideWrapper({ slide }: { slide: string }) {
-  const data = useFullWrappedData();
-  const youth = data?.yearOverYear?.youthLanguage;
-  const youthGen = useYouthGeneration();
-  const content = resolveInfoSlide(slide, {
-    youthWordCount: youth?.words.length,
-    hasPastWinners: Boolean(youth?.pastWinners?.length),
-    youthSummary: slide === 'info-youth-language' && youth ? youthSummary(youth, youthGen) : undefined,
-  });
-  return <SlideInfo {...content} slideId={slide} />;
+  return <SlideInfo {...INFO_SLIDES[slide]} slideId={slide} />;
 }
 
 function SpeechesSlideWrapper({ phase }: { phase: 'intro' | 'result' }) {
@@ -235,14 +227,12 @@ function SignatureWordMovementSlideWrapper() {
   return <SignatureWordMovementSlide analysis={data.yearOverYear} />;
 }
 
-/** Who said the youth words, this year's and earlier ones: Gen Z, older MPs, or both. */
-function useYouthGeneration(): YouthGeneration | null {
-  const data = useFullWrappedData();
-  const youth = data?.yearOverYear?.youthLanguage;
-  const genz = data?.generations?.speakers;
-  if (!youth || !genz?.length) return null;
-  const speakers = [...youth.bySpeaker, ...(youth.pastWinners ?? []).flatMap(item => item.speakers ?? [])];
-  return youthGeneration(speakers, genz);
+/** The story behind the current Jugendwort, where the edition tells one. */
+function YouthWordStorySlideWrapper() {
+  const jugendwort = currentJugendwort(useFullWrappedData()?.yearOverYear?.youthLanguage);
+  const story = jugendwort && youthWordStory(jugendwort.word);
+  if (!story) return null;
+  return <MentionInfoSlide mention={story} />;
 }
 
 function MentionSlideWrapper({ part }: { part: 'intro' | 'info' }) {
@@ -427,7 +417,6 @@ export const SlideRenderer = memo(function SlideRenderer({
     // Info slides - educational context (no data needed, uses INFO_SLIDES constant)
     case 'info-disclaimer':
     case 'info-word-riser':
-    case 'info-youth-language':
     case 'info-topics':
     case 'info-party-topics':
     case 'info-signature':
@@ -456,6 +445,9 @@ export const SlideRenderer = memo(function SlideRenderer({
 
     case 'intro-youth-language':
       return <YouthIntroSlide />;
+
+    case 'info-youth-word':
+      return <YouthWordStorySlideWrapper />;
 
     case 'intro-mention':
       return <MentionSlideWrapper part="intro" />;

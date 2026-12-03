@@ -1,17 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveInfoSlide } from './info-slides';
 import { vocabularyIntro } from './intro-slides';
-
-describe('resolveInfoSlide', () => {
-  it('spells the number of searched Jugendwörter and mentions earlier years only when counted', () => {
-    const body = resolveInfoSlide('info-youth-language', { youthWordCount: 9, hasPastWinners: true }).body;
-    expect(body).toContain('nach neun Begriffen');
-    expect(body).toContain('früherer Jahre');
-    const bare = resolveInfoSlide('info-youth-language', {}).body;
-    expect(bare).not.toMatch(/\d|neun/);
-    expect(bare).not.toContain('früherer');
-  });
-});
 
 describe('vocabularyIntro', () => {
   const party = (name: string, word: string) => ({ party: name, signatureWords: [{ word, ratio: 2 }] }) as never;

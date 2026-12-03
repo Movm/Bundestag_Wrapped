@@ -37,11 +37,11 @@ const STORY_TEMPLATE: readonly (SlideType | StoryGroup)[] = [
   { quiz: 'quiz-drama', slides: ['intro-drama', 'quiz-drama', 'info-drama', 'reveal-drama'] },
   { quiz: 'quiz-discriminatory', slides: ['intro-discriminatory', 'quiz-discriminatory', 'info-discriminatory', 'reveal-discriminatory'] },
   { quiz: 'quiz-common-words', slides: ['intro-common-words', 'quiz-common-words', 'reveal-common-words'] },
-  // One story: who says Jugendwörter? The Gen Z chapter sits between the
-  // question and its answer, so the twist (not the young MPs) lands at the end.
+  // One story: who says Jugendwörter? The story behind the word follows the
+  // question, then the Gen Z chapter.
   {
     quiz: 'quiz-youth-language',
-    slides: ['intro-youth-language', 'quiz-youth-language', GENZ_GROUP, 'info-youth-language'],
+    slides: ['intro-youth-language', 'quiz-youth-language', 'info-youth-word', GENZ_GROUP],
   },
   // Innen- oder Außenkanzler, from the edition's chancellor section.
   {
