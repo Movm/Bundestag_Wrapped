@@ -1,5 +1,3 @@
-import { cardinal } from '@/lib/german-count';
-
 /**
  * Info slide content - educational context shown between quiz and reveal
  */
@@ -26,11 +24,6 @@ export const INFO_SLIDES: Record<string, InfoSlideContent> = {
     emoji: '🔤',
     title: 'Wörter im Jahresvergleich',
     body: 'Verglichen werden häufige Wörter, die in beiden Editionen in der Rangliste vorkommen. Neue Einträge werden getrennt erfasst und zählen nicht automatisch als Aufstieg.',
-  },
-  'info-youth-language': {
-    emoji: '🗣️',
-    title: 'Jugendsprache trifft Plenarprotokoll.',
-    body: 'Gesucht wurde nach Begriffen aus der Jugendwort-Auswahl. Zitate zählen mit. Bei mehrdeutigen Wörtern entscheidet der Zusammenhang.',
   },
   'info-topics': {
     emoji: '📊',
@@ -78,30 +71,3 @@ export const INFO_SLIDES: Record<string, InfoSlideContent> = {
     body: 'Erfasst werden vier Kategorien: fremdenfeindlich (z.B. "Überfremdung"), homophob (z.B. "Genderideologie"), islamophob (z.B. "Islamisierung") und Dog Whistles (z.B. "Remigration"). Aber wie oft verwenden die Parteien diskriminierende oder herablassende Sprache pro 1000 Wörter?',
   },
 };
-
-/** What the edition's data adds to the static info slides (counts). */
-export interface InfoSlideContext {
-  /** Candidates of the Jugendwort lexicon this edition searched for. */
-  youthWordCount?: number;
-  /** Jugendwörter of earlier years are counted too. */
-  hasPastWinners?: boolean;
-  /** What the youth-word chapter found; replaces the method text when present. */
-  youthSummary?: { body: string };
-}
-
-/** The info slide with the numbers its text names filled in from the data. */
-export function resolveInfoSlide(slide: string, context: InfoSlideContext): InfoSlideContent {
-  const content = INFO_SLIDES[slide];
-  if (slide === 'info-youth-language' && context.youthSummary) {
-    return { ...content, eyebrow: null, title: 'Jugendsprache im Plenum.', ...context.youthSummary };
-  }
-  if (slide === 'info-youth-language') {
-    const count = context.youthWordCount && context.youthWordCount > 1 ? ` ${cardinal(context.youthWordCount)}` : '';
-    const history = context.hasPastWinners ? ' Dazu kommen die Jugendwörter früherer Jahre.' : '';
-    return {
-      ...content,
-      body: `Gesucht wurde nach${count} Begriffen aus der Jugendwort-Auswahl.${history} Zitate zählen mit. Bei mehrdeutigen Wörtern entscheidet der Zusammenhang.`,
-    };
-  }
-  return content;
-}

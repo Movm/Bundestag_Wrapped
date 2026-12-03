@@ -96,7 +96,7 @@ describe('active slide plan', () => {
       'reveal-word-risers',
       'intro-youth-language',
       'quiz-youth-language',
-      'info-youth-language',
+      'info-youth-word',
       'share',
       'outro',
       'next',
@@ -124,12 +124,12 @@ describe('active slide plan', () => {
     ]);
   });
 
-  it('tells youth words and Gen Z as one story, with the twist at the end', () => {
+  it('tells youth words and Gen Z as one story, the Jugendwort story right after the question', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-youth-language' }, { id: 'quiz-mention' }, { id: 'quiz-genz' }] };
     const model = quizModel(['quiz-youth-language', 'quiz-mention', 'quiz-genz']);
     expect(buildActiveSlidePlan(model, [], configuration, true)).toEqual([
       'intro', 'info-disclaimer',
-      'intro-youth-language', 'quiz-youth-language', 'intro-genz', 'quiz-genz', 'info-genz', 'info-youth-language',
+      'intro-youth-language', 'quiz-youth-language', 'info-youth-word', 'intro-genz', 'quiz-genz', 'info-genz',
       'intro-mention', 'quiz-mention', 'info-mention',
       'share', 'outro', 'next', 'finale',
     ]);
@@ -149,8 +149,8 @@ describe('active slide plan', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-youth-language' }, { id: 'quiz-mention' }] };
     expect(buildActiveSlidePlan(quizModel(['quiz-youth-language']), [], configuration)).not.toContain('intro-mention');
     const plan = buildActiveSlidePlan(quizModel(['quiz-youth-language', 'quiz-mention']), [], configuration);
-    expect(plan.slice(plan.indexOf('info-youth-language'), plan.indexOf('info-youth-language') + 4)).toEqual([
-      'info-youth-language', 'intro-mention', 'quiz-mention', 'info-mention',
+    expect(plan.slice(plan.indexOf('info-youth-word'), plan.indexOf('info-youth-word') + 4)).toEqual([
+      'info-youth-word', 'intro-mention', 'quiz-mention', 'info-mention',
     ]);
   });
 

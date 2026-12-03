@@ -64,7 +64,7 @@ export const SLIDES = [
   // Youth language
   'intro-youth-language',
   'quiz-youth-language',
-  'info-youth-language',
+  'info-youth-word',
   // Innen- oder Außenkanzler, from the edition's chancellor section
   'intro-chancellor',
   'quiz-chancellor',
@@ -150,7 +150,6 @@ export const AUTO_SCROLL_SLIDES = new Set<SlideType>([
   'info-moin',
   'info-tone',
   'info-gender',
-  'info-youth-language',
 ]);
 
 export const AUTO_SCROLL_DELAY = 4000; // 4 seconds

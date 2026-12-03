@@ -113,7 +113,7 @@ export function MentionRevealSlide({ mention, eyebrow, heading }: { mention: Men
  * the first one is the heading ("Timmy war nur der Einstieg."),
  * the rest is the story.
  */
-export function MentionInfoSlide({ mention }: { mention: Mention }) {
+export function MentionInfoSlide({ mention }: { mention: Pick<Mention, 'background' | 'source'> }) {
   const background = mention.background ?? [];
   const [heading, ...story] = background.length > 1 ? background : [null, ...background];
   const statement = background.some(line => line.length > 160) ? 'ds-statement ds-statement--long' : 'ds-statement';
