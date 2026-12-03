@@ -29,10 +29,10 @@ const GENZ_GROUP: StoryGroup = { quiz: 'quiz-genz', slides: ['intro-genz', 'quiz
 const STORY_TEMPLATE: readonly (SlideType | StoryGroup)[] = [
   'intro',
   'info-disclaimer',
-  { quiz: 'quiz-topic-riser', slides: ['quiz-topic-riser', 'reveal-topic-risers', 'reveal-topic-riser-context'] },
+  { quiz: 'quiz-topic-riser', slides: ['quiz-topic-riser', 'reveal-topic-riser-context', 'info-topic-riser', 'reveal-topic-risers'] },
   { quiz: 'quiz-word-riser', slides: ['quiz-word-riser', 'info-word-riser', 'reveal-word-risers'] },
   { quiz: 'quiz-topics', slides: ['intro-topics', 'quiz-topics', 'info-topics', 'reveal-topics', 'info-party-topics', 'reveal-party-topics'] },
-  { quiz: 'quiz-signature', slides: ['intro-vocabulary', 'quiz-signature', 'info-signature', 'reveal-signature'], comparisonSlides: ['reveal-signature-movements'] },
+  { quiz: 'quiz-signature', slides: ['intro-vocabulary', 'quiz-signature', 'reveal-signature'], comparisonSlides: ['reveal-signature-movements'] },
   { quiz: 'quiz-speeches', slides: ['intro-speeches', 'quiz-speeches', 'info-speeches', 'chart-speeches'] },
   { quiz: 'quiz-drama', slides: ['intro-drama', 'quiz-drama', 'info-drama', 'reveal-drama'] },
   { quiz: 'quiz-discriminatory', slides: ['intro-discriminatory', 'quiz-discriminatory', 'info-discriminatory', 'reveal-discriminatory'] },
@@ -51,7 +51,7 @@ const STORY_TEMPLATE: readonly (SlideType | StoryGroup)[] = [
   // Moment of the year (e.g. Timmy der Wal), from the edition's mentions.
   { quiz: 'quiz-mention', slides: ['intro-mention', 'quiz-mention', 'info-mention'] },
   // The GTA 6 release (2026), from the edition's mentions: who said it, then the story behind it.
-  { quiz: 'quiz-gta', slides: ['intro-gta', 'quiz-gta', 'reveal-gta', 'info-gta'] },
+  { quiz: 'quiz-gta', slides: ['intro-gta', 'quiz-gta', 'info-gta'] },
   // Gen Z MPs against older MPs, from the edition's generations section.
   GENZ_GROUP,
   // Männer gegen Frauen: two duels, from the edition's gender check.
@@ -61,8 +61,8 @@ const STORY_TEMPLATE: readonly (SlideType | StoryGroup)[] = [
   { quiz: 'quiz-tone', slides: ['intro-tone', 'quiz-tone', 'info-tone', 'reveal-tone'] },
   { quiz: 'quiz-gender', slides: ['quiz-gender', 'info-gender', 'reveal-gender'] },
   'share',
-  'outro',
   'match',
+  'outro',
   'finale',
 ];
 
@@ -116,8 +116,8 @@ export function buildActiveSlidePlan(
         return model[id] ? [id as SlideType] : [];
       }),
       'share',
-      'outro',
       ...(hasMatch ? ['match' as const] : []),
+      'outro',
       'finale',
     ]);
   }

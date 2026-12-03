@@ -8,14 +8,11 @@ import { TOPIC_BY_ID } from '@/shared/constants/topics';
 import { times } from '@/lib/german-count';
 import './gender-check.css';
 
-const count = new Intl.NumberFormat('de-DE');
-
 const PARTY_LABEL: Record<string, string> = { 'GRÜNE': 'Grüne', 'DIE LINKE': 'Linke' };
 const partyLabel = (party: string) => PARTY_LABEL[party] ?? party;
 
 /** Opener of the chapter. */
-export function GenderCheckIntroSlide({ check }: { check: GenderCheck }) {
-  const speeches = check.speeches.male + check.speeches.female;
+export function GenderCheckIntroSlide() {
   return (
     <Slide shapes="corner">
       <motion.div variants={ENTER.stamp} className="self-start rotate-[-4deg]">
@@ -23,7 +20,7 @@ export function GenderCheckIntroSlide({ check }: { check: GenderCheck }) {
       </motion.div>
       <Display size="xl" face="wide">Männer gegen <Mark block>Frauen.</Mark></Display>
       <motion.p variants={ENTER.rise} className="ds-statement">
-        Reden Männer im Bundestag über andere Dinge als Frauen? Bundestag Wrapped hat {count.format(speeches)} Reden ausgezählt, Fraktion für Fraktion.
+        Reden Männer im Bundestag über andere Dinge als Frauen?
       </motion.p>
     </Slide>
   );

@@ -89,8 +89,9 @@ describe('active slide plan', () => {
       'intro',
       'info-disclaimer',
       'quiz-topic-riser',
-      'reveal-topic-risers',
       'reveal-topic-riser-context',
+      'info-topic-riser',
+      'reveal-topic-risers',
       'quiz-word-riser',
       'info-word-riser',
       'reveal-word-risers',
@@ -113,7 +114,6 @@ describe('active slide plan', () => {
       'info-disclaimer',
       'intro-vocabulary',
       'quiz-signature',
-      'info-signature',
       'reveal-signature',
       'reveal-signature-movements',
       'share',
@@ -158,7 +158,7 @@ describe('active slide plan', () => {
     expect(buildActiveSlidePlan(quizModel(['quiz-mention', 'quiz-gta']), [], configuration)).toEqual([
       'intro', 'info-disclaimer',
       'intro-mention', 'quiz-mention', 'info-mention',
-      'intro-gta', 'quiz-gta', 'reveal-gta', 'info-gta',
+      'intro-gta', 'quiz-gta', 'info-gta',
       'share', 'outro', 'finale',
     ]);
   });
@@ -185,12 +185,12 @@ describe('active slide plan', () => {
     ]);
   });
 
-  it('promotes Perfect Match after the outro only when the edition ships match data', () => {
+  it('promotes Perfect Match right before the outro only when the edition ships match data', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-genz' }] };
     const model = quizModel(['quiz-genz']);
     expect(buildActiveSlidePlan(model, [], configuration).slice(-2)).toEqual(['outro', 'finale']);
-    expect(buildActiveSlidePlan(model, [], configuration, false, true).slice(-3)).toEqual(['outro', 'match', 'finale']);
+    expect(buildActiveSlidePlan(model, [], configuration, false, true).slice(-3)).toEqual(['match', 'outro', 'finale']);
     expect(buildActiveSlidePlan(model, [])).not.toContain('match');
-    expect(buildActiveSlidePlan(model, [], undefined, false, true).slice(-3)).toEqual(['outro', 'match', 'finale']);
+    expect(buildActiveSlidePlan(model, [], undefined, false, true).slice(-3)).toEqual(['match', 'outro', 'finale']);
   });
 });

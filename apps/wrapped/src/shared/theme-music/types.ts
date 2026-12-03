@@ -28,6 +28,8 @@ export interface Track {
   license: License;
   /** Where the file came from, when its tags name one. */
   source?: { name: string; url: string };
+  /** Seconds to skip at the start; the file itself stays unedited (no-derivatives licences). */
+  start?: number;
 }
 
 export const TRACKS = {
@@ -46,7 +48,8 @@ export const TRACKS = {
   hustle: { path: '/sounds/kevin-macleod-hustle.mp3', title: 'Hustle', artist: 'Kevin MacLeod', license: CC_BY_NC_ND_4, source: FMA },
   rhodes: { path: '/sounds/kevin-macleod-dirt-rhodes.mp3', title: 'Dirt Rhodes', artist: 'Kevin MacLeod', license: CC_BY_NC_ND_4, source: FMA },
   // 2026 edition (licences as stated in the files' own tags)
-  'only-alone': { path: '/sounds/basxhkzir-only-alone.mp3', title: 'Only Alone', artist: 'BASXHKZIR', license: CC_BY_NC_ND_3, source: JAMENDO },
+  // Starts where the fade-in ends; the singing sets in half a second later.
+  'only-alone': { path: '/sounds/basxhkzir-only-alone.mp3', title: 'Only Alone', artist: 'BASXHKZIR', license: CC_BY_NC_ND_3, source: JAMENDO, start: 3.5 },
   saturday: { path: '/sounds/crumbsnatchers-saturday.mp3', title: 'Saturday', artist: 'CrumbSnatchers', license: CC_BY_NC_ND_3, source: JAMENDO },
   'get-popular': { path: '/sounds/toussaint-morrison-get-popular.mp3', title: 'Get Popular', artist: 'Toussaint Morrison', license: CC_BY_NC_3, source: { name: 'Free Music Archive', url: 'https://freemusicarchive.org/music/Toussaint_Morrison/Toussaint_Morrison_Is_Not_My_Boyfriend/Toussaint_Morrison_-_Toussaint_Morrison_Is_Not_My_Boyfriend_-_13_Get_Popular1' } },
   'vivaldi-spring': { path: '/sounds/vivaldi-spring-allegro-john-harrison.mp3', title: 'Vivaldi: Frühling, 1. Satz (Allegro)', artist: 'John Harrison & Wichita State University Chamber Players', license: CC_BY_SA_3, source: CLASSICALS },
@@ -120,7 +123,7 @@ export const TRACK_INFO_DISPLAY_DURATION = 3000; // 3 seconds
 
 /** The section a slide belongs to, e.g. 'quiz-topics' → 'topics'. */
 export function sectionOfSlide(slideId: string): string {
-  // "Das war …" opens the finale and already plays its music; "Weiter" keeps it.
+  // Perfect Match and "Das war …" open the finale and already play its music.
   if (slideId === 'outro' || slideId === 'match') return 'finale';
   return slideId === 'intro' ? 'intro' : slideId.replace(/^(intro|quiz|info|reveal|chart|details)-/, '');
 }

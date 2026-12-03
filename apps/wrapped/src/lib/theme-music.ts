@@ -29,8 +29,10 @@ import { whenTrulyIdle } from './when-idle';
 import { assetUrl } from './site';
 import {
   type ThemeType,
+  type Track,
   THEME_PATHS,
   THEME_VOLUME,
+  TRACKS,
   CROSSFADE_DURATION,
   themeForSlide,
 } from '@/shared/theme-music';
@@ -39,6 +41,12 @@ import {
 export { type ThemeType, THEME_TRACK_INFO } from '@/shared/theme-music';
 
 const FADE_STEPS = 20;
+
+/** Where a track starts playing; some skip their intro without editing the file. */
+function trackStart(theme: ThemeType): number {
+  const track: Track = TRACKS[theme];
+  return track.start ?? 0;
+}
 
 /**
  * The track for a slide; `editionId` selects that edition's music.json.
@@ -203,7 +211,7 @@ export class ThemeMusicManager {
     if (index !== this.active) {
       this.load(deck, theme);
       deck.audio.volume = 0;
-      deck.audio.currentTime = 0;
+      deck.audio.currentTime = trackStart(theme);
     }
     deck.claimed = true;
 
