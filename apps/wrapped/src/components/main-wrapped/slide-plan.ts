@@ -62,7 +62,6 @@ const STORY_TEMPLATE: readonly (SlideType | StoryGroup)[] = [
   { quiz: 'quiz-gender', slides: ['quiz-gender', 'info-gender', 'reveal-gender'] },
   'share',
   'outro',
-  'next',
   'match',
   'finale',
 ];
@@ -118,7 +117,6 @@ export function buildActiveSlidePlan(
       }),
       'share',
       'outro',
-      'next',
       ...(hasMatch ? ['match' as const] : []),
       'finale',
     ]);

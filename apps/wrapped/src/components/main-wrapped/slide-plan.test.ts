@@ -99,7 +99,6 @@ describe('active slide plan', () => {
       'info-youth-word',
       'share',
       'outro',
-      'next',
       'finale',
     ]);
   });
@@ -119,7 +118,6 @@ describe('active slide plan', () => {
       'reveal-signature-movements',
       'share',
       'outro',
-      'next',
       'finale',
     ]);
   });
@@ -131,7 +129,7 @@ describe('active slide plan', () => {
       'intro', 'info-disclaimer',
       'intro-youth-language', 'quiz-youth-language', 'info-youth-word', 'intro-genz', 'quiz-genz', 'info-genz',
       'intro-mention', 'quiz-mention', 'info-mention',
-      'share', 'outro', 'next', 'finale',
+      'share', 'outro', 'finale',
     ]);
     // Without a Gen Z question there is no Gen Z chapter.
     const plain = buildActiveSlidePlan(quizModel(['quiz-youth-language']), [], configuration, true);
@@ -141,7 +139,7 @@ describe('active slide plan', () => {
   it('keeps the Gen Z chapter on its own when there is no youth question', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-youth-language' }, { id: 'quiz-genz' }] };
     expect(buildActiveSlidePlan(quizModel(['quiz-genz']), [], configuration)).toEqual([
-      'intro', 'info-disclaimer', 'intro-genz', 'quiz-genz', 'info-genz', 'share', 'outro', 'next', 'finale',
+      'intro', 'info-disclaimer', 'intro-genz', 'quiz-genz', 'info-genz', 'share', 'outro', 'finale',
     ]);
   });
 
@@ -161,7 +159,7 @@ describe('active slide plan', () => {
       'intro', 'info-disclaimer',
       'intro-mention', 'quiz-mention', 'info-mention',
       'intro-gta', 'quiz-gta', 'reveal-gta', 'info-gta',
-      'share', 'outro', 'next', 'finale',
+      'share', 'outro', 'finale',
     ]);
   });
 
@@ -171,7 +169,7 @@ describe('active slide plan', () => {
       'intro', 'info-disclaimer',
       'intro-gender-check', 'quiz-gender-word', 'reveal-gender-word', 'reveal-gender-words',
       'quiz-gender-topic', 'reveal-gender-topics',
-      'share', 'outro', 'next', 'finale',
+      'share', 'outro', 'finale',
     ]);
     expect(buildActiveSlidePlan(quizModel(['quiz-gender-topic']), [], configuration)).not.toContain('intro-gender-check');
   });
@@ -183,16 +181,16 @@ describe('active slide plan', () => {
       'intro', 'info-disclaimer',
       'intro-mention', 'quiz-mention', 'info-mention',
       'intro-chancellor', 'quiz-chancellor', 'reveal-chancellor', 'reveal-chancellor-focus', 'reveal-chancellor-topics',
-      'share', 'outro', 'next', 'finale',
+      'share', 'outro', 'finale',
     ]);
   });
 
-  it('promotes Perfect Match after the MP quiz only when the edition ships match data', () => {
+  it('promotes Perfect Match after the outro only when the edition ships match data', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-genz' }] };
     const model = quizModel(['quiz-genz']);
-    expect(buildActiveSlidePlan(model, [], configuration).slice(-3)).toEqual(['outro', 'next', 'finale']);
-    expect(buildActiveSlidePlan(model, [], configuration, false, true).slice(-4)).toEqual(['outro', 'next', 'match', 'finale']);
+    expect(buildActiveSlidePlan(model, [], configuration).slice(-2)).toEqual(['outro', 'finale']);
+    expect(buildActiveSlidePlan(model, [], configuration, false, true).slice(-3)).toEqual(['outro', 'match', 'finale']);
     expect(buildActiveSlidePlan(model, [])).not.toContain('match');
-    expect(buildActiveSlidePlan(model, [], undefined, false, true).slice(-3)).toEqual(['next', 'match', 'finale']);
+    expect(buildActiveSlidePlan(model, [], undefined, false, true).slice(-3)).toEqual(['outro', 'match', 'finale']);
   });
 });
