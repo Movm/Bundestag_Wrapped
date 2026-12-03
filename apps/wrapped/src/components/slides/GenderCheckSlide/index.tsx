@@ -118,7 +118,7 @@ export function GenderTopicsSlide({ check }: { check: GenderCheck }) {
   return (
     <Slide>
       <Enter><Eyebrow tone="plain" className="ds-gender-label">Auflösung · Themen</Eyebrow></Enter>
-      <Display size="lg" face="wide">{name} ist <Mark block>{duel.answer === 'male' ? 'Männersache.' : 'Frauensache.'}</Mark></Display>
+      <Display size="lg" face="wide">{name} ist <Mark block>{duel.answer === 'male' ? 'Männersache?' : 'Frauensache?'}</Mark></Display>
       <motion.table variants={ENTER.rise} className="ds-gender-topics">
         <caption className="sr-only">Themen nach Geschlecht: wer mehr darüber redet, wie viel mehr und in wie vielen Fraktionen</caption>
         <thead>
