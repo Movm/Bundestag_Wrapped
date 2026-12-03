@@ -17,7 +17,6 @@ export { GenderSlide } from './GenderSlide';
 export { MoinSlide } from './MoinSlide';
 export { ShareSlide } from './ShareSlide';
 export { EndSlide, OutroSlide } from './EndSlide';
-export { NextSlide } from './NextSlide';
 export { MatchSlide } from './MatchSlide';
 export { MentionIntroSlide, MentionInfoSlide, MentionRevealSlide, PalmSunset } from './MentionSlide';
 export { GenerationIntroSlide, GenerationInfoSlide } from './GenerationSlide';
