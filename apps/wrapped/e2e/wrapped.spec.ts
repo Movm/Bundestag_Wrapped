@@ -63,7 +63,7 @@ test('completes the fixture journey with a quiz gate, mixed answers, and the act
 
   const activeSlides = [
     'info-disclaimer', 'intro-topics', 'quiz-topics', 'info-topics', 'reveal-topics', 'info-party-topics', 'reveal-party-topics',
-    'intro-vocabulary', 'quiz-signature', 'info-signature', 'reveal-signature', 'intro-speeches', 'quiz-speeches', 'info-speeches',
+    'intro-vocabulary', 'quiz-signature', 'reveal-signature', 'intro-speeches', 'quiz-speeches', 'info-speeches',
     'chart-speeches', 'intro-drama', 'quiz-drama', 'info-drama', 'reveal-drama', 'intro-common-words', 'quiz-common-words',
     'reveal-common-words', 'quiz-gender', 'info-gender', 'reveal-gender', 'share',
   ];
@@ -92,11 +92,7 @@ test('completes the fixture journey with a quiz gate, mixed answers, and the act
   await expect.poll(() => page.evaluate(() => localStorage.getItem('quiz-storage-v2'))).toContain('"quiz-topics":true');
   await scrollToNextSlide(page, 'share', 'outro');
   await expect(page.locator('[data-slide-id="outro"]').getByRole('heading', { name: /Bundestag\s*Wrapped/i })).toBeVisible();
-  await scrollToNextSlide(page, 'outro', 'next');
-  const next = page.locator('[data-slide-id="next"]');
-  await expect(next.getByRole('heading', { name: /so ein Wrapped/i })).toBeVisible();
-  await expect(next.getByRole('link', { name: 'Alle Abgeordneten' })).toHaveAttribute('href', /\/abgeordnete$/);
-  await scrollToNextSlide(page, 'next', 'finale');
+  await scrollToNextSlide(page, 'outro', 'finale');
   const finale = page.locator('[data-slide-id="finale"]');
   await expect(finale.getByRole('heading', { name: 'Danke' })).toBeVisible();
   // The credits follow the thanks on their own.

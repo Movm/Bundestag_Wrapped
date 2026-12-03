@@ -35,11 +35,6 @@ export const INFO_SLIDES: Record<string, InfoSlideContent> = {
     title: 'Und die Parteien?',
     body: 'Jede Fraktion hat ihre eigenen Schwerpunkte. Manche Ergebnisse sind erwartbar, andere vielleicht nicht.',
   },
-  'info-signature': {
-    emoji: '📊',
-    title: 'Was macht ein Wort typisch?',
-    body: 'Es fällt in einer Fraktion häufig und deutlich häufiger als bei den anderen. Beides zusammen bestimmt den Platz in der Liste.',
-  },
   'info-speeches': {
     emoji: '🎤',
     title: 'Wer redet am meisten?',

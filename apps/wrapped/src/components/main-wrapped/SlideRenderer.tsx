@@ -4,6 +4,8 @@ import { buildConfiguredEditionQuizModel, signatureQuizParty, type EditionQuizMo
 import { INFO_SLIDES } from '@/data/info-slides';
 import { buildTopicRiserContext } from '@/domain/topic-riser-context';
 import { currentJugendwort, youthWordStory } from '@/domain/youth-words';
+import { signatureShiftStory } from '@/domain/signature-shifts';
+import { TOPIC_BY_ID } from '@/shared/constants/topics';
 import { findMention, GTA_MENTION_ID, WHALE_MENTION_ID } from '@/domain/mentions';
 import { times } from '@/lib/german-count';
 import { SLIDES, type SlideType } from './constants';
@@ -26,11 +28,9 @@ import {
   OutroSlide,
   MatchSlide,
   RankingMovementSlide,
-  SignatureWordMovementSlide,
   TopicRiserContextSlide,
   MentionIntroSlide,
   MentionInfoSlide,
-  MentionRevealSlide,
   PalmSunset,
   GenerationIntroSlide,
   GenerationInfoSlide,
@@ -220,10 +220,27 @@ function TopicRiserContextSlideWrapper() {
   return <TopicRiserContextSlide context={context} />;
 }
 
-function SignatureWordMovementSlideWrapper() {
-  const data = useFullWrappedData();
-  if (!data?.yearOverYear) return null;
-  return <SignatureWordMovementSlide analysis={data.yearOverYear} />;
+/** What stands out in the typical words compared with the baseline edition. */
+/** Bridge from the rising topic to the ranking: names the top topic, asks about the rest. */
+function TopicRankingBridgeSlideWrapper() {
+  const analysis = useFullWrappedData()?.yearOverYear;
+  const top = analysis?.topics.find(topic => topic.currentRank === 1);
+  if (!analysis || !top) return null;
+  return (
+    <SlideInfo
+      eyebrow={null}
+      title={`${TOPIC_BY_ID[top.label]?.name ?? top.label} war das Top-Thema dieses Jahr.`}
+      body={`Was waren die anderen Themen, und wie haben sie sich im Vergleich zu ${analysis.baseline.editionId} verändert?`}
+      slideId="info-topic-riser"
+    />
+  );
+}
+
+function SignatureShiftStorySlideWrapper() {
+  const baseline = useFullWrappedData()?.yearOverYear?.baseline.editionId;
+  const story = baseline && signatureShiftStory(baseline);
+  if (!story) return null;
+  return <MentionInfoSlide mention={story} />;
 }
 
 /** The story behind the current Jugendwort, where the edition tells one. */
@@ -241,13 +258,12 @@ function MentionSlideWrapper({ part }: { part: 'intro' | 'info' }) {
   return part === 'intro' ? <MentionIntroSlide mention={mention} /> : <MentionInfoSlide mention={mention} />;
 }
 
-/** The GTA 6 release: opener with palms, who said it, the story behind it. */
-function GtaSlideWrapper({ part }: { part: 'intro' | 'reveal' | 'info' }) {
+/** The GTA 6 release: opener with palms and the story behind it. */
+function GtaSlideWrapper({ part }: { part: 'intro' | 'info' }) {
   const data = useFullWrappedData();
   const mention = findMention(data?.mentions, GTA_MENTION_ID);
   if (!mention) return null;
   if (part === 'intro') return <MentionIntroSlide mention={mention} art={<PalmSunset />} countSentence={count => `Im Plenum fiel der Name ${times(count)}.`} />;
-  if (part === 'reveal') return <MentionRevealSlide mention={mention} eyebrow="Gesagt im Plenum" heading={<>Wer über <span className="text-display-accent">GTA</span> sprach.</>} />;
   return <MentionInfoSlide mention={mention} />;
 }
 
@@ -263,7 +279,7 @@ function GenderCheckSlideWrapper({ part }: { part: 'intro' | 'word' | 'words' | 
   const check = useFullWrappedData()?.genderCheck;
   if (!check) return null;
   switch (part) {
-    case 'intro': return <GenderCheckIntroSlide check={check} />;
+    case 'intro': return <GenderCheckIntroSlide />;
     case 'word': return <GenderWordSlide check={check} />;
     case 'words': return <GenderWordsSlide check={check} />;
     case 'topics': return <GenderTopicsSlide check={check} />;
@@ -418,7 +434,6 @@ export const SlideRenderer = memo(function SlideRenderer({
     case 'info-word-riser':
     case 'info-topics':
     case 'info-party-topics':
-    case 'info-signature':
     case 'info-speeches':
     case 'info-drama':
     case 'info-discriminatory':
@@ -436,8 +451,11 @@ export const SlideRenderer = memo(function SlideRenderer({
     case 'reveal-word-risers':
       return <RankingMovementSlideWrapper kind="words" />;
 
+    case 'info-topic-riser':
+      return <TopicRankingBridgeSlideWrapper />;
+
     case 'reveal-signature-movements':
-      return <SignatureWordMovementSlideWrapper />;
+      return <SignatureShiftStorySlideWrapper />;
 
 
 
@@ -456,9 +474,6 @@ export const SlideRenderer = memo(function SlideRenderer({
 
     case 'intro-gta':
       return <GtaSlideWrapper part="intro" />;
-
-    case 'reveal-gta':
-      return <GtaSlideWrapper part="reveal" />;
 
     case 'info-gta':
       return <GtaSlideWrapper part="info" />;
