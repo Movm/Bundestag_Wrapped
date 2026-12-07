@@ -18,8 +18,8 @@ describe('edition music', () => {
   it('loads the 2026 music.json', () => {
     expect(Object.keys(EDITION_MUSIC)).toContain('2026');
     // Music starts with "Los geht’s", so the cover and disclaimer already carry the first story track.
-    expect(themeForSlide('intro', '2026')).toBe('bass-rock');
-    expect(themeForSlide('info-disclaimer', '2026')).toBe('bass-rock');
+    expect(themeForSlide('intro', '2026')).toBe('what-a-feeling');
+    expect(themeForSlide('info-disclaimer', '2026')).toBe('what-a-feeling');
     expect(themeForSlide('quiz-youth-language', '2026')).toBe('only-alone');
     expect(themeForSlide('quiz-genz', '2026')).toBe('only-alone');
     expect(themeForSlide('reveal-mention', '2026')).toBe('magic');
