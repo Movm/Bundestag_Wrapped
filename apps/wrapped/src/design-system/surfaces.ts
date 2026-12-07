@@ -19,6 +19,12 @@ const ROLE_SURFACE: Record<SlideRole, Surface> = {
   finale: 'ink',
 };
 
+/**
+ * "Los geht’s" leaves the cover on its own pink wipe (`.cv-burst` in cover.css, `WipeLayer`
+ * in the app), not on its ink field: that is the colour on screen when the story takes over.
+ */
+export const COVER_START_SURFACE: Surface = 'pink';
+
 export function slideRole(slideId: string): SlideRole {
   const id = slideId.replace(/^speaker-/, '');
   if (id === 'intro') return 'cover';

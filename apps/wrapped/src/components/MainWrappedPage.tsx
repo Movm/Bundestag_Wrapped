@@ -13,6 +13,7 @@ import { dismissBootCover } from '@/cover/shell';
 import { clearWrappedProgress } from '@/lib/wrapped-storage';
 import { useOptionalEdition } from '@/edition/EditionProvider';
 import { editionSurface } from '@/edition/surface';
+import { COVER_START_SURFACE } from '@/design-system/surfaces';
 import { buildConfiguredEditionQuizModel } from '@/domain/edition-quiz';
 import { quizScope, useQuizStore } from '@/stores/quizStore';
 import {
@@ -110,7 +111,7 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
   const handleQuizComplete = useCallback((slideId: string) => {
     if (slideId !== 'intro') return;
     if (startedRef.current) {
-      requestAnimationFrame(() => scrollContainerRef.current?.scrollToNextSlide('intro', true));
+      requestAnimationFrame(() => scrollContainerRef.current?.scrollToNextSlide('intro', true, COVER_START_SURFACE));
       return;
     }
     pendingStart.current = true;
@@ -119,7 +120,7 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
   useEffect(() => {
     if (!introStarted || !pendingStart.current) return;
     pendingStart.current = false;
-    const frame = requestAnimationFrame(() => scrollContainerRef.current?.scrollToNextSlide('intro', true));
+    const frame = requestAnimationFrame(() => scrollContainerRef.current?.scrollToNextSlide('intro', true, COVER_START_SURFACE));
     return () => cancelAnimationFrame(frame);
   }, [introStarted]);
 

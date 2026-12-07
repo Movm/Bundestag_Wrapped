@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { boundedTarget, hashJumpTarget, isChapterCut, slideIndexFromHash, WheelGesture } from './slide-navigation';
+import { COVER_START_SURFACE } from '@/design-system/surfaces';
+import { boundedTarget, chapterFlood, hashJumpTarget, isChapterCut, slideIndexFromHash, WheelGesture } from './slide-navigation';
 
 describe('wheel intent', () => {
   it('accumulates small deltas but consumes the entire momentum tail once', () => {
@@ -37,6 +38,17 @@ describe('chapter cuts', () => {
     expect(isChapterCut('intro-topics', 'quiz-topics')).toBe(false);
     expect(isChapterCut('quiz-topics', 'info-topics')).toBe(false);
     expect(isChapterCut('reveal-gender', 'finale')).toBe(false); // ink to ink
+  });
+
+  it('starts the flood in the colour on screen, so no other colour flashes', () => {
+    // "Los geht’s" has already wiped the cover pink; the pink disclaimer needs no flood.
+    expect(chapterFlood('intro', 'info-disclaimer', COVER_START_SURFACE)).toBeNull();
+    // A plan opening on another field still floods, from the wipe's pink, not the cover's ink.
+    expect(chapterFlood('intro', 'intro-topics', COVER_START_SURFACE)).toEqual({ from: 'pink', to: 'deep' });
+    // Leaving the dark cover with Weiter or the keys (no wipe) floods from its ink field.
+    expect(chapterFlood('intro', 'info-disclaimer')).toEqual({ from: 'ink', to: 'pink' });
+    expect(chapterFlood('reveal-topics', 'intro-vocabulary')).toEqual({ from: 'ink', to: 'deep' });
+    expect(chapterFlood('intro-topics', 'quiz-topics')).toBeNull();
   });
 });
 

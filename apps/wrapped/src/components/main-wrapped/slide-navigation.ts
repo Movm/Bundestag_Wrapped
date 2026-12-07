@@ -1,4 +1,4 @@
-import { slideRole, surfaceForSlide } from '@/design-system/surfaces';
+import { slideRole, surfaceForSlide, type Surface } from '@/design-system/surfaces';
 
 /**
  * A cut that deserves a colour flood: the story starts, or a new chapter, the share
@@ -9,6 +9,18 @@ export function isChapterCut(fromId: string, toId: string): boolean {
   const from = slideRole(fromId);
   const to = slideRole(toId);
   return from === 'cover' || to === 'section' || to === 'share' || to === 'finale';
+}
+
+/**
+ * The colours a chapter cut floods between, or null for none. The flood starts in the colour
+ * on screen: the leaving slide's field, or `onScreen` when the slide already covered itself on
+ * the way out (the cover's wipe). Starting in any other colour flashes that colour full screen.
+ */
+export function chapterFlood(fromId: string, toId: string, onScreen?: Surface): { from: Surface; to: Surface } | null {
+  if (!isChapterCut(fromId, toId)) return null;
+  const from = onScreen ?? surfaceForSlide(fromId);
+  const to = surfaceForSlide(toId);
+  return from === to ? null : { from, to };
 }
 
 /** Consume one wheel gesture, including its momentum tail. Reversal interrupts. */
