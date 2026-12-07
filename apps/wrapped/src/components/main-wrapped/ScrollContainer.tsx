@@ -1,10 +1,10 @@
 import { startTransition, useCallback, useRef, useImperativeHandle, forwardRef, useLayoutEffect, useEffect, useState, useId, Children, isValidElement, type RefObject, type ReactNode } from 'react';
 import { ProgressSegments } from '@/design-system/components/ProgressSegments';
-import { surfaceForSlide } from '@/design-system/surfaces';
+import { surfaceForSlide, type Surface } from '@/design-system/surfaces';
 import { MotionConfig } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { env } from '@/lib/env';
-import { boundedTarget, hashJumpTarget, isChapterCut, slideIndexFromHash, WheelGesture } from './slide-navigation';
+import { boundedTarget, chapterFlood, hashJumpTarget, slideIndexFromHash, WheelGesture } from './slide-navigation';
 import { SurfaceFlood, type SurfaceFloodRef } from './SurfaceFlood';
 import { StoryContext, type Arrival } from './StoryContext';
 
@@ -16,8 +16,11 @@ interface ScrollContainerProps {
   className?: string;
 }
 export interface ScrollContainerRef {
-  /** `instant` cuts to the next slide instead of scrolling; the arriving slide's own entrance animates. */
-  scrollToNextSlide: (currentSlideId: string, instant?: boolean) => void;
+  /**
+   * `instant` cuts to the next slide instead of scrolling; the arriving slide's own entrance animates.
+   * `onScreen`: the colour the leaving slide already covered the screen with (the cover's wipe).
+   */
+  scrollToNextSlide: (currentSlideId: string, instant?: boolean, onScreen?: Surface) => void;
   scrollToSlide: (slideId: string) => void;
   containerRef: HTMLDivElement | null;
 }
@@ -47,7 +50,7 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
     const arrival = useRef<Arrival>('smooth');
     const flood = useRef<SurfaceFloodRef>(null);
     const cancelNavigation = useRef(() => {});
-    const controller = useRef({ next: (_id?: string, _instant?: boolean) => {}, previous: (_instant?: boolean) => {}, restore: (_id: string) => {} });
+    const controller = useRef({ next: (_id?: string, _instant?: boolean, _onScreen?: Surface) => {}, previous: (_instant?: boolean) => {}, restore: (_id: string) => {} });
     const [activeId, setActiveId] = useState(initialSection ?? ids[0] ?? '');
     // A `#<slideId>` deep link is read once, on the first mount of the story.
     const hashHandled = useRef(false);
@@ -127,15 +130,16 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
         }
       };
       const schedule = () => { clearTimeout(timer); timer = setTimeout(commit, 140); };
-      const navigate = (requested: number, instant = false, restore = false) => {
+      const navigate = (requested: number, instant = false, restore = false, onScreen?: Surface) => {
         const index = restore ? Math.max(0, Math.min(requested, sections.length - 1)) : boundedTarget(active, requested, blocked());
         target = index;
         arrival.current = instant || reduced.matches ? 'instant' : 'smooth';
         if (instant) wantFocus();
         // Only a deliberate cut into a new chapter gets a colour flood: not a restore, not a move inside a chapter.
-        if (instant && !restore && !reduced.matches && index !== active && isChapterCut(sections[active].id, sections[index].id)) {
+        const cut = instant && !restore && !reduced.matches && index !== active ? chapterFlood(sections[active].id, sections[index].id, onScreen) : null;
+        if (cut) {
           const trigger = document.activeElement instanceof HTMLButtonElement ? document.activeElement.getBoundingClientRect() : null;
-          flood.current?.play(surfaceForSlide(sections[active].id), surfaceForSlide(sections[index].id),
+          flood.current?.play(cut.from, cut.to,
             trigger ? { x: trigger.left + trigger.width / 2, y: trigger.top + trigger.height / 2 } : { x: window.innerWidth / 2, y: window.innerHeight * 0.85 });
         }
         container.scrollTo({ top: top(index), behavior: instant || reduced.matches ? 'instant' : 'smooth' });
@@ -224,13 +228,13 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
         schedule();
       };
       controller.current = {
-        next: (id, instant = false) => {
+        next: (id, instant = false, onScreen) => {
           // A request made for a slide (intro launch) is stale once the scroll position has left it,
           // even if the settled `active` has not caught up yet.
           const at = container.scrollTop + 2;
           if (id && (sections[active].id !== id || at < top(active) || at >= top(active) + sections[active].offsetHeight)) return;
           wantFocus();
-          if (id) navigate(active + 1, instant); else step(1, instant);
+          if (id) navigate(active + 1, instant, false, onScreen); else step(1, instant);
         },
         previous: (instant = false) => { wantFocus(); step(-1, instant); },
         restore: id => { const index = sections.findIndex(section => section.id === id); if (index >= 0) navigate(index, true, true); },
@@ -255,7 +259,7 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
     }, [initialSection, containerRef, sectionKey]);
 
     useImperativeHandle(ref, () => ({
-      scrollToNextSlide: (id, instant) => controller.current.next(id, instant),
+      scrollToNextSlide: (id, instant, onScreen) => controller.current.next(id, instant, onScreen),
       scrollToSlide: id => controller.current.restore(id),
       get containerRef() { return containerRef.current; },
     }), [containerRef]);
