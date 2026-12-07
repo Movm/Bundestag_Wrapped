@@ -167,17 +167,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e services/analysis
           pip install https://github.com/explosion/spacy-models/releases/download/de_core_news_lg-3.8.0/de_core_news_lg-3.8.0-py3-none-any.whl
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Same recipe as the preview job (mentions, youth words, chancellor, gender
+      # check, year-over-year baseline): a bare generate-edition drops those chapters.
       - name: Rebuild and validate frozen artifact
-        working-directory: services/analysis
         run: |
           set -euo pipefail
           python -c "from noun_analysis.edition.release import validate_release_input; import os; validate_release_input(os.environ['EDITION'], os.environ['FROM'], os.environ['TO'][:10], os.environ['VERSION'])"
-          bundestag-analysis --server "$MCP_SERVER" download ./data --from "$FROM" --to "${TO:0:10}" -w "$WP"
-          bundestag-analysis parse ./data
-          bundestag-analysis analyze ./data -w "$WP" -o ./results -q
           quiz_config=()
           if [[ -n "$QUIZ_CONFIG" ]]; then quiz_config=(--quiz-config "$GITHUB_WORKSPACE/$QUIZ_CONFIG"); fi
-          bundestag-analysis generate-edition --edition "$EDITION" --from "$FROM" --to "${TO:0:10}" --wahlperiode "$WP" --data-version "$VERSION" --data-dir ./data --results-dir ./results --output "$GITHUB_WORKSPACE/apps/wrapped/public/data" --freeze "${quiz_config[@]}"
+          node apps/wrapped/scripts/prepare-dev-edition.mjs --edition "$EDITION" --from "$FROM" --to "${TO:0:10}" --wahlperiode "$WP" --version "$VERSION" --server "$MCP_SERVER" --output "$GITHUB_WORKSPACE/apps/wrapped/public/data" --freeze true "${quiz_config[@]}"
           python -c "from pathlib import Path; from noun_analysis.edition.release import validate_freeze_against_index; validate_freeze_against_index(Path('$GITHUB_WORKSPACE/apps/wrapped/public/data') / '$EDITION' / '$VERSION', Path('$GITHUB_WORKSPACE/apps/wrapped/public/data/editions.json'))"
       - name: Create reviewed frozen-data pull request
         env:

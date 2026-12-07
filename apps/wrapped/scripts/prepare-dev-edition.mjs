@@ -29,6 +29,8 @@ function parseArgs(values) {
     comparisonWahlperioden: '',
     comparisonVersion: '',
     output: '',
+    // 'true' freezes a complete edition (release workflow) instead of a local preview.
+    freeze: '',
   };
   for (let index = 0; index < values.length; index += 2) {
     const key = values[index]
@@ -177,9 +179,18 @@ export function prepareDevEdition(rawArgs = process.argv.slice(2)) {
   if (options.genderCheck) editionArgs.push('--gender-check', options.genderCheck);
   if (options.signatureConfig) editionArgs.push('--signature-config', options.signatureConfig);
   if (options.editionSignatureConfig) editionArgs.push('--signature-config', options.editionSignatureConfig);
+  if (options.freeze === 'true') editionArgs.push('--freeze');
   run(executable, editionArgs);
 
   const manifest = readJson(path.join(target, 'manifest.json'));
+  if (options.freeze === 'true') {
+    // Same recipe as the preview, so a frozen edition keeps every story chapter.
+    if (manifest.status !== 'frozen' || manifest.coverage?.complete !== true) {
+      throw new Error('Frozen edition must be complete');
+    }
+    return { manifest, target };
+  }
+
   if (manifest.status !== 'preview' || manifest.coverage?.complete !== false) {
     throw new Error('Generated local edition must remain an incomplete preview');
   }
