@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import preview2026 from '../../public/data/2026/preview-2026-11-30/wrapped.json';
+import preview2026 from '../../public/data/2026/final/wrapped.json';
 import type { YouthLanguageAnalysis } from '@/generated/wrapped-contract-v1';
 import { currentJugendwort, youthWordStory } from './youth-words';
 

@@ -9,17 +9,14 @@ import { checkPreviewAuth } from './check-preview-auth.mjs';
 describe('protected preview nginx boundary', () => {
   it('protects the preview route and its raw data', () => {
     const appRoot = path.resolve(import.meta.dirname, '..');
-    expect(checkPreviewAuth(appRoot)).toEqual(['2026']);
+    expect(checkPreviewAuth(appRoot)).toEqual([]);
   });
 
-  it('answers the data preflight before the gate and allows the X-Gartenzaun header', () => {
+  it('lets every data preflight carry X-Gartenzaun (shipped apps keep a stored code)', () => {
     const nginx = readFileSync(path.resolve(import.meta.dirname, '../nginx.conf'), 'utf8');
-    const start = nginx.indexOf('location ^~ /data/2026/');
-    const block = nginx.slice(start, nginx.indexOf('try_files', start));
-    expect(block.indexOf('$request_method = OPTIONS')).toBeGreaterThan(-1);
-    expect(block.indexOf('$request_method = OPTIONS')).toBeLessThan(block.indexOf('$preview_unlocked = 0'));
-    expect(block).toContain('Access-Control-Allow-Headers "Range, X-Gartenzaun"');
-    expect(block).toContain('Access-Control-Allow-Origin "*"');
+    const allowed = nginx.match(/Access-Control-Allow-Headers "[^"]*"/g) ?? [];
+    expect(allowed.length).toBeGreaterThan(0);
+    for (const header of allowed) expect(header).toBe('Access-Control-Allow-Headers "Range, X-Gartenzaun"');
   });
 
   it('the entrypoint writes a map that unlocks by cookie or by header', () => {

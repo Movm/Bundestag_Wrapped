@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
 import { createRequire } from 'module'
-import { EDITION_ASSET_PATTERNS } from './pwa-cache-routes.ts'
+import { editionAssetPatterns } from './pwa-cache-routes.ts'
 import { devEditionsPlugin } from './dev-editions.ts'
 import { coverShellPlugin } from './cover-shell.ts'
 
@@ -16,6 +16,11 @@ const reactDir = path.dirname(localRequire.resolve('react/package.json'))
 const reactDomDir = path.dirname(localRequire.resolve('react-dom/package.json'))
 
 const editionCacheVersion = process.env.VITE_EDITION_CACHE_VERSION ?? 'edition-v2'
+// Protected previews stay out of the public PWA cache (same registry rule as scripts/check-preview-auth.mjs).
+const protectedEditionIds = (localRequire('./public/data/editions.json') as { editions: { id: string; status: string; access?: string }[] }).editions
+  .filter(edition => edition.status === 'preview' && edition.access === 'basic-auth')
+  .map(edition => edition.id)
+const EDITION_ASSET_PATTERNS = editionAssetPatterns(protectedEditionIds)
 
 export default defineConfig({
   plugins: [
@@ -127,10 +132,11 @@ export default defineConfig({
         // Don't pre-cache large JSON files (they'll be runtime cached). The
         // password page (/zugang/) is served by nginx, never from the cache.
         globIgnores: ['**/speeches_*.json', '**/words_index.json', '**/word_rankings.json', 'zugang/**'],
-        // The protected preview and its password page must reach nginx: a cached
-        // app shell for /2026 skips the password check, and one for /zugang
+        // The password page must reach nginx: a cached app shell for /zugang
         // renders the app instead of the password page ("Unknown edition: zugang").
-        navigateFallbackDenylist: [/^\/zugang(?:\/|$)/, /^\/2026(?:\/|$)/],
+        // A future protected preview adds its route here too, or a cached shell
+        // skips the password check.
+        navigateFallbackDenylist: [/^\/zugang(?:\/|$)/],
       },
     }),
   ],

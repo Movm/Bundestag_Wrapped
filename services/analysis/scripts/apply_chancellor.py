@@ -11,7 +11,7 @@ only protocols inside the current edition's year-over-year baseline period, so
 it covers the same span as ``--compare-with`` would.
 
     python scripts/apply_chancellor.py \\
-      --edition ../../apps/wrapped/public/data/2026/preview-2026-11-30 \\
+      --edition ../../apps/wrapped/public/data/2026/final \\
       --name "Friedrich Merz" \\
       --quiz-config ../../apps/wrapped/config/2026/quiz.json \\
       --previous ../../apps/wrapped/public/data/2025/final \\

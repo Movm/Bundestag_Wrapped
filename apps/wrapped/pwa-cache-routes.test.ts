@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { EDITION_ASSET_PATTERNS } from './pwa-cache-routes';
+import { editionAssetPatterns } from './pwa-cache-routes';
+
+const EDITION_ASSET_PATTERNS = editionAssetPatterns(['2026']);
 
 describe('edition PWA runtime-cache routes', () => {
   it.each([
@@ -27,4 +29,10 @@ it('caches version-bound public search resources without caching range bodies or
   }
   expect(pattern.test(`${base}/texts.bin`)).toBe(false);
   expect(pattern.test('/data/2025/search-v1/index.json')).toBe(false);
+});
+
+it('caches every edition when no preview is protected', () => {
+  const open = editionAssetPatterns([]);
+  expect(open.wrapped.test('/data/2026/final/wrapped.json')).toBe(true);
+  expect(open.searchIndex.test(`/data/2026/search-v1-${'a'.repeat(64)}-${'b'.repeat(64)}/index.json`)).toBe(true);
 });
