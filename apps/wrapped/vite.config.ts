@@ -127,10 +127,11 @@ export default defineConfig({
         // Don't pre-cache large JSON files (they'll be runtime cached). The
         // password page (/zugang/) is served by nginx, never from the cache.
         globIgnores: ['**/speeches_*.json', '**/words_index.json', '**/word_rankings.json', 'zugang/**'],
-        // The protected preview and its password page must reach nginx: a cached
-        // app shell for /2026 skips the password check, and one for /zugang
+        // The password page must reach nginx: a cached app shell for /zugang
         // renders the app instead of the password page ("Unknown edition: zugang").
-        navigateFallbackDenylist: [/^\/zugang(?:\/|$)/, /^\/2026(?:\/|$)/],
+        // A future protected preview adds its route here too, or a cached shell
+        // skips the password check.
+        navigateFallbackDenylist: [/^\/zugang(?:\/|$)/],
       },
     }),
   ],
