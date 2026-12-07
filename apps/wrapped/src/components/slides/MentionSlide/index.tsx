@@ -3,10 +3,7 @@ import type { ReactNode } from 'react';
 import type { Mention } from '@/generated/wrapped-contract-v1';
 import { Slide } from '@/design-system/components/Slide';
 import { Display, Eyebrow, Note } from '@/design-system/components/Type';
-import { RankCard } from '@/design-system/components/Data';
 import { ENTER } from '@/design-system/motion';
-import { getPartyTone } from '@/lib/party-colors';
-import { times } from '@/lib/german-count';
 
 /** Flat humpback whale in the system's colours; decoration only. */
 export function Whale() {
@@ -62,48 +59,19 @@ interface MentionIntroSlideProps {
   mention: Mention;
   /** Illustration below the text; the whale unless a story brings its own. */
   art?: ReactNode;
-  /** Sentence with the count after the subtitle. */
+  /** Sentence with the count after the subtitle; none unless the story brings one. */
   countSentence?: (count: number) => string;
 }
 
 /** Opener: the edition's headline ("Ein Wal schafft es ins Plenum."), a subtitle with the count and an illustration. */
-export function MentionIntroSlide({ mention, art = <Whale />, countSentence = count => `Sein Name fiel dort ${times(count)}.` }: MentionIntroSlideProps) {
+export function MentionIntroSlide({ mention, art = <Whale />, countSentence }: MentionIntroSlideProps) {
   return (
     <Slide shapes="orbit">
       <Display size="xl">{mention.headline ?? mention.label}</Display>
       <motion.p variants={ENTER.rise} className="ds-statement">
-        {mention.subtitle ? `${mention.subtitle} ` : ''}{countSentence(mention.count)}
+        {[mention.subtitle, countSentence?.(mention.count)].filter(Boolean).join(' ')}
       </motion.p>
       {art}
-    </Slide>
-  );
-}
-
-/**
- * Who said it: every MP who mentioned it, most mentions first, each with the
- * first sentence they said it in. At most four, so the slide stays one screen.
- */
-export function MentionRevealSlide({ mention, eyebrow, heading }: { mention: Mention; eyebrow: string; heading: ReactNode }) {
-  return (
-    <Slide shapes="corner">
-      <motion.div variants={ENTER.stamp} className="self-start rotate-[-4deg]">
-        <Eyebrow>{eyebrow}</Eyebrow>
-      </motion.div>
-      <Display size="xl" face="wide">{heading}</Display>
-      <ol className="m-0 flex list-none flex-col gap-3 p-0" aria-label={`Wer ${mention.label} im Plenum erwähnte`}>
-        {mention.speakers.slice(0, 4).map((speaker, index) => (
-          <li key={`${speaker.name}-${speaker.party}`} className="ds-mention-speaker">
-            <RankCard
-              rank={index + 1}
-              label={speaker.name}
-              detail={<><span style={{ color: getPartyTone(speaker.party, 'light') }}>{speaker.party}</span> · {speaker.count}× „{mention.label}“</>}
-              tone="white"
-              step={index}
-            />
-            <motion.p variants={ENTER.rise} className="ds-mention-quote">„{speaker.quote}“</motion.p>
-          </li>
-        ))}
-      </ol>
     </Slide>
   );
 }
@@ -113,7 +81,7 @@ export function MentionRevealSlide({ mention, eyebrow, heading }: { mention: Men
  * the first one is the heading ("Timmy war nur der Einstieg."),
  * the rest is the story.
  */
-export function MentionInfoSlide({ mention }: { mention: Mention }) {
+export function MentionInfoSlide({ mention }: { mention: Pick<Mention, 'background' | 'source'> }) {
   const background = mention.background ?? [];
   const [heading, ...story] = background.length > 1 ? background : [null, ...background];
   const statement = background.some(line => line.length > 160) ? 'ds-statement ds-statement--long' : 'ds-statement';

@@ -1,22 +1,21 @@
-import type { SignatureWordMovement, YearOverYearAnalysis } from '@/generated/wrapped-contract-v1';
+import type { YearOverYearAnalysis } from '@/generated/wrapped-contract-v1';
 import { getPartyTone } from '@/lib/party-colors';
 import { TOPIC_BY_ID } from '@/shared/constants/topics';
 import type { TopicRiserContext } from '@/domain/topic-riser-context';
 import { Enter, Slide } from '@/design-system/components/Slide';
-import { Display, FitWord, Lead, Mark } from '@/design-system/components/Type';
-import { ChipCloud, Delta, RankCard } from '@/design-system/components/Data';
-import { PartyBlock, PartyGrid } from '@/design-system/components/PartyBlock';
+import { Display, Lead, Mark } from '@/design-system/components/Type';
+import { ChipCloud, RankCard } from '@/design-system/components/Data';
 
 type RankingKind = 'topics' | 'words';
 
 const RANK_TONES = ['white', 'violet', 'pink', 'card'] as const;
 
-/** "Die Top-Themen" / "Diese Wörter sind aufgestiegen": stair-stepped rank cards, biggest riser first. */
+/** "Die Top-Themen" (top four with their previous place) / "Diese Wörter sind aufgestiegen" (biggest risers): stair-stepped rank cards. */
 export function RankingMovementSlide({ analysis, kind }: { analysis: YearOverYearAnalysis; kind: RankingKind }) {
-  const items = analysis[kind]
-    .filter(item => item.previousRank !== null && item.rankChange > 0)
-    .slice(0, 4);
   const isTopics = kind === 'topics';
+  const items = isTopics
+    ? analysis.topics.filter(item => item.currentRank !== null).sort((a, b) => (a.currentRank ?? 0) - (b.currentRank ?? 0)).slice(0, 4)
+    : analysis.words.filter(item => item.previousRank !== null && item.rankChange > 0).slice(0, 4);
   return (
     <Slide shapes="corner">
       <div className="flex flex-col items-start gap-4">
@@ -24,7 +23,7 @@ export function RankingMovementSlide({ analysis, kind }: { analysis: YearOverYea
           {isTopics ? <>Die <Mark>Top-Themen.</Mark></> : <>Diese Wörter sind <Mark>aufgestiegen.</Mark></>}
         </Display>
       </div>
-      <ol className="flex flex-col gap-3" aria-label={isTopics ? 'Aufgestiegene Themen' : 'Aufgestiegene Wörter'}>
+      <ol className="flex flex-col gap-3" aria-label={isTopics ? 'Top-Themen mit Platz im Vorjahr' : 'Aufgestiegene Wörter'}>
         {items.map((item, index) => (
           <li key={item.label}>
             <RankCard
@@ -41,54 +40,9 @@ export function RankingMovementSlide({ analysis, kind }: { analysis: YearOverYea
   );
 }
 
-function MovementBadge({ item, size = 'md' }: { item: SignatureWordMovement; size?: 'sm' | 'md' }) {
-  const small = size === 'sm' ? ' ds-delta--sm' : '';
-  if (item.previousRank === null) return <span className={`ds-contrast ds-delta whitespace-nowrap${small}`}>Neu dabei</span>;
-  if (item.currentRank === null) return <span className={`ds-contrast ds-delta whitespace-nowrap${small}`}>Nicht mehr dabei</span>;
-  return <Delta change={item.previousRank - item.currentRank} size={size} />;
-}
-
-export function SignatureWordMovementSlide({ analysis }: { analysis: YearOverYearAnalysis }) {
-  const parties = analysis.signatureWords.filter(item => item.risers.length > 0 || item.fallers.length > 0);
-  return (
-    <Slide shapes="corner">
-      <div className="flex flex-col gap-4">
-        <Display size="xl" face="wide">
-          Das hat sich im Vergleich zu <Mark>{analysis.baseline.editionId}</Mark> geändert:
-        </Display>
-        <Lead>So haben sich die fünf typischsten Wörter jeder Fraktion verändert.</Lead>
-      </div>
-      <PartyGrid label="Typische Wörter im Wandel je Fraktion">
-        {parties.map(party => {
-          const [lead, ...rest] = [...party.risers.slice(0, 2), ...party.fallers.slice(0, 2)];
-          return (
-            <PartyBlock key={party.party} party={party.party}>
-              <div className="flex flex-col items-start gap-2">
-                <FitWord word={lead.word} />
-                <MovementBadge item={lead} />
-              </div>
-              {rest.length > 0 && (
-                <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={`Weitere Veränderungen bei ${party.party}`}>
-                  {rest.map(item => (
-                    <li key={item.word} lang="de" data-surface="light" className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-[1.25rem] py-1 pl-3 pr-1 font-wide text-base font-extrabold">
-                      {/* The badge wraps under a long word instead of squeezing it into a column of letters. */}
-                      <span className="min-w-0 hyphens-auto [overflow-wrap:break-word]">{item.word}</span>
-                      <MovementBadge item={item} size="sm" />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </PartyBlock>
-          );
-        })}
-      </PartyGrid>
-    </Slide>
-  );
-}
-
-
+/** Display name; "Europa/Außen" may break after the slash instead of inside a word. */
 function topicName(id: string): string {
-  return TOPIC_BY_ID[id]?.name ?? id;
+  return (TOPIC_BY_ID[id]?.name ?? id).replace('/', '/\u200B');
 }
 
 const timesAverage = (ratio: number) => `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(ratio)}-facher Bundestagsdurchschnitt`;

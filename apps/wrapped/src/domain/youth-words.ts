@@ -1,5 +1,4 @@
-import type { YouthLanguageAnalysis } from '@/generated/wrapped-contract-v1';
-import { atParty, capitalize, cardinal, times } from '@/lib/german-count';
+import type { YouthLanguageAnalysis, YouthWordCount } from '@/generated/wrapped-contract-v1';
 
 /** Plain-language meaning of a Jugendwort, where the edition explains it. */
 const MEANINGS: Record<string, string> = {
@@ -8,6 +7,35 @@ const MEANINGS: Record<string, string> = {
 
 export function youthWordMeaning(word: string): string | undefined {
   return MEANINGS[word.toLowerCase()];
+}
+
+export interface YouthWordStory {
+  /** First line is the heading, the rest is the story (as in a mention's background). */
+  background: string[];
+  source: string;
+}
+
+/** How the Jugendwort fell in the plenary, where the edition tells it. */
+const STORIES: Record<string, YouthWordStory> = {
+  ragebait: {
+    background: [
+      'Zweimal fiel das Wort, beide Male als Vorwurf.',
+      'Im Februar warnte Awet Tesfaiesus (Grüne) in der Debatte über den öffentlich-rechtlichen Rundfunk: Die sozialen Medien würden mit „Trollfarmen, Bots und Ragebaits“ überrannt.',
+      'Im November nahm Marcel Emmerich (Grüne) Innenminister Alexander Dobrindt ins Visier. Nach den Protesten der Gen Z spreche er von „migrantischen Chaoten“, statt über Mieten, Bildung und Klimaschutz zu reden: „Er liefert Ragebait ab.“',
+    ],
+    source: 'Plenarprotokoll 21/58, 25.02.2026; Plenarprotokoll 21/104, 04.11.2026',
+  },
+};
+
+export function youthWordStory(word: string): YouthWordStory | undefined {
+  return STORIES[word.toLowerCase()];
+}
+
+/** The current Jugendwort: the lexicon marks it with a winner year (youth-words.json). */
+export function currentJugendwort(youth: YouthLanguageAnalysis | undefined): YouthWordCount | undefined {
+  return [...(youth?.words ?? [])]
+    .filter(item => item.winnerYear !== undefined)
+    .sort((a, b) => (b.winnerYear ?? 0) - (a.winnerYear ?? 0))[0];
 }
 
 export type YouthGeneration = 'genz' | 'older' | 'both';
@@ -31,40 +59,4 @@ export function youthGeneration(
   const young = speakers.filter(speaker => genz.has(personKey(speaker.name))).length;
   if (young === 0) return 'older';
   return young === speakers.length ? 'genz' : 'both';
-}
-
-/**
- * What the chapter found, in a few sentences: this year's Jugendwörter, the
- * earlier ones that are still said, and who said them.
- */
-export function youthSummary(youth: YouthLanguageAnalysis, generation: YouthGeneration | null): { body: string } {
-  const sentences: string[] = [];
-  const hits = youth.words.filter(item => item.count > 0);
-  const parties = youth.byParty.filter(item => item.count > 0);
-  const [top] = hits;
-  if (!top) {
-    sentences.push(`Keins der ${cardinal(youth.words.length)} Jugendwörter fiel im Plenum.`);
-  } else {
-    const where = parties.length === 1 ? `, ${top.count === 1 ? '' : top.count === 2 ? 'beide Male ' : 'jedes Mal '}${atParty(parties[0].party)}` : '';
-    sentences.push(hits.length === 1
-      ? `Von ${cardinal(youth.words.length)} Jugendwörtern fiel nur eins: „${capitalize(top.word)}“, ${times(top.count)}${where}.`
-      : `Von ${cardinal(youth.words.length)} Jugendwörtern fielen ${cardinal(hits.length)}, am häufigsten „${capitalize(top.word)}“ (${times(top.count)}).`);
-  }
-  const past = youth.pastWinners ?? [];
-  if (past.length > 0) {
-    const since = Math.min(...past.map(item => item.winnerYear));
-    const survivors = past.filter(item => item.count > 0).sort((a, b) => b.count - a.count);
-    const [first] = survivors;
-    sentences.push(!first
-      ? `Von den Jugendwörtern seit ${since} kam keins vor.`
-      : survivors.length === 1
-        ? `Von den Jugendwörtern seit ${since} hat nur „${first.word}“ (${first.winnerYear}) überlebt: ${times(first.count)} im Plenum.`
-        : `Von den Jugendwörtern seit ${since} kamen ${cardinal(survivors.length)} vor, am häufigsten „${first.word}“ (${first.winnerYear}, ${times(first.count)}).`);
-  }
-  if (generation === 'older') {
-    sentences.push('Niemand davon gehört zur Gen Z.');
-  } else if (generation === 'genz') {
-    sentences.push('Gesagt haben sie nur Abgeordnete der Gen Z.');
-  }
-  return { body: sentences.join(' ') };
 }

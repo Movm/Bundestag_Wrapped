@@ -1,6 +1,6 @@
 import type { QuizQuestion, WrappedData } from '@/data/wrapped';
 import { TOPIC_BY_ID } from '@/shared/constants/topics';
-import { youthGeneration, youthWordMeaning, type YouthGeneration } from './youth-words';
+import { currentJugendwort, youthGeneration, youthWordMeaning, type YouthGeneration } from './youth-words';
 import { lastName, shareOptions, split } from './chancellor';
 import { genderTopicQuestion, genderWordQuestion } from './gender-check';
 import type { EditionQuizConfiguration } from '@/generated/wrapped-contract-v1';
@@ -356,11 +356,8 @@ export function buildEditionQuizModel(data: WrappedData, configuration?: Edition
 
   addQuestion(model, 'quiz-youth-language', () => {
     const comparison = data.yearOverYear;
-    // The lexicon marks the current Jugendwort with a winner year (youth-words.json).
-    // When one exists the question is about it; without a hit it is omitted.
-    const jugendwort = [...(comparison?.youthLanguage.words ?? [])]
-      .filter(item => item.winnerYear !== undefined)
-      .sort((a, b) => (b.winnerYear ?? 0) - (a.winnerYear ?? 0))[0];
+    // When the edition has a current Jugendwort the question is about it.
+    const jugendwort = currentJugendwort(comparison?.youthLanguage);
     if (jugendwort?.speakers?.length === 2) {
       const pair = jugendwortPairQuestion(
         { ...jugendwort, speakers: jugendwort.speakers },

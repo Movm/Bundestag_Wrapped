@@ -17,8 +17,9 @@ export const SLIDES = [
 
   // Year-over-year movements
   'quiz-topic-riser',
-  'reveal-topic-risers',
   'reveal-topic-riser-context',
+  'info-topic-riser',
+  'reveal-topic-risers',
   'quiz-word-riser',
   'info-word-riser',
   'reveal-word-risers',
@@ -34,7 +35,6 @@ export const SLIDES = [
   // Vocabulary
   'intro-vocabulary',
   'quiz-signature',
-  'info-signature',
   'reveal-signature',
   'reveal-signature-movements',
 
@@ -64,7 +64,7 @@ export const SLIDES = [
   // Youth language
   'intro-youth-language',
   'quiz-youth-language',
-  'info-youth-language',
+  'info-youth-word',
   // Innen- oder Außenkanzler, from the edition's chancellor section
   'intro-chancellor',
   'quiz-chancellor',
@@ -78,7 +78,6 @@ export const SLIDES = [
   // The GTA 6 release, from the edition's mentions
   'intro-gta',
   'quiz-gta',
-  'reveal-gta',
   'info-gta',
   // Gen Z MPs against older MPs
   'intro-genz',
@@ -112,10 +111,9 @@ export const SLIDES = [
   // Share
   'share',
 
-  // Finale: "Das war …", the MP quiz, Perfect Match (editions with match data), then the thanks and credits
-  'outro',
-  'next',
+  // Finale: Perfect Match (editions with match data), "Das war …", then the thanks and credits
   'match',
+  'outro',
   'finale',
 ] as const;
 
@@ -125,6 +123,7 @@ export type SlideType = (typeof SLIDES)[number] | `quiz-${string}`;
 // Slides that auto-scroll to next after a delay (section intros and info slides)
 export const AUTO_SCROLL_SLIDES = new Set<SlideType>([
   'info-disclaimer',
+  'info-topic-riser',
   'info-word-riser',
   'intro-topics',
   'info-topics',
@@ -143,14 +142,12 @@ export const AUTO_SCROLL_SLIDES = new Set<SlideType>([
   'intro-moin',
   'intro-tone',
   // Info slides also auto-scroll
-  'info-signature',
   'info-speeches',
   'info-drama',
   'info-discriminatory',
   'info-moin',
   'info-tone',
   'info-gender',
-  'info-youth-language',
 ]);
 
 export const AUTO_SCROLL_DELAY = 4000; // 4 seconds
