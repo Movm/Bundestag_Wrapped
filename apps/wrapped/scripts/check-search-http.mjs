@@ -43,7 +43,10 @@ assert(bytes.length < 5000);
 const parts = parseByteParts(bytes, response.headers.get('content-type') || '', response.headers.get('content-range'), total);
 assert.equal(textFromParts(parts, 0, 2).length, 2);
 assert.equal(textFromParts(parts, index.textLength - 2, 2).length, 2);
-const privateBase = `/data/2026/search-v${SPEECH_INDEX_VERSION}-${'a'.repeat(64)}-${'b'.repeat(64)}`;
+// Search sidecars of a protected preview stay behind the gate; a published edition has none to check.
+const previewIds = registry.editions.filter(edition => edition.status === 'preview' && edition.access === 'basic-auth').map(edition => edition.id);
+for (const previewId of previewIds) {
+const privateBase = `/data/${previewId}/search-v${SPEECH_INDEX_VERSION}-${'a'.repeat(64)}-${'b'.repeat(64)}`;
 for (const asset of ['index.json', 'texts.bin', 'grams/006100620063.bin', 'details/0.json']) {
   const denied = await get(`${privateBase}/${asset}`, { Range: 'bytes=0-3' });
   assert.equal(denied.status, 401, asset);
@@ -52,4 +55,5 @@ for (const asset of ['index.json', 'texts.bin', 'grams/006100620063.bin', 'detai
   assert(!denied.headers.get('cache-control')?.includes('public'));
   await denied.body?.cancel();
 }
-console.log(JSON.stringify({ editionId: manifest.editionId, speeches: index.entries.length, metadataEncoding: 'gzip', postingEncoding: 'gzip', sourceBytes: total, rangeResponseBytes: bytes.length, rangeStatus: 206, protectedPreview: 'passed' }, null, 2));
+}
+console.log(JSON.stringify({ editionId: manifest.editionId, speeches: index.entries.length, metadataEncoding: 'gzip', postingEncoding: 'gzip', sourceBytes: total, rangeResponseBytes: bytes.length, rangeStatus: 206, protectedPreviews: previewIds }, null, 2));
