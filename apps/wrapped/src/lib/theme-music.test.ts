@@ -72,8 +72,8 @@ describe('ThemeMusicManager', () => {
     first.plays[0].resolve();
     await flush();
 
-    music.playTheme('get-popular');
-    const second = deckWith('get-popular');
+    music.playTheme('stand-up');
+    const second = deckWith('stand-up');
     music.playTheme('bass-rock'); // reader scrolls straight back
     second.plays[0].resolve();
     await flush();

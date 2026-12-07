@@ -21,6 +21,7 @@ describe('edition music', () => {
     expect(themeForSlide('intro', '2026')).toBe('what-a-feeling');
     expect(themeForSlide('info-disclaimer', '2026')).toBe('what-a-feeling');
     expect(themeForSlide('quiz-youth-language', '2026')).toBe('only-alone');
+    expect(themeForSlide('reveal-vocabulary', '2026')).toBe('stand-up');
     expect(themeForSlide('quiz-genz', '2026')).toBe('only-alone');
     expect(themeForSlide('reveal-mention', '2026')).toBe('magic');
     for (const slide of ['intro-chancellor', 'quiz-chancellor', 'reveal-chancellor-topics', 'reveal-chancellor', 'reveal-chancellor-focus']) {
