@@ -7,6 +7,7 @@ describe('slide surfaces', () => {
   it('derives the surface from the slide role', () => {
     expect(surfaceForSlide('intro')).toBe('ink');
     expect(surfaceForSlide('info-disclaimer')).toBe('pink');
+    expect(surfaceForSlide('intro-sound')).toBe('deep');
     expect(surfaceForSlide('quiz-topic-riser')).toBe('violet');
     expect(surfaceForSlide('intro-topics')).toBe('deep');
     expect(surfaceForSlide('reveal-word-risers')).toBe('ink');

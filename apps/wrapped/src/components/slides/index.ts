@@ -22,4 +22,5 @@ export { MentionIntroSlide, MentionInfoSlide, PalmSunset } from './MentionSlide'
 export { GenerationIntroSlide, GenerationInfoSlide } from './GenerationSlide';
 export { ChancellorFocusSlide, ChancellorIntroSlide, ChancellorSplitSlide, ChancellorTopicsSlide } from './ChancellorSlide';
 export { GenderCheckIntroSlide, GenderTopicsSlide, GenderWordSlide, GenderWordsSlide } from './GenderCheckSlide';
-export { RankingMovementSlide, TopicRiserContextSlide } from './YearOverYearSlide';
+export { RankingMovementSlide, SignatureShiftSlide, TopicRiserContextSlide } from './YearOverYearSlide';
+export { SoundHintSlide } from './SoundHintSlide';

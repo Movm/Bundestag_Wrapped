@@ -15,6 +15,9 @@ export const SLIDES = [
   // Disclaimer (experimental project notice)
   'info-disclaimer',
 
+  // Ask for sound before the first question
+  'intro-sound',
+
   // Year-over-year movements
   'quiz-topic-riser',
   'reveal-topic-riser-context',
@@ -123,6 +126,7 @@ export type SlideType = (typeof SLIDES)[number] | `quiz-${string}`;
 // Slides that auto-scroll to next after a delay (section intros and info slides)
 export const AUTO_SCROLL_SLIDES = new Set<SlideType>([
   'info-disclaimer',
+  'intro-sound',
   'info-topic-riser',
   'info-word-riser',
   'intro-topics',

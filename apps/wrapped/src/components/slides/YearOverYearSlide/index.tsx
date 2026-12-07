@@ -2,9 +2,10 @@ import type { YearOverYearAnalysis } from '@/generated/wrapped-contract-v1';
 import { getPartyTone } from '@/lib/party-colors';
 import { TOPIC_BY_ID } from '@/shared/constants/topics';
 import type { TopicRiserContext } from '@/domain/topic-riser-context';
+import type { SignatureShiftStory } from '@/domain/signature-shifts';
 import { Enter, Slide } from '@/design-system/components/Slide';
 import { Display, Lead, Mark } from '@/design-system/components/Type';
-import { ChipCloud, RankCard } from '@/design-system/components/Data';
+import { Block, ChipCloud, RankCard, type BlockTone } from '@/design-system/components/Data';
 
 type RankingKind = 'topics' | 'words';
 
@@ -84,3 +85,28 @@ export function TopicRiserContextSlide({ context }: { context: TopicRiserContext
   );
 }
 
+
+const SHIFT_TONES: readonly BlockTone[] = ['pink', 'white', 'violet'];
+
+/** The story behind the signature-word movements: a title and one coloured card per shift. */
+export function SignatureShiftSlide({ story }: { story: SignatureShiftStory }) {
+  return (
+    <Slide shapes={false}>
+      <Display size="lg" className="ds-shift-title">{story.title}</Display>
+      <ul className="ds-shift-cards">
+        {story.shifts.map((shift, index) => (
+          <li key={shift.keyword}>
+            <Block tone={SHIFT_TONES[index % SHIFT_TONES.length]} enter="rise" className="ds-shift-card">
+              <h3 className="ds-shift-card__keyword">
+                {shift.keyword}{' '}
+                <Mark><span aria-hidden="true">{shift.trend === 'up' ? '↑' : '↓'}</span></Mark>
+                <span className="sr-only">{shift.trend === 'up' ? '(steigt)' : '(fällt)'}</span>
+              </h3>
+              <p className="ds-shift-card__text">{shift.text}</p>
+            </Block>
+          </li>
+        ))}
+      </ul>
+    </Slide>
+  );
+}

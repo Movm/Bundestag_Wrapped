@@ -88,6 +88,7 @@ describe('active slide plan', () => {
     expect(plan).toEqual([
       'intro',
       'info-disclaimer',
+      'intro-sound',
       'quiz-topic-riser',
       'reveal-topic-riser-context',
       'info-topic-riser',
@@ -112,6 +113,7 @@ describe('active slide plan', () => {
     expect(buildActiveSlidePlan(model, [], configuration, true)).toEqual([
       'intro',
       'info-disclaimer',
+      'intro-sound',
       'intro-vocabulary',
       'quiz-signature',
       'reveal-signature',
@@ -126,7 +128,7 @@ describe('active slide plan', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-youth-language' }, { id: 'quiz-mention' }, { id: 'quiz-genz' }] };
     const model = quizModel(['quiz-youth-language', 'quiz-mention', 'quiz-genz']);
     expect(buildActiveSlidePlan(model, [], configuration, true)).toEqual([
-      'intro', 'info-disclaimer',
+      'intro', 'info-disclaimer', 'intro-sound',
       'intro-youth-language', 'quiz-youth-language', 'info-youth-word', 'intro-genz', 'quiz-genz', 'info-genz',
       'intro-mention', 'quiz-mention', 'info-mention',
       'share', 'outro', 'finale',
@@ -139,7 +141,7 @@ describe('active slide plan', () => {
   it('keeps the Gen Z chapter on its own when there is no youth question', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-youth-language' }, { id: 'quiz-genz' }] };
     expect(buildActiveSlidePlan(quizModel(['quiz-genz']), [], configuration)).toEqual([
-      'intro', 'info-disclaimer', 'intro-genz', 'quiz-genz', 'info-genz', 'share', 'outro', 'finale',
+      'intro', 'info-disclaimer', 'intro-sound', 'intro-genz', 'quiz-genz', 'info-genz', 'share', 'outro', 'finale',
     ]);
   });
 
@@ -156,7 +158,7 @@ describe('active slide plan', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-mention' }, { id: 'quiz-gta' }] };
     expect(buildActiveSlidePlan(quizModel(['quiz-mention']), [], configuration)).not.toContain('intro-gta');
     expect(buildActiveSlidePlan(quizModel(['quiz-mention', 'quiz-gta']), [], configuration)).toEqual([
-      'intro', 'info-disclaimer',
+      'intro', 'info-disclaimer', 'intro-sound',
       'intro-mention', 'quiz-mention', 'info-mention',
       'intro-gta', 'quiz-gta', 'info-gta',
       'share', 'outro', 'finale',
@@ -166,7 +168,7 @@ describe('active slide plan', () => {
   it('tells Männer gegen Frauen as two duels, the opener only with the word duel', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-gender-word' }, { id: 'quiz-gender-topic' }] };
     expect(buildActiveSlidePlan(quizModel(['quiz-gender-word', 'quiz-gender-topic']), [], configuration)).toEqual([
-      'intro', 'info-disclaimer',
+      'intro', 'info-disclaimer', 'intro-sound',
       'intro-gender-check', 'quiz-gender-word', 'reveal-gender-word', 'reveal-gender-words',
       'quiz-gender-topic', 'reveal-gender-topics',
       'share', 'outro', 'finale',
@@ -178,7 +180,7 @@ describe('active slide plan', () => {
     const configuration = { version: 1 as const, groups: [{ id: 'quiz-mention' }, { id: 'quiz-chancellor' }] };
     expect(buildActiveSlidePlan(quizModel(['quiz-mention']), [], configuration)).not.toContain('intro-chancellor');
     expect(buildActiveSlidePlan(quizModel(['quiz-mention', 'quiz-chancellor']), [], configuration)).toEqual([
-      'intro', 'info-disclaimer',
+      'intro', 'info-disclaimer', 'intro-sound',
       'intro-mention', 'quiz-mention', 'info-mention',
       'intro-chancellor', 'quiz-chancellor', 'reveal-chancellor', 'reveal-chancellor-focus', 'reveal-chancellor-topics',
       'share', 'outro', 'finale',
