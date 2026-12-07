@@ -27,7 +27,7 @@ test('keeps future slides out of Tab order, stops timed reading, and supports re
   await page.getByRole('button', { name: 'Foliennavigation', exact: true }).focus();
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-  await expect(page.locator('#intro-topics')).toBeFocused();
+  await expect(page.locator('#intro-sound')).toBeFocused();
   await page.getByRole('checkbox', { name: /Lesemodus/ }).check();
   await expect(page.locator('[data-slide-id][inert]')).toHaveCount(0);
   await page.getByRole('checkbox', { name: /Lesemodus/ }).uncheck();
