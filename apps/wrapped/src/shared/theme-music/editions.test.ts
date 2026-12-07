@@ -23,7 +23,7 @@ describe('edition music', () => {
     expect(themeForSlide('quiz-youth-language', '2026')).toBe('only-alone');
     expect(themeForSlide('reveal-vocabulary', '2026')).toBe('stand-up');
     expect(themeForSlide('quiz-genz', '2026')).toBe('only-alone');
-    expect(themeForSlide('reveal-mention', '2026')).toBe('magic');
+    expect(themeForSlide('reveal-mention', '2026')).toBe('saturday');
     for (const slide of ['intro-chancellor', 'quiz-chancellor', 'reveal-chancellor-topics', 'reveal-chancellor', 'reveal-chancellor-focus']) {
       expect(themeForSlide(slide, '2026')).toBe('life-is-a-party');
     }
