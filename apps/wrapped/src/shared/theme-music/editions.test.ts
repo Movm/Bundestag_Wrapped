@@ -24,10 +24,10 @@ describe('edition music', () => {
     expect(themeForSlide('quiz-genz', '2026')).toBe('only-alone');
     expect(themeForSlide('reveal-mention', '2026')).toBe('magic');
     for (const slide of ['intro-chancellor', 'quiz-chancellor', 'reveal-chancellor-topics', 'reveal-chancellor', 'reveal-chancellor-focus']) {
-      expect(themeForSlide(slide, '2026')).toBe('roast-chilli');
+      expect(themeForSlide(slide, '2026')).toBe('life-is-a-party');
     }
-    expect(themeForSlide('finale', '2026')).toBe('vivaldi-spring');
-    expect(themeForSlide('outro', '2026')).toBe('vivaldi-spring');
+    expect(themeForSlide('finale', '2026')).toBe('roast-chilli');
+    expect(themeForSlide('outro', '2026')).toBe('roast-chilli');
   });
 
   it('the 2026 edition plays no Epidemic Sound or Suno track (neither licence covers a store app)', () => {

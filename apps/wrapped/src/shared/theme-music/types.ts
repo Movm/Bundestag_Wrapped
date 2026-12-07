@@ -11,14 +11,12 @@ interface License { name: string; url: string }
 const CC_BY_NC_ND_4: License = { name: 'CC BY-NC-ND 4.0', url: 'https://creativecommons.org/licenses/by-nc-nd/4.0/' };
 const CC_BY_NC_ND_3: License = { name: 'CC BY-NC-ND 3.0', url: 'https://creativecommons.org/licenses/by-nc-nd/3.0/' };
 const CC_BY_NC_3: License = { name: 'CC BY-NC 3.0', url: 'https://creativecommons.org/licenses/by-nc/3.0/' };
-const CC_BY_SA_3: License = { name: 'CC BY-SA 3.0', url: 'https://creativecommons.org/licenses/by-sa/3.0/' };
 // Uppbeat Essentials plan: the Basic License covers apps and websites, and keeps covering
 // what was first published during the subscription (clauses 2.1, 4.1.2, 4.1.5, 5.4).
 const UPPBEAT_LICENSE: License = { name: 'Uppbeat Basic License', url: 'https://uppbeat.io/uppbeat-basic-license' };
 const FMA = { name: 'Free Music Archive', url: 'https://freemusicarchive.org' };
 const UPPBEAT = { name: 'Uppbeat', url: 'https://uppbeat.io' };
 const JAMENDO = { name: 'Jamendo', url: 'https://www.jamendo.com' };
-const CLASSICALS = { name: 'Classicals.de', url: 'https://www.classicals.de' };
 
 export interface Track {
   path: string;
@@ -51,13 +49,13 @@ export const TRACKS = {
   'only-alone': { path: '/sounds/basxhkzir-only-alone.mp3', title: 'Only Alone', artist: 'BASXHKZIR', license: CC_BY_NC_ND_3, source: JAMENDO, start: 3.5 },
   saturday: { path: '/sounds/crumbsnatchers-saturday.mp3', title: 'Saturday', artist: 'CrumbSnatchers', license: CC_BY_NC_ND_3, source: JAMENDO },
   'get-popular': { path: '/sounds/toussaint-morrison-get-popular.mp3', title: 'Get Popular', artist: 'Toussaint Morrison', license: CC_BY_NC_3, source: { name: 'Free Music Archive', url: 'https://freemusicarchive.org/music/Toussaint_Morrison/Toussaint_Morrison_Is_Not_My_Boyfriend/Toussaint_Morrison_-_Toussaint_Morrison_Is_Not_My_Boyfriend_-_13_Get_Popular1' } },
-  'vivaldi-spring': { path: '/sounds/vivaldi-spring-allegro-john-harrison.mp3', title: 'Vivaldi: Frühling, 1. Satz (Allegro)', artist: 'John Harrison & Wichita State University Chamber Players', license: CC_BY_SA_3, source: CLASSICALS },
   // Uppbeat; the long ones cut to their first 90 s with a 2 s fade-out, like the tracks they replace.
   'bass-rock': { path: '/sounds/wake-yourself-up-bass-rock.mp3', title: 'Bass Rock', artist: 'Wake Yourself Up', license: UPPBEAT_LICENSE, source: UPPBEAT },
   'what-a-feeling': { path: '/sounds/hey-pluto-what-a-feeling.mp3', title: 'What A Feeling!', artist: 'Hey Pluto!', license: UPPBEAT_LICENSE, source: UPPBEAT },
   'low-rider': { path: '/sounds/sensho-low-rider.mp3', title: 'Low Rider', artist: 'SENSHO', license: UPPBEAT_LICENSE, source: UPPBEAT },
   magic: { path: '/sounds/mood-maze-magic.mp3', title: 'Magic', artist: 'Mood Maze', license: UPPBEAT_LICENSE, source: UPPBEAT },
   'roast-chilli': { path: '/sounds/mood-maze-roast-chilli.mp3', title: 'Roast Chilli', artist: 'Mood Maze', license: UPPBEAT_LICENSE, source: UPPBEAT },
+  'life-is-a-party': { path: '/sounds/tyler-duncan-life-is-a-party.mp3', title: 'Life Is A Party', artist: 'Tyler Duncan', license: UPPBEAT_LICENSE, source: UPPBEAT },
 } as const satisfies Record<string, Track>;
 
 export type ThemeType = keyof typeof TRACKS;
