@@ -99,8 +99,17 @@ export function OpenEdition({ editionId, children }: { editionId: string; childr
   return children;
 }
 
-export function EditionMainRoute() {
-  const { editionId = '' } = useParams();
+/** The front door shows the current edition's story in place: the address stays `/`. */
+export function CurrentEditionHome() {
+  const registry = useQuery(registryQuery);
+  if (registry.isLoading) return <PageLoader />;
+  if (registry.error || !registry.data) return <RedirectError message={registry.error?.message ?? 'Editionsindex ist nicht verfügbar'} />;
+  return <EditionMainRoute editionId={registry.data.currentEdition} />;
+}
+
+export function EditionMainRoute({ editionId: fixedEditionId }: { editionId?: string }) {
+  const { editionId: routeEditionId = '' } = useParams();
+  const editionId = fixedEditionId ?? routeEditionId;
   return (
     <OpenEdition editionId={editionId}>
       <EditionProvider editionId={editionId}>

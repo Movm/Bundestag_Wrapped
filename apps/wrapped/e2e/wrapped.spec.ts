@@ -35,9 +35,9 @@ async function finishFiniteAnimations(page: Page) {
   });
 }
 
-test('redirects to the fixture current edition and starts a keyboard-operable journey', async ({ page }) => {
+test('shows the fixture current edition at / and starts a keyboard-operable journey', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL(/\/2025$/);
+  await expect(page).toHaveURL(/\/$/);
 
   const start = storyStart(page);
   await start.focus();

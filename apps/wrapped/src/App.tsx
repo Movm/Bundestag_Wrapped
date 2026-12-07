@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router';
 import { DarkLayout, LightLayout } from '@/layouts/MainLayout';
 import { UmamiAnalytics } from '@/components/analytics/UmamiAnalytics';
 import {
+  CurrentEditionHome,
   CurrentEditionRedirect,
   EditionDarkLayout,
   EditionLightLayout,
@@ -41,7 +42,7 @@ export default function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Main page has special header behavior (scroll-based visibility) */}
-          <Route path="/" element={<CurrentEditionRedirect legacy={false} />} />
+          <Route path="/" element={<CurrentEditionHome />} />
           <Route path="/:editionId" element={<EditionMainRoute />} />
 
           {/* Dark theme routes */}
