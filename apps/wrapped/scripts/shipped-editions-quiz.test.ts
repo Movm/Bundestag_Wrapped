@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildConfiguredEditionQuizModel } from './edition-quiz';
+import { buildConfiguredEditionQuizModel } from '../src/domain/edition-quiz';
 import type { WrappedData } from '@/data/wrapped';
 import type { EditionQuizConfiguration } from '@/generated/wrapped-contract-v1';
 
 // The client leaves out quiz groups it cannot build (older apps meet newer data).
 // For the data this build ships, every configured group must be built.
-const publicRoot = path.resolve(import.meta.dirname, '../../public');
+const publicRoot = path.resolve(import.meta.dirname, '../public');
 const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
 const registry = readJson(path.join(publicRoot, 'data/editions.json')) as { editions: { id: string; manifestUrl: string }[] };
 
