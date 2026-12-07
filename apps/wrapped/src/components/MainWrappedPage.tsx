@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { startTransition, useRef, useCallback, useMemo, useState, useEffect } from 'react';
 import { useDebugRender } from '@/hooks/useDebugRender';
 import { useWrappedData } from '@/hooks/useDataQueries';
@@ -13,6 +14,7 @@ import { dismissBootCover } from '@/cover/shell';
 import { clearWrappedProgress } from '@/lib/wrapped-storage';
 import { useOptionalEdition } from '@/edition/EditionProvider';
 import { editionSurface } from '@/edition/surface';
+import { registryQuery } from '@/edition/registryQuery';
 import { COVER_START_SURFACE } from '@/design-system/surfaces';
 import { buildConfiguredEditionQuizModel } from '@/domain/edition-quiz';
 import { quizScope, useQuizStore } from '@/stores/quizStore';
@@ -41,6 +43,9 @@ interface MainWrappedPageProps {
 export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWrappedPageProps) {
   const edition = useOptionalEdition();
   const surface = editionSurface(edition);
+  // The current edition lives at the front door (`/`); /<id> is its duplicate until the next edition takes over.
+  const registry = useQuery(registryQuery);
+  const canonicalPath = registry.data?.currentEdition === surface.editionId ? '/' : surface.canonicalPath;
   // React Query fetches data and syncs to wrappedStore
   // Slides use store selectors directly, not data prop
   const { isLoading: loading, error, data } = useWrappedData();
@@ -193,7 +198,7 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
 
   return (
     <>
-      <SEO canonicalUrl={surface.canonicalPath} structuredData={{ ...websiteSchema, name: surface.title, url: `${SITE_CONFIG.siteUrl}${surface.canonicalPath}` }} />
+      <SEO canonicalUrl={canonicalPath} structuredData={{ ...websiteSchema, name: surface.title, url: `${SITE_CONFIG.siteUrl}${canonicalPath}` }} />
       <SkipLink />
       <WrappedToolbar isMenuOpen={isMenuOpen} onMenuToggle={onMenuToggle} />
 
