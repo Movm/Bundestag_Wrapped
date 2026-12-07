@@ -12,14 +12,13 @@ const CC_BY_NC_ND_4: License = { name: 'CC BY-NC-ND 4.0', url: 'https://creative
 const CC_BY_NC_ND_3: License = { name: 'CC BY-NC-ND 3.0', url: 'https://creativecommons.org/licenses/by-nc-nd/3.0/' };
 const CC_BY_NC_3: License = { name: 'CC BY-NC 3.0', url: 'https://creativecommons.org/licenses/by-nc/3.0/' };
 const CC_BY_SA_3: License = { name: 'CC BY-SA 3.0', url: 'https://creativecommons.org/licenses/by-sa/3.0/' };
-// Licensed through the project's Epidemic Sound subscription; no Creative Commons licence.
-const EPIDEMIC_LICENSE: License = { name: 'Epidemic Sound Lizenz', url: 'https://www.epidemicsound.com/licensing/' };
+// Uppbeat Essentials plan: the Basic License covers apps and websites, and keeps covering
+// what was first published during the subscription (clauses 2.1, 4.1.2, 4.1.5, 5.4).
+const UPPBEAT_LICENSE: License = { name: 'Uppbeat Basic License', url: 'https://uppbeat.io/uppbeat-basic-license' };
 const FMA = { name: 'Free Music Archive', url: 'https://freemusicarchive.org' };
-const EPIDEMIC = { name: 'Epidemic Sound', url: 'https://www.epidemicsound.com' };
+const UPPBEAT = { name: 'Uppbeat', url: 'https://uppbeat.io' };
 const JAMENDO = { name: 'Jamendo', url: 'https://www.jamendo.com' };
 const CLASSICALS = { name: 'Classicals.de', url: 'https://www.classicals.de' };
-const SUNO = { name: 'Suno', url: 'https://suno.com' };
-const SUNO_TERMS: License = { name: 'Suno-Nutzungsbedingungen', url: 'https://suno.com/terms' };
 
 export interface Track {
   path: string;
@@ -53,12 +52,12 @@ export const TRACKS = {
   saturday: { path: '/sounds/crumbsnatchers-saturday.mp3', title: 'Saturday', artist: 'CrumbSnatchers', license: CC_BY_NC_ND_3, source: JAMENDO },
   'get-popular': { path: '/sounds/toussaint-morrison-get-popular.mp3', title: 'Get Popular', artist: 'Toussaint Morrison', license: CC_BY_NC_3, source: { name: 'Free Music Archive', url: 'https://freemusicarchive.org/music/Toussaint_Morrison/Toussaint_Morrison_Is_Not_My_Boyfriend/Toussaint_Morrison_-_Toussaint_Morrison_Is_Not_My_Boyfriend_-_13_Get_Popular1' } },
   'vivaldi-spring': { path: '/sounds/vivaldi-spring-allegro-john-harrison.mp3', title: 'Vivaldi: Frühling, 1. Satz (Allegro)', artist: 'John Harrison & Wichita State University Chamber Players', license: CC_BY_SA_3, source: CLASSICALS },
-  'gloss-that': { path: '/sounds/loreana-gloss-that.mp3', title: 'GLOSS THAT', artist: 'Loreana', license: EPIDEMIC_LICENSE, source: EPIDEMIC },
-  pressure: { path: '/sounds/nyck-caution-pressure.mp3', title: 'PRESSURE!', artist: 'Nyck Caution', license: EPIDEMIC_LICENSE, source: EPIDEMIC },
-  'i-still-break': { path: '/sounds/parellite-i-still-break.mp3', title: 'I Still Break', artist: 'Parellite', license: EPIDEMIC_LICENSE, source: EPIDEMIC },
-  // Written for the Timmy chapter, made with Suno; the first 55 seconds with a 2 s fade-out.
-  timmy: { path: '/sounds/suno-er-hat-sich-das-nicht-ausgesucht.mp3', title: 'Er hat sich das nicht ausgesucht', artist: 'KI-Slop', license: SUNO_TERMS, source: SUNO },
-  'take-2': { path: '/sounds/mushkilla-take-2-harrison-first-rework.mp3', title: 'Take 2 (Harrison First Rework)', artist: 'Mushkilla & Harrison First', license: EPIDEMIC_LICENSE, source: EPIDEMIC },
+  // Uppbeat; the long ones cut to their first 90 s with a 2 s fade-out, like the tracks they replace.
+  'bass-rock': { path: '/sounds/wake-yourself-up-bass-rock.mp3', title: 'Bass Rock', artist: 'Wake Yourself Up', license: UPPBEAT_LICENSE, source: UPPBEAT },
+  'what-a-feeling': { path: '/sounds/hey-pluto-what-a-feeling.mp3', title: 'What A Feeling!', artist: 'Hey Pluto!', license: UPPBEAT_LICENSE, source: UPPBEAT },
+  'low-rider': { path: '/sounds/sensho-low-rider.mp3', title: 'Low Rider', artist: 'SENSHO', license: UPPBEAT_LICENSE, source: UPPBEAT },
+  magic: { path: '/sounds/mood-maze-magic.mp3', title: 'Magic', artist: 'Mood Maze', license: UPPBEAT_LICENSE, source: UPPBEAT },
+  'roast-chilli': { path: '/sounds/mood-maze-roast-chilli.mp3', title: 'Roast Chilli', artist: 'Mood Maze', license: UPPBEAT_LICENSE, source: UPPBEAT },
 } as const satisfies Record<string, Track>;
 
 export type ThemeType = keyof typeof TRACKS;

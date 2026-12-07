@@ -18,16 +18,22 @@ describe('edition music', () => {
   it('loads the 2026 music.json', () => {
     expect(Object.keys(EDITION_MUSIC)).toContain('2026');
     // Music starts with "Los geht’s", so the cover and disclaimer already carry the first story track.
-    expect(themeForSlide('intro', '2026')).toBe('pressure');
-    expect(themeForSlide('info-disclaimer', '2026')).toBe('pressure');
+    expect(themeForSlide('intro', '2026')).toBe('bass-rock');
+    expect(themeForSlide('info-disclaimer', '2026')).toBe('bass-rock');
     expect(themeForSlide('quiz-youth-language', '2026')).toBe('only-alone');
     expect(themeForSlide('quiz-genz', '2026')).toBe('only-alone');
-    expect(themeForSlide('reveal-mention', '2026')).toBe('timmy');
+    expect(themeForSlide('reveal-mention', '2026')).toBe('magic');
     for (const slide of ['intro-chancellor', 'quiz-chancellor', 'reveal-chancellor-topics', 'reveal-chancellor', 'reveal-chancellor-focus']) {
-      expect(themeForSlide(slide, '2026')).toBe('i-still-break');
+      expect(themeForSlide(slide, '2026')).toBe('low-rider');
     }
     expect(themeForSlide('finale', '2026')).toBe('vivaldi-spring');
     expect(themeForSlide('outro', '2026')).toBe('vivaldi-spring');
+  });
+
+  it('the 2026 edition plays no Epidemic Sound or Suno track (neither licence covers a store app)', () => {
+    const used = new Set([EDITION_MUSIC['2026'].default, ...Object.values(EDITION_MUSIC['2026'].sections)]);
+    const blocked = [...used].filter(id => ['Epidemic Sound', 'Suno'].includes(TRACKS[id].source?.name ?? ''));
+    expect(blocked).toEqual([]);
   });
 
   it('falls back to the edition default for an unlisted section', () => {
