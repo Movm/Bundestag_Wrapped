@@ -15,8 +15,9 @@ const CC_BY_NC_ND_3: License = { name: 'CC BY-NC-ND 3.0', url: 'https://creative
 const UPPBEAT_LICENSE: License = { name: 'Uppbeat Basic License', url: 'https://uppbeat.io/uppbeat-basic-license' };
 const FMA = { name: 'Free Music Archive', url: 'https://freemusicarchive.org' };
 const UPPBEAT = { name: 'Uppbeat', url: 'https://uppbeat.io' };
-// Made on Suno's free plan, then unlocked with a Pro download credit on 07.12.2026, which makes it
-// commercially usable (help.suno.com/en/articles/9604993); the right survives cancelling Pro.
+// A Pro-plan cover (07.12.2026, Suno id 197b8053) of a song first made on the free plan, downloaded
+// with a Pro credit: remixes of your own songs are commercially usable (help.suno.com/en/articles/9604993),
+// and the right survives cancelling Pro. The free-plan original itself is not.
 const SUNO = { name: 'Suno', url: 'https://suno.com' };
 const SUNO_TERMS: License = { name: 'Suno-Nutzungsbedingungen', url: 'https://suno.com/terms' };
 const JAMENDO = { name: 'Jamendo', url: 'https://www.jamendo.com' };
