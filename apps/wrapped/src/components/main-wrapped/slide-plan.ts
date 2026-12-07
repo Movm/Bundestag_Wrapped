@@ -29,6 +29,7 @@ const GENZ_GROUP: StoryGroup = { quiz: 'quiz-genz', slides: ['intro-genz', 'quiz
 const STORY_TEMPLATE: readonly (SlideType | StoryGroup)[] = [
   'intro',
   'info-disclaimer',
+  'intro-sound',
   { quiz: 'quiz-topic-riser', slides: ['quiz-topic-riser', 'reveal-topic-riser-context', 'info-topic-riser', 'reveal-topic-risers'] },
   { quiz: 'quiz-word-riser', slides: ['quiz-word-riser', 'info-word-riser', 'reveal-word-risers'] },
   { quiz: 'quiz-topics', slides: ['intro-topics', 'quiz-topics', 'info-topics', 'reveal-topics', 'info-party-topics', 'reveal-party-topics'] },
@@ -109,6 +110,7 @@ export function buildActiveSlidePlan(
     return once([
       'intro',
       'info-disclaimer',
+      'intro-sound',
       ...configuration.groups.flatMap(({ id }) => {
         const group = groups.get(id as (typeof QUIZ_SLIDES)[number]);
         if (group) return model[id] ? groupSlides(group) : [];

@@ -29,6 +29,8 @@ import {
   MatchSlide,
   RankingMovementSlide,
   TopicRiserContextSlide,
+  SignatureShiftSlide,
+  SoundHintSlide,
   MentionIntroSlide,
   MentionInfoSlide,
   PalmSunset,
@@ -240,7 +242,7 @@ function SignatureShiftStorySlideWrapper() {
   const baseline = useFullWrappedData()?.yearOverYear?.baseline.editionId;
   const story = baseline && signatureShiftStory(baseline);
   if (!story) return null;
-  return <MentionInfoSlide mention={story} />;
+  return <SignatureShiftSlide story={story} />;
 }
 
 /** The story behind the current Jugendwort, where the edition tells one. */
@@ -339,6 +341,9 @@ export const SlideRenderer = memo(function SlideRenderer({
     switch (slide) {
     case 'intro':
       return <IntroSlide onStart={onComplete} />;
+
+    case 'intro-sound':
+      return <SoundHintSlide />;
 
     // Topics: intro -> result (first section)
     case 'intro-topics':

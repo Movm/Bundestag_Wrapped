@@ -14,7 +14,9 @@ const movement = (name: string, word: string) => party(name).find(item => item.w
 describe('the signature word shifts against 2025 on the 2026 preview data', () => {
   it('has a story for the baseline edition', () => {
     expect(yoy.baseline.editionId).toBe('2025');
-    expect(signatureShiftStory(yoy.baseline.editionId)?.background).toHaveLength(4);
+    expect(signatureShiftStory(yoy.baseline.editionId)?.shifts.map(shift => [shift.keyword, shift.trend])).toEqual([
+      ['Europa', 'down'], ['Klimakrise', 'up'], ['Sicherheit', 'up'],
+    ]);
   });
 
   it('Europa left the top five of Union and SPD while the topic rose to second place', () => {

@@ -62,7 +62,7 @@ test('completes the fixture journey with a quiz gate, mixed answers, and the act
   await expect(page.locator('[data-slide-id="info-disclaimer"]')).toBeVisible();
 
   const activeSlides = [
-    'info-disclaimer', 'intro-topics', 'quiz-topics', 'info-topics', 'reveal-topics', 'info-party-topics', 'reveal-party-topics',
+    'info-disclaimer', 'intro-sound', 'intro-topics', 'quiz-topics', 'info-topics', 'reveal-topics', 'info-party-topics', 'reveal-party-topics',
     'intro-vocabulary', 'quiz-signature', 'reveal-signature', 'intro-speeches', 'quiz-speeches', 'info-speeches',
     'chart-speeches', 'intro-drama', 'quiz-drama', 'info-drama', 'reveal-drama', 'intro-common-words', 'quiz-common-words',
     'reveal-common-words', 'quiz-gender', 'info-gender', 'reveal-gender', 'share',

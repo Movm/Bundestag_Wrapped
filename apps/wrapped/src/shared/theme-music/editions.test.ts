@@ -20,6 +20,8 @@ describe('edition music', () => {
     // Music starts with "Los geht’s", so the cover and disclaimer already carry the first story track.
     expect(themeForSlide('intro', '2026')).toBe('what-a-feeling');
     expect(themeForSlide('info-disclaimer', '2026')).toBe('what-a-feeling');
+    // The sound hint keeps the same track, so asking for sound does not cut the music.
+    expect(themeForSlide('intro-sound', '2026')).toBe('what-a-feeling');
     expect(themeForSlide('quiz-youth-language', '2026')).toBe('only-alone');
     expect(themeForSlide('reveal-vocabulary', '2026')).toBe('stand-up');
     expect(themeForSlide('quiz-genz', '2026')).toBe('only-alone');

@@ -1,18 +1,25 @@
-import type { Mention } from '@/generated/wrapped-contract-v1';
+/** One shift: the word or theme that moved, which way, and one sentence on what changed. */
+export interface SignatureShift {
+  keyword: string;
+  trend: 'up' | 'down';
+  text: string;
+}
 
 /** What stands out when the typical words of each faction are compared with the baseline edition. */
-export type SignatureShiftStory = Pick<Mention, 'background' | 'source'>;
+export interface SignatureShiftStory {
+  title: string;
+  shifts: SignatureShift[];
+}
 
 /** Written per baseline edition; every claim is checked against the edition data in the test. */
 const STORIES: Record<string, SignatureShiftStory> = {
   '2025': {
-    background: [
-      'Drei Verschiebungen fallen auf.',
-      'Europa ist kein Erkennungszeichen mehr. 2025 zählte „Europa“ bei Union und SPD zu den fünf typischsten Wörtern, 2026 bei keiner der beiden. Als Thema steigt Europa und Außenpolitik dagegen auf Platz 2.',
-      'Die Grünen reden von der Klimakrise. „Klimakrise“ steigt auf Platz 1, „Klimaschutz“ fällt aus den Top 5.',
-      'Sicherheit rückt nach vorn. „Aufrüstung“ ist neu auf Platz 1 bei der Linken, „NATO“ neu in den Top 5 der Union.',
+    title: 'Drei Verschiebungen fallen auf.',
+    shifts: [
+      { keyword: 'Europa', trend: 'down', text: '2025 typisch für Union und SPD, 2026 bei keiner der beiden. Als Thema steigt es auf Platz 2.' },
+      { keyword: 'Klimakrise', trend: 'up', text: 'Bei den Grünen auf Platz 1. „Klimaschutz“ fällt aus den Top 5.' },
+      { keyword: 'Sicherheit', trend: 'up', text: '„Aufrüstung“ neu auf Platz 1 bei der Linken, „NATO“ neu in den Top 5 der Union.' },
     ],
-    source: 'Typische Wörter je Fraktion, Plenarprotokolle 2025 und 2026',
   },
 };
 
