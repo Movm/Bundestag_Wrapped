@@ -23,7 +23,7 @@ describe('edition music', () => {
     expect(themeForSlide('quiz-youth-language', '2026')).toBe('only-alone');
     expect(themeForSlide('reveal-vocabulary', '2026')).toBe('stand-up');
     expect(themeForSlide('quiz-genz', '2026')).toBe('only-alone');
-    expect(themeForSlide('reveal-mention', '2026')).toBe('saturday');
+    expect(themeForSlide('reveal-mention', '2026')).toBe('timmy');
     for (const slide of ['intro-chancellor', 'quiz-chancellor', 'reveal-chancellor-topics', 'reveal-chancellor', 'reveal-chancellor-focus']) {
       expect(themeForSlide(slide, '2026')).toBe('life-is-a-party');
     }
@@ -31,9 +31,9 @@ describe('edition music', () => {
     expect(themeForSlide('outro', '2026')).toBe('roast-chilli');
   });
 
-  it('the 2026 edition plays no Epidemic Sound or Suno track (neither licence covers a store app)', () => {
+  it('the 2026 edition plays no Epidemic Sound track (the Creator plan does not cover a store app)', () => {
     const used = new Set([EDITION_MUSIC['2026'].default, ...Object.values(EDITION_MUSIC['2026'].sections)]);
-    const blocked = [...used].filter(id => ['Epidemic Sound', 'Suno'].includes(TRACKS[id].source?.name ?? ''));
+    const blocked = [...used].filter(id => TRACKS[id].source?.name === 'Epidemic Sound');
     expect(blocked).toEqual([]);
   });
 

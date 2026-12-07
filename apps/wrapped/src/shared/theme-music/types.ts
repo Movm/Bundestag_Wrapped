@@ -15,6 +15,10 @@ const CC_BY_NC_ND_3: License = { name: 'CC BY-NC-ND 3.0', url: 'https://creative
 const UPPBEAT_LICENSE: License = { name: 'Uppbeat Basic License', url: 'https://uppbeat.io/uppbeat-basic-license' };
 const FMA = { name: 'Free Music Archive', url: 'https://freemusicarchive.org' };
 const UPPBEAT = { name: 'Uppbeat', url: 'https://uppbeat.io' };
+// Made on Suno's free plan, then unlocked with a Pro download credit on 07.12.2026, which makes it
+// commercially usable (help.suno.com/en/articles/9604993); the right survives cancelling Pro.
+const SUNO = { name: 'Suno', url: 'https://suno.com' };
+const SUNO_TERMS: License = { name: 'Suno-Nutzungsbedingungen', url: 'https://suno.com/terms' };
 const JAMENDO = { name: 'Jamendo', url: 'https://www.jamendo.com' };
 
 export interface Track {
@@ -54,6 +58,8 @@ export const TRACKS = {
   magic: { path: '/sounds/mood-maze-magic.mp3', title: 'Magic', artist: 'Mood Maze', license: UPPBEAT_LICENSE, source: UPPBEAT },
   'roast-chilli': { path: '/sounds/mood-maze-roast-chilli.mp3', title: 'Roast Chilli', artist: 'Mood Maze', license: UPPBEAT_LICENSE, source: UPPBEAT },
   'life-is-a-party': { path: '/sounds/tyler-duncan-life-is-a-party.mp3', title: 'Life Is A Party', artist: 'Tyler Duncan', license: UPPBEAT_LICENSE, source: UPPBEAT },
+  // Written for the Timmy chapter; the first 55 seconds with a 2 s fade-out.
+  timmy: { path: '/sounds/suno-er-hat-sich-das-nicht-ausgesucht.mp3', title: 'Er hat sich das nicht ausgesucht', artist: 'KI-Slop', license: SUNO_TERMS, source: SUNO },
   // Cut from 30 s, two seconds before its first full section.
   'stand-up': { path: '/sounds/color-parade-stand-up.mp3', title: 'Stand Up', artist: 'Color Parade', license: UPPBEAT_LICENSE, source: UPPBEAT },
 } as const satisfies Record<string, Track>;
