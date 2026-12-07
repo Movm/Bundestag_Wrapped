@@ -22,7 +22,11 @@ describe('dev quiz overlay', () => {
     ]);
   });
 
-  it('applies the quiz config to the committed preview with valid checksums', () => {
+  // The overlay only works on a registered preview; between editions there is none.
+  const hasPreview = readJson(path.resolve(import.meta.dirname, '../public/data/editions.json'))
+    .editions.some((entry: { status: string }) => entry.status === 'preview');
+
+  it.skipIf(!hasPreview)('applies the quiz config to the committed preview with valid checksums', () => {
     const outputRoot = mkdtempSync(path.join(tmpdir(), 'wrapped-dev-quiz-'));
     const { target, version } = overlayDevQuiz({ outputRoot });
     const manifest = readJson(path.join(target, 'manifest.json'));

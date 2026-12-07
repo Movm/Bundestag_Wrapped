@@ -7,7 +7,7 @@ edition's quiz config), refreshes the release report's quiz plan and input
 fingerprint, rewrites checksums.json and validates the result.
 
     python scripts/apply_gender_check.py \\
-      --edition ../../apps/wrapped/public/data/2026/preview-2026-11-30 \\
+      --edition ../../apps/wrapped/public/data/2026/final \\
       --config ../../apps/wrapped/config/2026/gender-check.json \\
       --quiz-config ../../apps/wrapped/config/2026/quiz.json \\
       --signature-config ../../apps/wrapped/config/signature-words.json \\
