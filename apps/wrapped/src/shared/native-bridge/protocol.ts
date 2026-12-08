@@ -16,6 +16,7 @@ export type WebToNative =
   | { type: 'share'; id: number; title?: string; text?: string; url?: string; files?: ShareFile[] } // Plan 01 (share polyfill)
   | { type: 'openUrl'; url: string } // Plan 01 (link switch)
   | { type: 'log'; level: 'error'; text: string } // Plan 01 (crash report)
+  | { type: 'chrome'; color: string; icons: 'light' | 'dark' } // status bar area: the slide colour (#rrggbb) and the icon style that reads on it
   | { type: 'ready' }; // the web is mounted; native holds deep-link payloads until then
 
 export type NativeToWeb =
