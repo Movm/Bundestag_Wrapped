@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { SEO } from '@/components/seo/SEO';
 import { SITE_CONFIG } from '@/components/seo/constants';
+import { mdbProfileMeta } from '@/components/seo/route-meta';
 import { useSpeakerData, useSpeechesDb } from '@/hooks/useDataQueries';
 import { fetchWikimediaIntro, wikipediaTitleFromDescription } from '@/lib/wikimedia-intro';
 import { buildMdbQuiz, firstName, formatRatio, genitive, quizWords } from '@/lib/mdb-quiz';
@@ -378,10 +379,8 @@ export function MdbProfilePage() {
   return (
     <>
       <SEO
-        title={`${displayName} (${speaker.party})`}
-        description={`${displayName}: Profil mit Signaturwort, Themen, Reden, Abstimmungen und Nebentätigkeiten aus Bundestag Wrapped.`}
+        {...mdbProfileMeta(displayName, speaker.party)}
         canonicalUrl={editionPath(surface, `abgeordnete/${speaker.slug}`)}
-        ogType="profile"
         structuredData={personSchema}
       />
 
