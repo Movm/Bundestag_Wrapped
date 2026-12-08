@@ -1,5 +1,6 @@
 import { SEO } from './SEO';
 import { SITE_CONFIG } from './constants';
+import { speakerStoryMeta } from './route-meta';
 import type { SpeakerWrapped } from '@/data/speaker-wrapped';
 import { useOptionalEdition } from '@/edition/EditionProvider';
 import { editionPath, editionSurface } from '@/edition/surface';
@@ -11,14 +12,7 @@ interface SpeakerSEOProps {
 export function SpeakerSEO({ speaker }: SpeakerSEOProps) {
   const surface = editionSurface(useOptionalEdition());
   const canonicalPath = editionPath(surface, `wrapped/${speaker.slug}`);
-  const title = `${speaker.name} (${speaker.party})`;
-
-  const description = speaker.spiritAnimal
-    ? `${speaker.name} ist ein ${speaker.spiritAnimal.emoji} ${speaker.spiritAnimal.name}: ` +
-      `${speaker.speeches} Reden, ${speaker.totalWords.toLocaleString('de-DE')} Wörter. ` +
-      `Entdecke das persönliche Bundestag Wrapped.`
-    : `${speaker.name} (${speaker.party}): ${speaker.speeches} Reden im Bundestag. ` +
-      `Entdecke die persönlichen Statistiken der 21. Wahlperiode.`;
+  const meta = speakerStoryMeta(speaker);
 
   const personSchema = {
     '@context': 'https://schema.org',
@@ -39,8 +33,8 @@ export function SpeakerSEO({ speaker }: SpeakerSEOProps) {
 
   return (
     <SEO
-      title={title}
-      description={description}
+      title={meta.title}
+      description={meta.description}
       canonicalUrl={canonicalPath}
       ogType="profile"
       structuredData={personSchema}

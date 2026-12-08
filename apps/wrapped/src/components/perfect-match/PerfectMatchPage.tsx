@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { motion, MotionConfig, useReducedMotion } from 'motion/react';
 import { SEO } from '@/components/seo/SEO';
+import { PERFECT_MATCH_META } from '@/components/seo/route-meta';
 import { useMatchData } from '@/hooks/useDataQueries';
 import { STAGGER } from '@/design-system/motion';
 import { useOptionalEdition } from '@/edition/EditionProvider';
@@ -121,8 +122,7 @@ export function PerfectMatchPage() {
   return (
     <>
       <SEO
-        title="Perfect Match: Wer im Bundestag passt zu dir?"
-        description="Fraktionen sortieren, Themen ziehen, Wörter und dein Tier wählen: Welche Abgeordneten passen zu dir? Berechnet aus allen Reden des Jahres."
+        {...PERFECT_MATCH_META}
         canonicalUrl={editionPath(surface, 'perfect-match')}
       />
       {body ? (

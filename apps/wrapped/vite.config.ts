@@ -30,7 +30,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'logo.png', 'cover-adler.webp', 'fonts/*.woff2'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.png', 'cover-adler.webp', 'fonts/*.woff2'],
       manifest: {
         name: 'Bundestag Wrapped',
         short_name: 'BT Wrapped',
