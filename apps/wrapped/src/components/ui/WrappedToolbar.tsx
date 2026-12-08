@@ -59,7 +59,14 @@ export function WrappedToolbar({ isMenuOpen, onMenuToggle }: WrappedToolbarProps
         aria-label={IS_DEV_AUDIO_DISABLED ? 'Ton im Entwicklungsmodus deaktiviert' : muted ? 'Ton einschalten' : 'Ton ausschalten'}
         title={IS_DEV_AUDIO_DISABLED ? 'Ton ist im Entwicklungsmodus deaktiviert' : trackInfo ? `${trackInfo.title} - ${trackInfo.artist}` : undefined}
       >
-        {muted ? <VolumeX size={20} strokeWidth={2.4} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.4} aria-hidden="true" />}
+        {muted ? (
+          <VolumeX size={20} strokeWidth={2.4} aria-hidden="true" />
+        ) : currentTheme ? (
+          // Music is confirmed playing (currentTheme is only set once play() resolved): equalizer bars.
+          <span className="ds-eq" aria-hidden="true"><span /><span /><span /><span /></span>
+        ) : (
+          <Volume2 size={20} strokeWidth={2.4} aria-hidden="true" />
+        )}
       </button>
 
       {/* Menu toggle */}
