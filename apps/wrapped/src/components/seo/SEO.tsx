@@ -58,6 +58,12 @@ export function SEO({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={absoluteOgImage} />
+      {ogImage === SITE_CONFIG.defaultOgImage && <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={SITE_CONFIG.defaultOgImageAlt} />
+        <meta name="twitter:image:alt" content={SITE_CONFIG.defaultOgImageAlt} />
+      </>}
       <meta property="og:type" content={ogType} />
       <meta property="og:site_name" content={siteName} />
       <meta property="og:locale" content="de_DE" />

@@ -56,7 +56,7 @@ pnpm --filter bundestag-wrapped-mobile start
 │   ├── lib/share-canvas.ts # Sharepic (canvas) generation
 │   └── ...
 ├── mobile/                 # Native app (Expo SDK 54 + React Native 0.81)
-├── public/                 # Static JSON data + icons + og-image
+├── public/                 # Static JSON data + icons + share image
 ├── screenshots/            # Store/README screenshots
 └── Dockerfile              # Static production build (nginx)
 ```
