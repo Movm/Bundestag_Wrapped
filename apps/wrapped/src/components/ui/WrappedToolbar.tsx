@@ -63,7 +63,7 @@ export function WrappedToolbar({ isMenuOpen, onMenuToggle }: WrappedToolbarProps
           <VolumeX size={20} strokeWidth={2.4} aria-hidden="true" />
         ) : currentTheme ? (
           // Music is confirmed playing (currentTheme is only set once play() resolved): equalizer bars.
-          <span className="ds-eq" aria-hidden="true"><span /><span /><span /><span /></span>
+          <span className="ds-eq" aria-hidden="true">{[0, 1, 2, 3].map(i => <span key={i}><span /></span>)}</span>
         ) : (
           <Volume2 size={20} strokeWidth={2.4} aria-hidden="true" />
         )}
