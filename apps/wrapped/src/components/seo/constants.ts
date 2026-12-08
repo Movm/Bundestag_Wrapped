@@ -4,7 +4,9 @@ export const SITE_CONFIG = {
   defaultTitle: 'Bundestag Wrapped · Deine Bundestagsstatistiken',
   defaultDescription:
     'Entdecke die Sprache des Bundestags mit interaktiven, editionsbasierten Statistiken.',
-  defaultOgImage: '/og-image.png',
+  // PNGs are served immutable for a year: a new image needs a new file name.
+  defaultOgImage: '/og-2026.png',
+  defaultOgImageAlt: 'Bundestag Wrapped 2026: 630 Sitze als Halbkreis, davor ein pinker Adler',
 } as const;
 
 export const PAGE_META = {
@@ -15,12 +17,12 @@ export const PAGE_META = {
   search: {
     title: 'Suche',
     description:
-      'Durchsuche alle Bundestagsreden nach Abgeordneten, Themen und Wortern. Uber 4.200 Reden aus der 21. Wahlperiode durchsuchbar.',
+      'Durchsuche alle Bundestagsreden nach Abgeordneten, Themen und Wörtern. Über 4.200 Reden aus der 21. Wahlperiode durchsuchbar.',
   },
   speakers: {
     title: 'Abgeordnete',
     description:
-      'Finde deinen Bundestagsabgeordneten und entdecke personliche Statistiken. 600+ Abgeordnete mit individuellen Wrapped-Profilen.',
+      'Finde deinen Bundestagsabgeordneten und entdecke persönliche Statistiken. 600+ Abgeordnete mit individuellen Wrapped-Profilen.',
   },
   construction: {
     title: '2026 im Bau',
@@ -45,7 +47,7 @@ export const PAGE_META = {
   mcpTechnik: {
     title: 'MCP-Server: Technische Details',
     description:
-      'Technische Referenz des Bundestag-MCP-Servers: 38 nur-lesende Tools, Filter, Sortierung, Endpoint und Datenquellen fur Entwickler:innen.',
+      'Technische Referenz des Bundestag-MCP-Servers: 38 nur-lesende Tools, Filter, Sortierung, Endpoint und Datenquellen für Entwickler:innen.',
   },
   documentation: {
     title: 'Dokumentation',

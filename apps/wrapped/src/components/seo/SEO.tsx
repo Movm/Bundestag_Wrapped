@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { SITE_CONFIG } from './constants';
 import { useOptionalEdition } from '@/edition/EditionProvider';
 import { editionSurface } from '@/edition/surface';
@@ -23,9 +24,15 @@ export function SEO({
   structuredData,
   twitterCard = 'summary_large_image',
 }: SEOProps) {
+  // index.html carries fallbacks for crawlers that do not run scripts. React appends
+  // its own tags instead of replacing them, and a parser reads the first match.
+  useLayoutEffect(() => {
+    document.head.querySelectorAll('[data-seo-fallback]').forEach(tag => tag.remove());
+  }, []);
   const edition = useOptionalEdition();
   const surface = editionSurface(edition);
-  const editionIsIndexable = !edition?.manifest || edition.manifest.status === 'published';
+  // A manifest is `frozen` or `preview`; only a preview stays out of the index.
+  const editionIsIndexable = edition?.manifest?.status !== 'preview';
   const siteName = surface.title;
   const fullTitle = title
     ? `${title} | ${siteName}`
@@ -51,6 +58,12 @@ export function SEO({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={absoluteOgImage} />
+      {ogImage === SITE_CONFIG.defaultOgImage && <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={SITE_CONFIG.defaultOgImageAlt} />
+        <meta name="twitter:image:alt" content={SITE_CONFIG.defaultOgImageAlt} />
+      </>}
       <meta property="og:type" content={ogType} />
       <meta property="og:site_name" content={siteName} />
       <meta property="og:locale" content="de_DE" />

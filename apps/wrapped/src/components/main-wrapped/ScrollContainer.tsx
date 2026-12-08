@@ -1,6 +1,7 @@
 import { startTransition, useCallback, useRef, useImperativeHandle, forwardRef, useLayoutEffect, useEffect, useState, useId, Children, isValidElement, type RefObject, type ReactNode } from 'react';
 import { ProgressSegments } from '@/design-system/components/ProgressSegments';
 import { surfaceForSlide, type Surface } from '@/design-system/surfaces';
+import { useChromeColor } from '@/design-system/chrome-color';
 import { MotionConfig } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { env } from '@/lib/env';
@@ -55,6 +56,7 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
     // A `#<slideId>` deep link is read once, on the first mount of the story.
     const hashHandled = useRef(false);
     const [position, setPosition] = useState({ index: 0, count: 0, blocked: true });
+    useChromeColor(surfaceForSlide(activeId));
 
     useLayoutEffect(() => {
       const container = containerRef.current;
