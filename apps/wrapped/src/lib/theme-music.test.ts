@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAudioStore } from '@/stores/audioStore';
 import { ThemeMusicManager } from './theme-music';
+import { unlockMusicDecks } from './audio-unlock';
 
 /** A media element whose play() the test resolves or refuses by hand. */
 class FakeAudio {
@@ -37,6 +38,7 @@ const deckWith = (path: string) => FakeAudio.all.find(audio => audio.src.include
 describe('ThemeMusicManager', () => {
   beforeEach(() => {
     FakeAudio.all = [];
+    delete window.__btMusicDecks;
     vi.stubGlobal('Audio', FakeAudio);
     useAudioStore.getState().setMuted(false);
   });
@@ -90,6 +92,21 @@ describe('ThemeMusicManager', () => {
     useAudioStore.getState().setMuted(false);
     music.resume();
     deckWith('bass-rock').plays.at(-1)!.resolve();
+    await flush();
+    expect(music.getCurrentTheme()).toBe('bass-rock');
+  });
+
+  it('plays on the decks a "Los geht’s" on the boot cover already unlocked', async () => {
+    unlockMusicDecks(); // the boot cover's click, before the app bundle ran
+    const unlocked = window.__btMusicDecks!.elements;
+    expect(unlocked.every(audio => (audio as unknown as FakeAudio).plays.length === 1)).toBe(true);
+
+    const music = new ThemeMusicManager();
+    music.playTheme('bass-rock'); // after the press, from the section effect
+    const deck = deckWith('bass-rock');
+    expect(unlocked).toContain(deck);
+    expect(FakeAudio.all).toHaveLength(2);
+    (deck.plays.at(-1)!).resolve();
     await flush();
     expect(music.getCurrentTheme()).toBe('bass-rock');
   });

@@ -10,6 +10,8 @@
  * user activation. A fresh element per track meant every section change was
  * a new element that might be refused. The two decks are unlocked once, on
  * the reader's first press (`audio-unlock.ts`), and then swap tracks freely.
+ * A "Los geht’s" pressed on the boot cover, before this module even loaded,
+ * unlocks them there; that is why the elements live in `audio-unlock.ts`.
  *
  * Reliability rules:
  * - `wanted` is the track that should play, `playing` the one that is
@@ -24,7 +26,7 @@
 import { useEffect, useRef } from 'react';
 import type { SlideType } from '@/components/main-wrapped/constants';
 import { useAudioStore } from '@/stores/audioStore';
-import { onUserActivation } from './audio-unlock';
+import { musicDecks, onUserActivation, unlockMusicDecks } from './audio-unlock';
 import { whenTrulyIdle } from './when-idle';
 import { assetUrl } from './site';
 import {
@@ -55,20 +57,6 @@ export function getThemeForSlide(slideId: SlideType, editionId?: string | null):
   return themeForSlide(slideId, editionId);
 }
 
-/** 0.1 s of silence, used to unlock a deck that has no track yet. */
-function silentWav(): string {
-  const samples = 800;
-  const bytes = new Uint8Array(44 + samples);
-  const view = new DataView(bytes.buffer);
-  const text = (offset: number, value: string) => [...value].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
-  text(0, 'RIFF'); view.setUint32(4, 36 + samples, true); text(8, 'WAVE');
-  text(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-  view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
-  text(36, 'data'); view.setUint32(40, samples, true);
-  bytes.fill(128, 44);
-  return `data:audio/wav;base64,${btoa(String.fromCharCode(...bytes))}`;
-}
-
 interface Deck {
   audio: HTMLAudioElement;
   theme: ThemeType | null;
@@ -90,37 +78,22 @@ export class ThemeMusicManager {
   private getDecks(): [Deck, Deck] | null {
     if (typeof window === 'undefined') return null;
     if (this.decks) return this.decks;
-    const make = (): Deck => {
-      const audio = new Audio();
+    const shared = musicDecks();
+    const make = (audio: HTMLAudioElement): Deck => {
       audio.loop = true;
       audio.preload = 'auto';
       audio.volume = 0;
       return { audio, theme: null, fade: null, claimed: false };
     };
-    this.decks = [make(), make()];
+    const decks: [Deck, Deck] = [make(shared.elements[0]), make(shared.elements[1])];
+    this.decks = decks;
+    // Already unlocked by a "Los geht’s" on the boot cover, before this ran.
+    if (shared.unlocked) return decks;
     const stop = onUserActivation(() => {
       stop();
-      this.unlockDecks();
+      unlockMusicDecks(audio => decks.some(deck => deck.audio === audio && deck.claimed));
     });
-    return this.decks;
-  }
-
-  /** Plays each idle deck muted for a moment inside the press, so Safari allows it later. */
-  private unlockDecks() {
-    const silent = silentWav();
-    for (const deck of this.decks ?? []) {
-      if (deck.claimed) continue;
-      const audio = deck.audio;
-      const borrowed = !audio.getAttribute('src');
-      if (borrowed) audio.src = silent;
-      audio.muted = true;
-      audio.play().then(() => {
-        if (!deck.claimed) audio.pause();
-      }).catch(() => {}).finally(() => {
-        audio.muted = false;
-        if (borrowed && deck.theme === null) audio.removeAttribute('src');
-      });
-    }
+    return decks;
   }
 
   private load(deck: Deck, theme: ThemeType) {

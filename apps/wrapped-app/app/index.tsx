@@ -30,6 +30,8 @@ export default function Index() {
   // Tester link `bundestag-wrapped://zugang?code=…`: hand the code to the web, which keeps it and reloads.
   const url = useLinkingURL();
   useEffect(() => { delivery.link(url); }, [url, delivery]);
+  // "Los geht’s" is pressed on the native cover and reaches the web only as a message, never as a
+  // press inside the web view, so the music must be allowed to start without one.
   // The cover and the menu re-render this screen; the web view must not re-render (and re-send its props) with it.
   const web = useMemo(() => (
     <WrappedDom
@@ -38,7 +40,7 @@ export default function Index() {
       platform={Platform.OS === 'android' ? 'android' : 'ios'}
       appVersion={Constants.expoConfig?.version ?? '0'}
       onWebMessage={onWebMessage}
-      dom={{ style: { flex: 1 }, contentInsetAdjustmentBehavior: 'never', injectedJavaScriptBeforeContentLoaded: VIEWPORT_FIT_SCRIPT, webviewDebuggingEnabled: __DEV__ }}
+      dom={{ style: { flex: 1 }, contentInsetAdjustmentBehavior: 'never', injectedJavaScriptBeforeContentLoaded: VIEWPORT_FIT_SCRIPT, webviewDebuggingEnabled: __DEV__, mediaPlaybackRequiresUserAction: false }}
     />
   ), [onWebMessage]);
   return (
