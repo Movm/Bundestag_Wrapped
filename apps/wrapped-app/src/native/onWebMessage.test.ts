@@ -34,6 +34,13 @@ describe('web message handler', () => {
     expect(cover).toHaveBeenCalledWith(message);
   });
 
+  it('passes chrome reports to the status bar', async () => {
+    const chrome = jest.fn();
+    const message = { type: 'chrome', color: '#ff4fa0', icons: 'dark' } as const;
+    await createWebMessageHandler(jest.fn(), undefined, undefined, chrome)(message);
+    expect(chrome).toHaveBeenCalledWith(message);
+  });
+
   it('ignores unknown message types', async () => {
     const receive = jest.fn();
     await expect(createWebMessageHandler(receive)({ type: 'from-the-future' } as never)).resolves.toBeUndefined();
