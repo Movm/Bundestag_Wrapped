@@ -4,7 +4,9 @@ export const SITE_CONFIG = {
   defaultTitle: 'Bundestag Wrapped · Deine Bundestagsstatistiken',
   defaultDescription:
     'Entdecke die Sprache des Bundestags mit interaktiven, editionsbasierten Statistiken.',
-  defaultOgImage: '/og-image.png',
+  // PNGs are served immutable for a year: a new image needs a new file name.
+  defaultOgImage: '/og-2026.png',
+  defaultOgImageAlt: 'Bundestag Wrapped 2026: 630 Sitze als Halbkreis, davor ein pinker Adler',
 } as const;
 
 export const PAGE_META = {
