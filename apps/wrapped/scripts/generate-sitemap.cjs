@@ -30,7 +30,7 @@ function publishedEditions() {
   const index = readJson(indexPath);
   return index.editions
     .filter((edition) => edition.status === 'published')
-    .map((edition) => ({ ...edition, manifest: readJson(path.join(publicDir, edition.manifestUrl.replace(/^\//, ''))) }));
+    .map((edition) => ({ ...edition, current: edition.id === index.currentEdition, manifest: readJson(path.join(publicDir, edition.manifestUrl.replace(/^\//, ''))) }));
 }
 
 function resolveManifestAsset(manifestUrl, asset) {
@@ -71,7 +71,8 @@ function generateSitemap() {
     const base = `/${edition.id}`;
     const modified = lastModified(edition.manifest);
     for (const page of [
-      { path: base, priority: '1.0', changefreq: 'weekly' },
+      // The current edition's story is canonical at "/", which is listed above.
+      ...(edition.current ? [] : [{ path: base, priority: '1.0', changefreq: 'weekly' }]),
       { path: `${base}/suche`, priority: '0.8', changefreq: 'weekly' },
       { path: `${base}/abgeordnete`, priority: '0.8', changefreq: 'weekly' },
       { path: `${base}/dokumentation`, priority: '0.6', changefreq: 'monthly' },
