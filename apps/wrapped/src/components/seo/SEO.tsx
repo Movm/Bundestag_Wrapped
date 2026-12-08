@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { SITE_CONFIG } from './constants';
+import { fullTitle as buildTitle } from './route-meta';
 import { useOptionalEdition } from '@/edition/EditionProvider';
 import { editionSurface } from '@/edition/surface';
 
@@ -34,9 +35,7 @@ export function SEO({
   // A manifest is `frozen` or `preview`; only a preview stays out of the index.
   const editionIsIndexable = edition?.manifest?.status !== 'preview';
   const siteName = surface.title;
-  const fullTitle = title
-    ? `${title} | ${siteName}`
-    : `${siteName} · Deine Bundestagsstatistiken`;
+  const fullTitle = buildTitle(title, siteName);
 
   const absoluteOgImage = ogImage.startsWith('http')
     ? ogImage

@@ -17,12 +17,12 @@ export const PAGE_META = {
   search: {
     title: 'Suche',
     description:
-      'Durchsuche alle Bundestagsreden nach Abgeordneten, Themen und Wörtern. Über 4.200 Reden aus der 21. Wahlperiode durchsuchbar.',
+      'Durchsuche alle Bundestagsreden des Jahres nach Abgeordneten, Themen und Wörtern.',
   },
   speakers: {
     title: 'Abgeordnete',
     description:
-      'Finde deinen Bundestagsabgeordneten und entdecke persönliche Statistiken. 600+ Abgeordnete mit individuellen Wrapped-Profilen.',
+      'Finde deine Abgeordneten im Bundestag und entdecke ihre persönlichen Statistiken und Wrapped-Profile.',
   },
   construction: {
     title: '2026 im Bau',
