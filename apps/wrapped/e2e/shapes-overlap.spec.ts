@@ -1,5 +1,6 @@
 import { expect, test, type Page } from 'playwright/test';
 import { installEditionFixtures } from './fixtures';
+import { jumpToSlide } from './story-navigation';
 
 /**
  * Decorative shapes must never make text unreadable. Every slide, phone sizes
@@ -21,6 +22,24 @@ const VIEWPORTS = [
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Layout matrix runs on chromium only.');
 test.describe.configure({ mode: 'parallel' });
+
+test('mobile slide decorations and browser color reach the top edge during normal navigation', async ({ page }) => {
+  await installEditionFixtures(page);
+  await page.setViewportSize({ width: 360, height: 690 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
+  await page.goto('/2025');
+
+  const themeColor = page.locator('meta[name="theme-color"]');
+  for (const [id, color] of [['intro-vocabulary', '#3a1670'], ['reveal-signature', '#0e0a14']]) {
+    await jumpToSlide(page, id);
+    const section = page.locator(`[data-slide-id="${id}"]`);
+    await expect(themeColor).toHaveAttribute('content', color);
+    await expect.poll(() => section.evaluate(element => {
+      const layer = element.querySelector('.ds-shapes')!;
+      return Math.abs(layer.getBoundingClientRect().top - element.getBoundingClientRect().top);
+    })).toBeLessThan(1);
+  }
+});
 
 async function openReadingMode(page: Page) {
   await page.goto('/2025');

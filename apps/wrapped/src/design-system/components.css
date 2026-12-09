@@ -73,6 +73,11 @@
 
 /* ─── Shapes (decoration, edges only) ─────────────────────────────── */
 .ds-shapes { position: absolute; inset: 0; z-index: 0; pointer-events: none; contain: strict; }
+/* Keep the same containing block with and without the scroll transform. */
+.story-section > .ds-slide { position: relative; }
+.story-section > .ds-slide > .ds-shapes {
+  inset-block: calc(-1 * var(--story-padding-top)) calc(-1 * var(--story-padding-bottom));
+}
 .ds-shape { position: absolute; display: block; }
 .ds-shape--a { background: var(--surface-shape-a); border-radius: 50%; }
 .ds-shape--b { background: var(--surface-shape-b); }
@@ -95,9 +100,8 @@
 .ds-shapes--corner .ds-shape--b { width: clamp(6rem, 24vmin, 24rem); aspect-ratio: 1; bottom: -12vmin; left: -10vmin; rotate: 18deg; }
 /*
  * Phones and portrait tablets (narrow or short screens): a shape never overlaps the content box.
- * The big shape shrinks to a bounded corner and the slide reserves exactly that
- * depth as padding on the same edge, so text — however long, however tall the
- * slide grows — stays on plain ground. Ink on an ink ring, or an accent on its
+ * The big shape shrinks to a bounded corner and the slide reserves space on
+ * the same edge so text stays on plain ground. Ink on an ink ring, or an accent on its
  * own shape, cannot be made readable by stacking order alone.
  * Depths are in vmin (portrait: width) so portrait and landscape phones agree.
  */
