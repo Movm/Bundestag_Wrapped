@@ -132,8 +132,6 @@ export function AbgeordnetePage() {
     );
   }
 
-  const total = speakerIndex.speakers.length;
-
   return (
     <>
       <SEO
@@ -144,26 +142,24 @@ export function AbgeordnetePage() {
       <div data-surface="ink" className="ab-page">
         <div ref={bgRef} className="cv-bg" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPACE_MARKUP }} />
         <section className="ab-main">
-          <div ref={stageRef} className="ab-stage" aria-hidden="true" data-searching={showResults || undefined}>
-            {seats.map(({ person, x, y, color }) => (
-              <span
-                key={person.slug}
-                className="ab-seat"
-                data-hit={matched.has(person.slug) || undefined}
-                style={{ left: `${x}%`, top: `${y}%`, '--seat': color } as CSSProperties}
-              />
-            ))}
-            <img className="cv-eagle ab-eagle" src={assetUrl(EAGLE_SRC)} alt="" width={506} height={316} decoding="async" />
+          <div className="ab-top">
+            <div ref={stageRef} className="ab-stage" aria-hidden="true" data-searching={showResults || undefined}>
+              {seats.map(({ person, x, y, color }) => (
+                <span
+                  key={person.slug}
+                  className="ab-seat"
+                  data-hit={matched.has(person.slug) || undefined}
+                  style={{ left: `${x}%`, top: `${y}%`, '--seat': color } as CSSProperties}
+                />
+              ))}
+              <img className="cv-eagle ab-eagle" src={assetUrl(EAGLE_SRC)} alt="" width={506} height={316} decoding="async" />
+            </div>
+            <h1 className="cv-h1">
+              <span>Dein</span> <span className="cv-pink">Wrapped</span>
+            </h1>
           </div>
 
           <div ref={titleRef} className="ab-title">
-            <span className="ds-eyebrow ds-eyebrow--contrast">
-              {showResults ? `${number.format(matches.length)} ${matches.length === 1 ? 'Treffer' : 'Treffer im Rund'}` : `${number.format(total)} Abgeordnete`}
-            </span>
-            <h1 className="cv-h1">
-              <span>Finde dein</span> <span className="cv-pink">Wrapped</span>
-              {surface.year && <span className="cv-year">{surface.year}</span>}
-            </h1>
             <div className="ab-search">
               <label htmlFor="abgeordnete-suche" className="sr-only">Abgeordnete suchen</label>
               <div className="ab-field">
@@ -238,7 +234,9 @@ export function AbgeordnetePage() {
                 </div>
               )}
             </div>
+          </div>
 
+          <div className="ab-bottom">
             {appHas(searchUrl) && (
               <Link to={searchUrl} className="ab-all text-on-accent">
                 Alle Abgeordneten durchsuchen →
