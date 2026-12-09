@@ -73,9 +73,9 @@
 
 /* ─── Shapes (decoration, edges only) ─────────────────────────────── */
 .ds-shapes { position: absolute; inset: 0; z-index: 0; pointer-events: none; contain: strict; }
-/* Keep the same containing block with and without the scroll transform. */
-.story-section > .ds-slide { position: relative; }
-.story-section > .ds-slide > .ds-shapes {
+/* Use the same containing block with and without the scroll transform, including on the wrapped end slides. */
+:is(.story-section, .story-section > .ds-end) > .ds-slide { position: relative; }
+:is(.story-section, .story-section > .ds-end) > .ds-slide > .ds-shapes {
   inset-block: calc(-1 * var(--story-padding-top)) calc(-1 * var(--story-padding-bottom));
 }
 .ds-shape { position: absolute; display: block; }
