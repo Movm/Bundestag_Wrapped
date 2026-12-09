@@ -18,11 +18,11 @@ function colorAt(t: number): string {
 }
 
 /** The hemicycle: ten concentric rows, seats spread by radius, coloured left to right. */
-export function buildSeats(): Seat[] {
+export function buildSeats(total = TOTAL): Seat[] {
   const radii = Array.from({ length: ROWS }, (_, i) => 0.42 + i * 0.58 / (ROWS - 1));
   const sum = radii.reduce((a, b) => a + b, 0);
-  const counts = radii.map(r => Math.round(TOTAL * r / sum));
-  counts[ROWS - 1] += TOTAL - counts.reduce((a, b) => a + b, 0);
+  const counts = radii.map(r => Math.round(total * r / sum));
+  counts[ROWS - 1] += total - counts.reduce((a, b) => a + b, 0);
   const seats: Seat[] = [];
   radii.forEach((r, row) => {
     const n = counts[row];

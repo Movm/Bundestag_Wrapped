@@ -61,7 +61,7 @@ async function renderAt(initialPath: string, until: () => boolean, browser = fal
 const text = () => container.textContent ?? '';
 
 describe('AbgeordnetePage search link', () => {
-  const ready = () => text().includes('Abgeordnete verfügbar');
+  const ready = () => !!container.querySelector('#abgeordnete-suche');
   it('is hidden when embedded', async () => {
     await renderAt('/2026/abgeordnete', ready);
     expect(text()).not.toContain('Alle Abgeordneten durchsuchen');
@@ -75,7 +75,7 @@ describe('AbgeordnetePage search link', () => {
 
 describe('AbgeordnetePage person links', () => {
   async function searchHain(browser: boolean) {
-    await renderAt('/2026/abgeordnete', () => text().includes('Abgeordnete verfügbar'), browser);
+    await renderAt('/2026/abgeordnete', () => !!container.querySelector('#abgeordnete-suche'), browser);
     const input = container.querySelector('input')!;
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Hain');
