@@ -92,8 +92,9 @@ describe('AbgeordnetePage person links', () => {
     expect(hrefs.length).toBeGreaterThan(0);
     for (const href of hrefs) expect(href).toMatch(/^\/2026\/abgeordnete\/[^/]+\/quiz$/);
   });
-  it('keeps the profile link in the browser', async () => {
+  it('sends every result link to the quiz in the browser too', async () => {
     const hrefs = await searchHain(true);
-    expect(hrefs.some(h => /^\/2026\/abgeordnete\/[^/]+$/.test(h))).toBe(true);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) expect(href).toMatch(/^\/2026\/abgeordnete\/[^/]+\/quiz$/);
   });
 });

@@ -19,7 +19,7 @@ import './abgeordnete.css';
 const MAX_RESULTS = 6;
 const number = new Intl.NumberFormat('de-DE');
 
-/** AfD MPs are treated separately in Wrapped: findable by name, but without a page of their own. */
+/** AfD MPs are treated separately in Wrapped: findable by name, but without a quiz or page of their own. */
 const hasOwnPage = (speaker: SpeakerSummary) => speaker.party !== 'AfD';
 
 /** Lower case without umlauts, so "Baer" finds "Bär". */
@@ -87,10 +87,8 @@ export function AbgeordnetePage() {
     resultsBoxRef.current?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
   }, [showResults]);
 
-  const hrefFor = (speaker: SpeakerSummary) => {
-    const profile = `abgeordnete/${speaker.slug}`;
-    return editionPath(surface, appHas(editionPath(surface, profile)) ? profile : `${profile}/quiz`);
-  };
+  /** Every hit opens the MP's quiz, in the browser and in the app alike. */
+  const hrefFor = (speaker: SpeakerSummary) => editionPath(surface, `abgeordnete/${speaker.slug}/quiz`);
 
   const resultLinks = () => [...(resultsRef.current?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
 
@@ -204,7 +202,7 @@ export function AbgeordnetePage() {
                             <span className="ab-result__text">
                               <span className="ab-result__name">{speaker.name}</span>
                               <span className="ab-result__meta">
-                                {speaker.party} · {hasOwnPage(speaker) ? speechCount(speaker.speeches) : 'kein eigenes Profil'}
+                                {speaker.party} · {hasOwnPage(speaker) ? speechCount(speaker.speeches) : 'kein Quiz'}
                               </span>
                             </span>
                           </>
