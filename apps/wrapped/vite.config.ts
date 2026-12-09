@@ -30,13 +30,13 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'logo.png', 'cover-adler.webp', 'fonts/*.woff2'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.png', 'cover-adler.webp', 'fonts/*.woff2'],
       manifest: {
         name: 'Bundestag Wrapped',
         short_name: 'BT Wrapped',
         description: 'Entdecke die Sprache des Bundestags mit interaktiven, editionsbasierten Statistiken.',
-        theme_color: '#0a0a0f',
-        background_color: '#0a0a0f',
+        theme_color: '#0e0a14',
+        background_color: '#0e0a14',
         display: 'standalone',
         orientation: 'any',
         scope: '/',
@@ -62,9 +62,21 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Let document navigations reach the network before serving the offline shell.
+        // Otherwise Workbox maps "/" to the precached index before runtime routes run.
+        directoryIndex: null,
+        navigateFallback: null,
         // Edition URLs contain both the edition and its immutable dataVersion.
         // That makes CacheFirst safe without ever serving one edition's data for another.
         runtimeCaching: [
+          {
+            urlPattern: ({ request, sameOrigin, url }) => request.mode === 'navigate'
+              && sameOrigin && !/^\/(?:zugang|data)(?:\/|$)/.test(url.pathname),
+            handler: 'NetworkOnly',
+            options: {
+              precacheFallback: { fallbackURL: 'index.html' },
+            },
+          },
           {
             // Range responses are intentionally excluded: only bounded index/detail
             // resources enter the public PWA cache. Protected previews never match.
@@ -132,11 +144,6 @@ export default defineConfig({
         // Don't pre-cache large JSON files (they'll be runtime cached). The
         // password page (/zugang/) is served by nginx, never from the cache.
         globIgnores: ['**/speeches_*.json', '**/words_index.json', '**/word_rankings.json', 'zugang/**'],
-        // The password page must reach nginx: a cached app shell for /zugang
-        // renders the app instead of the password page ("Unknown edition: zugang").
-        // A future protected preview adds its route here too, or a cached shell
-        // skips the password check.
-        navigateFallbackDenylist: [/^\/zugang(?:\/|$)/],
       },
     }),
   ],

@@ -36,6 +36,9 @@ html.cover-boot, html.cover-boot body { background: #0e0a14; }
 .cv-glow--a { left: 50%; top: 48%; width: 140vmax; height: 140vmax; margin: -70vmax 0 0 -70vmax; background: radial-gradient(closest-side, rgb(123 63 242 / 0.13), rgb(123 63 242 / 0.05) 55%, transparent); }
 .cv-glow--b { left: 66%; top: 26%; width: 76vmax; height: 76vmax; margin: -38vmax 0 0 -38vmax; background: radial-gradient(closest-side, rgb(255 79 160 / 0.09), rgb(255 79 160 / 0.03) 55%, transparent); }
 .cv-glow--c { left: 24%; top: 78%; width: 90vmax; height: 90vmax; margin: -45vmax 0 0 -45vmax; background: radial-gradient(closest-side, rgb(58 22 112 / 0.32), rgb(58 22 112 / 0.12) 55%, transparent); }
+/* The glows lift the cover's top edge a shade above ink, while iOS paints the status bar area in
+   plain ink (#0e0a14): a faint seam. Fade the glows back to ink at the top; stars and planet sit above. */
+.cv-fade { position: absolute; inset: 0 0 auto; height: calc(4rem + env(safe-area-inset-top, 0px)); background: linear-gradient(var(--cv-ink), transparent); }
 .cv-stars { position: absolute; inset: -2.5rem; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.3, 1); }
 .cv-stars canvas { width: 100%; height: 100%; display: block; }
 .cv-shoot { position: absolute; left: 0; top: 0; width: 10rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); opacity: 0; }

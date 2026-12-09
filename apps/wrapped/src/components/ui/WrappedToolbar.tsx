@@ -39,11 +39,11 @@ export function WrappedToolbar({ isMenuOpen, onMenuToggle }: WrappedToolbarProps
     <div className="fixed top-4 right-4 z-50 flex items-center gap-3">
       {/* Track info (shows on theme change). Always mounted and faded with a
           CSS class (compositor-only), so a theme change never mounts components
-          mid-story; hidden on phones. */}
+          mid-story. On phones it briefly covers the story progress. */}
       {trackInfo && (
-        <div className="ds-track-pill hidden sm:flex" data-show={showTrackInfo && !muted} aria-hidden={!(showTrackInfo && !muted)}>
-          <Music size={14} aria-hidden="true" />
-          <div className="text-xs leading-tight">
+        <div className="ds-track-pill ds-glass" data-show={showTrackInfo && !muted} aria-hidden={!(showTrackInfo && !muted)}>
+          <Music size={14} aria-hidden="true" className="shrink-0" />
+          <div className="ds-track-pill__text">
             <div className="font-bold">{trackInfo.title}</div>
             <div>{trackInfo.artist}</div>
           </div>
@@ -55,18 +55,25 @@ export function WrappedToolbar({ isMenuOpen, onMenuToggle }: WrappedToolbarProps
         type="button"
         onClick={handleToggleMute}
         disabled={IS_DEV_AUDIO_DISABLED}
-        className="ds-icon-button"
+        className="ds-icon-button ds-glass"
         aria-label={IS_DEV_AUDIO_DISABLED ? 'Ton im Entwicklungsmodus deaktiviert' : muted ? 'Ton einschalten' : 'Ton ausschalten'}
         title={IS_DEV_AUDIO_DISABLED ? 'Ton ist im Entwicklungsmodus deaktiviert' : trackInfo ? `${trackInfo.title} - ${trackInfo.artist}` : undefined}
       >
-        {muted ? <VolumeX size={20} strokeWidth={2.4} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.4} aria-hidden="true" />}
+        {muted ? (
+          <VolumeX size={20} strokeWidth={2.4} aria-hidden="true" />
+        ) : currentTheme ? (
+          // Music is confirmed playing (currentTheme is only set once play() resolved): equalizer bars.
+          <span className="ds-eq" aria-hidden="true">{[0, 1, 2, 3].map(i => <span key={i}><span /></span>)}</span>
+        ) : (
+          <Volume2 size={20} strokeWidth={2.4} aria-hidden="true" />
+        )}
       </button>
 
       {/* Menu toggle */}
       <button
         type="button"
         onClick={event => { event.currentTarget.focus(); onMenuToggle(); }}
-        className="ds-icon-button"
+        className="ds-icon-button ds-glass"
         aria-expanded={isMenuOpen}
         aria-label={isMenuOpen ? 'Menü schließen' : 'Menü öffnen'}
       >

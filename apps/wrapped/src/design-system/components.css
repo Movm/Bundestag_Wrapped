@@ -73,6 +73,11 @@
 
 /* ─── Shapes (decoration, edges only) ─────────────────────────────── */
 .ds-shapes { position: absolute; inset: 0; z-index: 0; pointer-events: none; contain: strict; }
+/* Keep the same containing block with and without the scroll transform. */
+.story-section > .ds-slide { position: relative; }
+.story-section > .ds-slide > .ds-shapes {
+  inset-block: calc(-1 * var(--story-padding-top)) calc(-1 * var(--story-padding-bottom));
+}
 .ds-shape { position: absolute; display: block; }
 .ds-shape--a { background: var(--surface-shape-a); border-radius: 50%; }
 .ds-shape--b { background: var(--surface-shape-b); }
@@ -95,9 +100,8 @@
 .ds-shapes--corner .ds-shape--b { width: clamp(6rem, 24vmin, 24rem); aspect-ratio: 1; bottom: -12vmin; left: -10vmin; rotate: 18deg; }
 /*
  * Phones and portrait tablets (narrow or short screens): a shape never overlaps the content box.
- * The big shape shrinks to a bounded corner and the slide reserves exactly that
- * depth as padding on the same edge, so text — however long, however tall the
- * slide grows — stays on plain ground. Ink on an ink ring, or an accent on its
+ * The big shape shrinks to a bounded corner and the slide reserves space on
+ * the same edge so text stays on plain ground. Ink on an ink ring, or an accent on its
  * own shape, cannot be made readable by stacking order alone.
  * Depths are in vmin (portrait: width) so portrait and landscape phones agree.
  */
@@ -542,9 +546,51 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Toolbar track pill: faded via class, never mounted mid-story. */
-.ds-track-pill { align-items: center; gap: 0.5rem; padding: 0.375rem 0.75rem; border-radius: 999px; background: #fff; color: var(--color-wr-ink); opacity: 0; transform: translateX(0.625rem); pointer-events: none; transition: opacity 0.3s var(--ease-wr-out), transform 0.3s var(--ease-wr-out); }
+/* Toolbar track pill: faded via class, never mounted mid-story. Beside the buttons at every
+   width, capped so it never runs past the left edge (on phones it briefly covers the progress). */
+.ds-track-pill { display: flex; align-items: center; gap: 0.5rem; max-width: min(18rem, calc(100vw - 9rem)); padding: 0.375rem 0.75rem; border-radius: 999px; background: #fff; color: var(--color-wr-ink); opacity: 0; transform: translateX(0.625rem); pointer-events: none; transition: opacity 0.3s var(--ease-wr-out), transform 0.3s var(--ease-wr-out); }
 .ds-track-pill[data-show='true'] { opacity: 1; transform: none; }
+.ds-track-pill__text { min-width: 0; font-size: 0.75rem; line-height: 1.25; }
+.ds-track-pill__text > div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Liquid glass for the toolbar on Apple devices (Safari, every iOS browser, the iOS app's
+   WebView): `font: -apple-system-body` only parses in WebKit on Apple platforms. Everywhere
+   else, and with reduced transparency or more contrast, the buttons stay solid white.
+   The fill stays light (0.72 white) so ink icons and text keep their contrast; the ink icon,
+   not the button's outline, is what identifies the control (on pink the glass edge is ~2:1). */
+@supports (font: -apple-system-body) and ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ds-glass {
+    background: rgb(255 255 255 / 0.72);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: 0 6px 18px rgb(14 10 20 / 0.22);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .ds-glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+}
+
+/* Equalizer in the sound button while music plays. Each bar is a rounded slot (rounded bottom)
+   holding a rounded fill (rounded top) that slides up and down on transform only, so the caps
+   stay round and it runs on the compositor. Four irregular loops with different periods and a
+   sine ease per step never line up, which reads as music rather than a metronome.
+   Reduced motion: still bars of mixed height. */
+.ds-eq { display: inline-flex; align-items: stretch; gap: 2px; width: 18px; height: 16px; }
+.ds-eq > span { flex: 1; overflow: hidden; border-radius: 999px; }
+.ds-eq > span > span { display: block; height: 100%; border-radius: 999px; background: currentColor; animation: ds-eq-1 1.6s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.ds-eq > span:nth-child(2) > span { animation-name: ds-eq-2; animation-duration: 1.3s; }
+.ds-eq > span:nth-child(3) > span { animation-name: ds-eq-3; animation-duration: 1.8s; }
+.ds-eq > span:nth-child(4) > span { animation-name: ds-eq-4; animation-duration: 1.45s; }
+@keyframes ds-eq-1 { 0%, 100% { transform: translateY(55%); } 25% { transform: translateY(15%); } 50% { transform: translateY(45%); } 75% { transform: translateY(0); } }
+@keyframes ds-eq-2 { 0%, 100% { transform: translateY(10%); } 30% { transform: translateY(60%); } 60% { transform: translateY(20%); } 80% { transform: translateY(40%); } }
+@keyframes ds-eq-3 { 0%, 100% { transform: translateY(35%); } 20% { transform: translateY(0); } 55% { transform: translateY(65%); } 80% { transform: translateY(25%); } }
+@keyframes ds-eq-4 { 0%, 100% { transform: translateY(60%); } 35% { transform: translateY(25%); } 65% { transform: translateY(50%); } 85% { transform: translateY(5%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ds-eq > span > span { animation: none; transform: translateY(45%); }
+  .ds-eq > span:nth-child(2) > span { transform: translateY(5%); }
+  .ds-eq > span:nth-child(3) > span { transform: translateY(30%); }
+  .ds-eq > span:nth-child(4) > span { transform: translateY(55%); }
+}
 
 /* ─── Menu cards (sticker stack) ───────────────────────────────────── */
 .ds-menu-card {

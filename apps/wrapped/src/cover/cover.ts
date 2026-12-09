@@ -55,7 +55,7 @@ const SAT = '<div style="position:relative;width:51px;height:9px;margin:-5px 0 0
 
 function markup(eagleSrc: string): string {
   return '<div class="cv-bg" aria-hidden="true">'
-    + '<div class="cv-glow cv-glow--a"></div><div class="cv-glow cv-glow--b"></div><div class="cv-glow cv-glow--c"></div>'
+    + '<div class="cv-glow cv-glow--a"></div><div class="cv-glow cv-glow--b"></div><div class="cv-glow cv-glow--c"></div><div class="cv-fade"></div>'
     + '<div class="cv-stars"><canvas></canvas></div><div class="cv-stars"><canvas></canvas></div><div class="cv-stars"><canvas></canvas></div>'
     + '<div class="cv-shoot"></div><div class="cv-planet"></div>'
     + `<div class="cv-fly" data-fly="rocket">${ROCKET}</div><div class="cv-fly" data-fly="ufo">${UFO}</div><div class="cv-fly" data-fly="sat">${SAT}</div>`

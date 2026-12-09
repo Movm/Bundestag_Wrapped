@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "node scripts/check-absolute-asset-paths.cjs && node scripts/generate-edition-music.mjs --check && node scripts/generate-contract-validators.mjs --check && node scripts/check-production-editions.mjs && node scripts/check-preview-auth.mjs && node scripts/generate-sitemap.cjs",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender-heads.mjs",
     "postbuild": "node scripts/check-production-editions.mjs dist/data && node scripts/build-speech-search.mjs && node ../../scripts/write-build-info.mjs apps/wrapped apps/wrapped/dist/build-info.json",
     "check:bundle-budget": "node scripts/check-bundle-budget.cjs",
     "check:edition-surface": "node scripts/check-edition-hardcodes.cjs",
