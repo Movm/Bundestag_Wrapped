@@ -30,7 +30,12 @@ test('mobile slide decorations and browser color reach the top edge during norma
   await page.goto('/2025');
 
   const themeColor = page.locator('meta[name="theme-color"]');
-  for (const [id, color] of [['intro-vocabulary', '#3a1670'], ['reveal-signature', '#0e0a14']]) {
+  for (const [id, color] of [
+    ['intro-vocabulary', '#3a1670'],
+    ['reveal-signature', '#0e0a14'],
+    ['outro', '#0e0a14'],
+    ['finale', '#0e0a14'],
+  ]) {
     await jumpToSlide(page, id);
     const section = page.locator(`[data-slide-id="${id}"]`);
     await expect(themeColor).toHaveAttribute('content', color);
