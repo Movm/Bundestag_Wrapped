@@ -12,7 +12,8 @@
   --cv-lilac: var(--color-wr-lilac);
   position: relative;
   isolation: isolate;
-  overflow: clip;
+  /* Only sideways: the hemicycle bleeds on phones, while the result list may extend the page. */
+  overflow-x: clip;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -34,7 +35,7 @@
 .ab-stage {
   position: relative;
   flex-shrink: 0;
-  width: min(1100px, calc((100dvh - 30rem) * 1.92), max(100%, 145vw));
+  width: min(1100px, calc((100dvh - 32rem) * 1.92), max(100%, 145vw));
   min-width: min(100%, 20rem);
   aspect-ratio: 1 / 0.52;
 }
@@ -56,30 +57,29 @@
 
 .ab-title {
   position: relative;
-  width: min(100%, 40rem);
+  width: min(100%, 44rem);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(1rem, 2.5vh, 1.5rem);
+  gap: clamp(1rem, 2.5vh, 1.75rem);
   text-align: center;
 }
 .ab-title .cv-h1 { font-size: clamp(2.5rem, min(11vw, 9vh), 6rem); }
-.ab-lead { margin: 0; max-width: 32rem; font-size: clamp(0.9375rem, 0.85rem + 0.3vw, 1.0625rem); font-weight: 600; line-height: 1.4; text-wrap: pretty; }
 
 /* ─── Search field: the white contrast pill of "Los geht’s" ─────────── */
-.ab-search { position: relative; width: min(100%, 30rem); }
+.ab-search { position: relative; width: min(100%, 40rem); }
 .ab-field {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 4rem;
-  padding: 0 0.5rem 0 1.5rem;
+  min-height: 4.75rem;
+  padding: 0 0.625rem 0 1.75rem;
   border-radius: 999px;
   background: var(--surface-contrast);
   color: var(--surface-on-contrast);
 }
 .ab-field:focus-within { box-shadow: 0 0 0 4px var(--color-wr-pink); }
-.ab-field__icon { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+.ab-field__icon { width: 1.75rem; height: 1.75rem; flex-shrink: 0; }
 .ab-field input {
   flex: 1;
   min-width: 0;
@@ -89,14 +89,14 @@
   color: inherit;
   font-family: 'Cover Action', var(--font-wide);
   font-weight: 800;
-  font-size: 1.25rem;
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
 }
 .ab-field input::placeholder { color: color-mix(in srgb, var(--surface-on-contrast) 60%, var(--surface-contrast)); }
 .ab-field input::-webkit-search-cancel-button { display: none; }
 [data-surface] .ab-field input:focus-visible { outline: none; }
 .ab-field__clear {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3.25rem;
+  height: 3.25rem;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -121,6 +121,7 @@
   border: 2px solid var(--surface-track);
   border-radius: 1.75rem;
   text-align: left;
+  scroll-margin-bottom: 1.5rem;
 }
 .ab-results ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .ab-result {

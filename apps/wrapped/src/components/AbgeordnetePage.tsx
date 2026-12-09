@@ -79,6 +79,14 @@ export function AbgeordnetePage() {
   const shown = matches.slice(0, MAX_RESULTS);
   const showResults = query.length > 0;
 
+  // Once results open, scroll just far enough that the whole list is in view.
+  const resultsBoxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showResults) return;
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resultsBoxRef.current?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+  }, [showResults]);
+
   const hrefFor = (speaker: SpeakerSummary) => {
     const profile = `abgeordnete/${speaker.slug}`;
     return editionPath(surface, appHas(editionPath(surface, profile)) ? profile : `${profile}/quiz`);
@@ -150,7 +158,7 @@ export function AbgeordnetePage() {
 
           <div ref={titleRef} className="ab-title">
             <span className="ds-eyebrow ds-eyebrow--contrast">
-              {showResults ? `${number.format(matches.length)} ${matches.length === 1 ? 'Treffer' : 'Treffer im Rund'}` : `${number.format(total)} Abgeordnete · 21. Wahlperiode`}
+              {showResults ? `${number.format(matches.length)} ${matches.length === 1 ? 'Treffer' : 'Treffer im Rund'}` : `${number.format(total)} Abgeordnete`}
             </span>
             <h1 className="cv-h1">
               <span>Finde dein</span> <span className="cv-pink">Wrapped</span>
@@ -190,7 +198,7 @@ export function AbgeordnetePage() {
               </p>
 
               {showResults && (
-                <div className="ab-results" data-surface="card">
+                <div ref={resultsBoxRef} className="ab-results" data-surface="card">
                   {shown.length > 0 ? (
                     <ul id="abgeordnete-treffer" ref={resultsRef} aria-label="Treffer">
                       {shown.map((speaker) => {
@@ -231,9 +239,6 @@ export function AbgeordnetePage() {
               )}
             </div>
 
-            <p className="ab-lead text-on-muted">
-              Du sitzt im Bundestag? Gib deinen Namen ein und sieh dein Jahr im Plenum. Alle anderen finden hier ihre Abgeordneten.
-            </p>
             {appHas(searchUrl) && (
               <Link to={searchUrl} className="ab-all text-on-accent">
                 Alle Abgeordneten durchsuchen →
