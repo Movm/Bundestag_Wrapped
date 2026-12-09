@@ -22,12 +22,19 @@ export function buildSeats(total = TOTAL): Seat[] {
   const radii = Array.from({ length: ROWS }, (_, i) => 0.42 + i * 0.58 / (ROWS - 1));
   const sum = radii.reduce((a, b) => a + b, 0);
   const counts = radii.map(r => Math.round(total * r / sum));
-  counts[ROWS - 1] += total - counts.reduce((a, b) => a + b, 0);
+  // Rounding can overshoot for small totals: take the surplus from the outer rows inwards.
+  let surplus = counts.reduce((a, b) => a + b, 0) - total;
+  for (let row = ROWS - 1; surplus > 0; row--) {
+    const take = Math.min(surplus, counts[row]);
+    counts[row] -= take;
+    surplus -= take;
+  }
+  counts[ROWS - 1] -= surplus;
   const seats: Seat[] = [];
   radii.forEach((r, row) => {
     const n = counts[row];
     for (let j = 0; j < n; j++) {
-      const t = j / (n - 1), angle = Math.PI * (1 - t);
+      const t = n === 1 ? 0.5 : j / (n - 1), angle = Math.PI * (1 - t);
       seats.push({
         x: +(50 + 48 * r * Math.cos(angle)).toFixed(2),
         y: +((0.5 - 0.48 * r * Math.sin(angle)) / 0.52 * 100).toFixed(2),

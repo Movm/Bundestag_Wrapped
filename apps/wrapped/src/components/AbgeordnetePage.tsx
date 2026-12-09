@@ -159,7 +159,7 @@ export function AbgeordnetePage() {
 
           <div ref={titleRef} className="ab-title">
             <div className="ab-search">
-              <label htmlFor="abgeordnete-suche" className="sr-only">Abgeordnete suchen</label>
+              <label htmlFor="abgeordnete-suche" className="sr-only">Abgeordneten suchen</label>
               <div className="ab-field">
                 <svg className="ab-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="7" />
@@ -173,7 +173,7 @@ export function AbgeordnetePage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={onInputKey}
-                  aria-controls="abgeordnete-treffer"
+                  aria-controls={shown.length > 0 ? 'abgeordnete-treffer' : undefined}
                   aria-describedby="abgeordnete-status"
                   autoComplete="off"
                   enterKeyHint="go"

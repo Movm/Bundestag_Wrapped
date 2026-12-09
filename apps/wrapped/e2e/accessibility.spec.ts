@@ -90,7 +90,7 @@ test('operates search modes with arrow keys and announces member matches', async
   await expect(page.getByRole('tabpanel')).toContainText('Fixture');
   await expect(page.getByRole('tab', { name: 'Wörter' })).toBeFocused();
   await page.goto('/2025/abgeordnete');
-  await page.getByRole('textbox', { name: 'Abgeordneten suchen' }).fill('Alex');
+  await page.getByRole('searchbox', { name: 'Abgeordneten suchen' }).fill('Alex');
   await expect(page.getByRole('status')).toContainText('1 Abgeordnete gefunden');
 });
 

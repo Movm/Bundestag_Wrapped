@@ -28,4 +28,12 @@ describe('placeSeats', () => {
       expect(seat.y).toBeLessThanOrEqual(100);
     }
   });
+
+  it('places any small number of people, down to one', () => {
+    for (let count = 1; count <= 40; count++) {
+      const few = placeSeats(people.slice(0, count));
+      expect(few).toHaveLength(count);
+      for (const seat of few) expect(Number.isFinite(seat.x) && Number.isFinite(seat.y)).toBe(true);
+    }
+  });
 });
