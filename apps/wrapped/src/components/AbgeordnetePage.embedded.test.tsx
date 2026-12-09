@@ -17,6 +17,7 @@ Element.prototype.animate ??= function animate() {
   return { cancel() {}, finish() {}, pause() {}, play() {}, commit() {}, addEventListener() {}, removeEventListener() {}, finished: Promise.resolve(), onfinish: null } as unknown as Animation;
 };
 Element.prototype.scrollTo = (() => {}) as typeof Element.prototype.scrollTo;
+Element.prototype.scrollIntoView ??= (() => {}) as typeof Element.prototype.scrollIntoView;
 window.scrollTo = (() => {}) as typeof window.scrollTo;
 
 /** Serves the checked-in data from apps/wrapped/public; the 2026 edition is a basic-auth preview there. */
@@ -61,7 +62,7 @@ async function renderAt(initialPath: string, until: () => boolean, browser = fal
 const text = () => container.textContent ?? '';
 
 describe('AbgeordnetePage search link', () => {
-  const ready = () => text().includes('Abgeordnete verfügbar');
+  const ready = () => !!container.querySelector('#abgeordnete-suche');
   it('is hidden when embedded', async () => {
     await renderAt('/2026/abgeordnete', ready);
     expect(text()).not.toContain('Alle Abgeordneten durchsuchen');
@@ -75,7 +76,7 @@ describe('AbgeordnetePage search link', () => {
 
 describe('AbgeordnetePage person links', () => {
   async function searchHain(browser: boolean) {
-    await renderAt('/2026/abgeordnete', () => text().includes('Abgeordnete verfügbar'), browser);
+    await renderAt('/2026/abgeordnete', () => !!container.querySelector('#abgeordnete-suche'), browser);
     const input = container.querySelector('input')!;
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Hain');
@@ -91,8 +92,9 @@ describe('AbgeordnetePage person links', () => {
     expect(hrefs.length).toBeGreaterThan(0);
     for (const href of hrefs) expect(href).toMatch(/^\/2026\/abgeordnete\/[^/]+\/quiz$/);
   });
-  it('keeps the profile link in the browser', async () => {
+  it('sends every result link to the quiz in the browser too', async () => {
     const hrefs = await searchHain(true);
-    expect(hrefs.some(h => /^\/2026\/abgeordnete\/[^/]+$/.test(h))).toBe(true);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) expect(href).toMatch(/^\/2026\/abgeordnete\/[^/]+\/quiz$/);
   });
 });

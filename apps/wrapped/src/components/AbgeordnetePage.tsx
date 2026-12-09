@@ -1,55 +1,129 @@
-import { useState, useMemo } from 'react';
-import { Link } from 'react-router';
-import { motion, AnimatePresence } from 'motion/react';
+import { useEffect, useState, useMemo, useRef, type CSSProperties, type KeyboardEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { SEO } from '@/components/seo/SEO';
 import { PAGE_META } from '@/components/seo/constants';
 import { type SpeakerSummary } from '@/data/speaker-wrapped';
 import { useSpeakerIndex } from '@/hooks/useDataQueries';
 import { useDebounce } from '@/hooks/useSearchState';
-import { PARTY_BG_CLASSES } from '@/lib/party-colors';
+import { getPartyTone } from '@/lib/party-colors';
+import { placeSeats } from '@/lib/seat-plan';
 import { useOptionalEdition } from '@/edition/EditionProvider';
 import { editionPath, editionSurface } from '@/edition/surface';
 import { appHas } from '@/edition/registry';
+import { assetUrl } from '@/lib/site';
+import { EAGLE_SRC } from '@/cover/shell';
+import { SPACE_MARKUP, createSpace } from '@/cover/space';
 import { AbgeordneteSkeleton } from './skeletons/PageSkeletons';
+import './abgeordnete.css';
 
-const MotionLink = motion.create(Link);
+const MAX_RESULTS = 6;
+const number = new Intl.NumberFormat('de-DE');
+
+/** AfD MPs are treated separately in Wrapped: findable by name, but without a quiz or page of their own. */
+const hasOwnPage = (speaker: SpeakerSummary) => speaker.party !== 'AfD';
+
+/** Lower case without umlauts, so "Baer" finds "Bär". */
+function fold(text: string): string {
+  return text.toLocaleLowerCase('de-DE').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+}
+
+function seatTone(party: string): string {
+  return party === 'AfD' ? 'var(--surface-track)' : getPartyTone(party, 'dark');
+}
+
+function speechCount(count: number): string {
+  return `${number.format(count)} ${count === 1 ? 'Rede' : 'Reden'}`;
+}
 
 export function AbgeordnetePage() {
   const surface = editionSurface(useOptionalEdition());
+  const navigate = useNavigate();
   const searchUrl = `${editionPath(surface, 'suche')}?tab=speakers`;
   const { data: speakerIndex, isLoading: loading, error } = useSpeakerIndex();
   const [searchQuery, setSearchQuery] = useState('');
-  const [inputFocused, setInputFocused] = useState(false);
+  const resultsRef = useRef<HTMLUListElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
 
   const debouncedQuery = useDebounce(searchQuery, 200);
+  const query = fold(debouncedQuery.trim());
 
-  const filteredSpeakers = useMemo((): SpeakerSummary[] => {
-    if (!speakerIndex || !debouncedQuery.trim()) return [];
-    const query = debouncedQuery.toLowerCase();
+  const seats = useMemo(() => placeSeats(speakerIndex?.speakers ?? []), [speakerIndex]);
+
+  const matches = useMemo((): SpeakerSummary[] => {
+    if (!speakerIndex || !query) return [];
+    const startsWith = (s: SpeakerSummary) => fold(s.name).split(/\s+/).some(word => word.startsWith(query));
     return speakerIndex.speakers
-      .filter((s) => s.name.toLowerCase().includes(query))
-      .sort((a, b) => {
-        // Prioritize names starting with query
-        const aStarts = a.name.toLowerCase().startsWith(query);
-        const bStarts = b.name.toLowerCase().startsWith(query);
-        if (aStarts && !bStarts) return -1;
-        if (!aStarts && bStarts) return 1;
-        return a.name.localeCompare(b.name, 'de');
-      })
-      .slice(0, 8);
-  }, [speakerIndex, debouncedQuery]);
+      .filter((s) => fold(s.name).includes(query))
+      .sort((a, b) => Number(startsWith(b)) - Number(startsWith(a)) || a.name.localeCompare(b.name, 'de'));
+  }, [speakerIndex, query]);
 
-  const showResults = debouncedQuery.trim().length > 0;
+  // The cover's space background; flyers and shooting stars keep clear of the hemicycle and the title.
+  const ready = Boolean(speakerIndex);
+  useEffect(() => {
+    const bg = bgRef.current, stage = stageRef.current, title = titleRef.current;
+    if (!bg || !stage || !title) return;
+    const space = createSpace(bg, pad => {
+      const b = bg.getBoundingClientRect(), s = stage.getBoundingClientRect(), t = title.getBoundingClientRect();
+      const ccx = s.left - b.left + s.width / 2, ccy = s.top - b.top + s.height * 0.96, radius = s.width * 0.52 + pad;
+      const tl = t.left - b.left - 30, tr = t.right - b.left + 30, tt = t.top - b.top - 30, tb = t.bottom - b.top + 30;
+      return (x, y) => Math.hypot(x - ccx, y - ccy) < radius || (x > tl && x < tr && y > tt && y < tb);
+    });
+    space.start();
+    return () => space.destroy();
+  }, [ready]);
+
+  const matched = useMemo(() => new Set(matches.map(s => s.slug)), [matches]);
+  const shown = matches.slice(0, MAX_RESULTS);
+  const showResults = query.length > 0;
+
+  // Once results open, scroll just far enough that the whole list is in view.
+  const resultsBoxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showResults) return;
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resultsBoxRef.current?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+  }, [showResults]);
+
+  /** Every hit opens the MP's quiz, in the browser and in the app alike. */
+  const hrefFor = (speaker: SpeakerSummary) => editionPath(surface, `abgeordnete/${speaker.slug}/quiz`);
+
+  const resultLinks = () => [...(resultsRef.current?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
+
+  const onInputKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown') {
+      const first = resultLinks()[0];
+      if (first) { event.preventDefault(); first.focus(); }
+    } else if (event.key === 'Enter') {
+      const first = shown.find(hasOwnPage);
+      if (first) { event.preventDefault(); void navigate(hrefFor(first)); }
+    } else if (event.key === 'Escape') {
+      setSearchQuery('');
+    }
+  };
+
+  const onResultKey = (event: KeyboardEvent<HTMLAnchorElement>) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Escape') return;
+    event.preventDefault();
+    if (event.key === 'Escape') { inputRef.current?.focus(); return; }
+    const links = resultLinks();
+    const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+    const next = index + (event.key === 'ArrowDown' ? 1 : -1);
+    if (next < 0) inputRef.current?.focus();
+    else links[Math.min(next, links.length - 1)]?.focus();
+  };
 
   if (loading) {
     return <AbgeordneteSkeleton />;
   }
 
-  if (error) {
+  if (error || !speakerIndex) {
     return (
-      <div className="min-h-screen page-bg flex items-center justify-center pt-14">
+      <div data-surface="ink" className="min-h-screen flex items-center justify-center px-6 pt-14">
         <div className="text-center">
-          <p className="text-red-400">Fehler beim Laden</p>
+          <p className="ds-display ds-display--sm">Fehler beim Laden</p>
           <p className="text-on-muted text-sm mt-2">{error?.message}</p>
         </div>
       </div>
@@ -63,205 +137,132 @@ export function AbgeordnetePage() {
         description={PAGE_META.speakers.description}
         canonicalUrl={editionPath(surface, 'abgeordnete')}
       />
-      <div className="min-h-screen page-bg pt-14">
-        <div className="min-h-screen flex flex-col items-center justify-center px-4 pb-20">
-        {/* Hero */}
-        <motion.h1
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="ds-display ds-display--lg mb-3 text-center"
-        >
-          Dein Bundestag Wrapped
-        </motion.h1>
-
-        <motion.p
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="text-on-muted mb-8 text-center max-w-md"
-        >
-          Finde dich selbst und entdecke deine persönlichen Statistiken aus der
-          21. Wahlperiode
-        </motion.p>
-
-        {/* Search Input */}
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="w-full max-w-lg relative"
-        >
-          <div
-            className={`relative bg-wr-card border-2 rounded-2xl transition-all duration-300 ${
-              inputFocused
-                ? 'border-wr-pink  scale-[1.02]'
-                : 'border-track hover:border-track'
-            }`}
-          >
-            <svg
-              className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-on-muted"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            <input
-              type="text"
-              placeholder="Gib deinen Namen ein..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => setInputFocused(true)}
-              onBlur={() => setInputFocused(false)}
-              className="w-full bg-transparent px-14 py-5 text-lg text-on placeholder:text-on-muted focus:outline-none"
-              autoComplete="off"
-              aria-label="Abgeordneten suchen"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-1 top-1/2 -translate-y-1/2 p-3 text-on-muted hover:text-on"
-                aria-label="Suche löschen"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            )}
+      <div data-surface="ink" className="ab-page">
+        <div ref={bgRef} className="cv-bg" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPACE_MARKUP }} />
+        <section className="ab-main">
+          <div className="ab-top">
+            <div ref={stageRef} className="ab-stage" aria-hidden="true" data-searching={showResults || undefined}>
+              {seats.map(({ person, x, y, color }) => (
+                <span
+                  key={person.slug}
+                  className="ab-seat"
+                  data-hit={matched.has(person.slug) || undefined}
+                  style={{ left: `${x}%`, top: `${y}%`, '--seat': color } as CSSProperties}
+                />
+              ))}
+              <img className="cv-eagle ab-eagle" src={assetUrl(EAGLE_SRC)} alt="" width={506} height={316} decoding="async" />
+            </div>
+            <h1 className="cv-h1">
+              <span>Dein</span> <span className="cv-pink">Wrapped</span>
+            </h1>
           </div>
 
-          <p role="status" className="sr-only">{showResults ? `${filteredSpeakers.length} Abgeordnete gefunden` : ''}</p>
-          {/* Results Dropdown */}
-          <AnimatePresence>
-            {showResults && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="relative mt-2 bg-bg-card border border-track rounded-xl overflow-hidden z-50"
-              >
-                {filteredSpeakers.length > 0 ? (
-                  <div className="py-2">
-                    {filteredSpeakers.map((speaker, index) => (
-                      <motion.div
-                        key={speaker.slug}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.03 }}
-                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-bg-elevated transition-colors group"
-                      >
-                        <Link
-                          to={editionPath(surface, appHas(editionPath(surface, `abgeordnete/${speaker.slug}`)) ? `abgeordnete/${speaker.slug}` : `abgeordnete/${speaker.slug}/quiz`)}
-                          className="flex min-w-0 flex-1 flex-wrap items-center gap-3"
-                        >
-                          <span className="text-on font-medium group-hover:text-on-accent transition-colors">
-                            {speaker.name}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded text-xs font-medium text-on ${
-                              PARTY_BG_CLASSES[speaker.party] || 'bg-gray-500'
-                            }`}
-                          >
-                            {speaker.party}
-                          </span>
-                        </Link>
-                        <div className="flex flex-shrink-0 items-center gap-3">
-                          <span className="text-on-muted text-sm">
-                            {speaker.speeches} Reden
-                          </span>
-                          <Link
-                            to={editionPath(surface, `abgeordnete/${speaker.slug}/quiz`)}
-                            className="text-xs text-on-accent hover:text-on-accent"
-                          >
-                            Wrapped
-                          </Link>
-                        </div>
-                      </motion.div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="px-4 py-6 text-center">
-                    <p className="text-on-muted">Kein Abgeordneter gefunden</p>
-                    <p className="text-on-muted text-sm mt-1">
-                      Versuche einen anderen Namen
-                    </p>
-                  </div>
+          <div ref={titleRef} className="ab-title">
+            <div className="ab-search">
+              <label htmlFor="abgeordnete-suche" className="sr-only">Abgeordneten suchen</label>
+              <div className="ab-field">
+                <svg className="ab-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+                </svg>
+                <input
+                  ref={inputRef}
+                  id="abgeordnete-suche"
+                  type="search"
+                  placeholder="Name eingeben, z. B. Bär"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={onInputKey}
+                  aria-controls={shown.length > 0 ? 'abgeordnete-treffer' : undefined}
+                  aria-describedby="abgeordnete-status"
+                  autoComplete="off"
+                  enterKeyHint="go"
+                />
+                {searchQuery && (
+                  <button type="button" className="ab-field__clear" onClick={() => { setSearchQuery(''); inputRef.current?.focus(); }} aria-label="Suche löschen">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
                 )}
-              </motion.div>
+              </div>
+
+              <p id="abgeordnete-status" role="status" className="sr-only">
+                {showResults ? `${matches.length} Abgeordnete gefunden` : ''}
+              </p>
+
+              {showResults && (
+                <div ref={resultsBoxRef} className="ab-results" data-surface="card">
+                  {shown.length > 0 ? (
+                    <ul id="abgeordnete-treffer" ref={resultsRef} aria-label="Treffer">
+                      {shown.map((speaker) => {
+                        const row = (
+                          <>
+                            <span className="ab-result__dot" style={{ background: seatTone(speaker.party) }} aria-hidden="true" />
+                            <span className="ab-result__text">
+                              <span className="ab-result__name">{speaker.name}</span>
+                              <span className="ab-result__meta">
+                                {speaker.party} · {hasOwnPage(speaker) ? speechCount(speaker.speeches) : 'kein Quiz'}
+                              </span>
+                            </span>
+                          </>
+                        );
+                        return (
+                          <li key={speaker.slug}>
+                            {hasOwnPage(speaker) ? (
+                              <Link to={hrefFor(speaker)} className="ab-result" onKeyDown={onResultKey}>
+                                {row}
+                                <svg className="ab-result__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M5 12h14M13 6l6 6-6 6" />
+                                </svg>
+                              </Link>
+                            ) : (
+                              <div className="ab-result">{row}</div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="ab-empty">Niemand gefunden. Versuch es mit dem Nachnamen.</p>
+                  )}
+                  {matches.length > MAX_RESULTS && (
+                    <p className="ab-more">+ {number.format(matches.length - MAX_RESULTS)} weitere im Rund markiert</p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="ab-bottom">
+            {appHas(searchUrl) && (
+              <Link to={searchUrl} className="ab-all text-on-accent">
+                Alle Abgeordneten durchsuchen →
+              </Link>
             )}
-          </AnimatePresence>
-        </motion.div>
+          </div>
+        </section>
 
-        {/* Stats teaser */}
-        <motion.p
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-8 text-on-muted text-sm"
-        >
-          {speakerIndex?.speakers.length.toLocaleString('de-DE')} Abgeordnete
-          verfügbar
-        </motion.p>
-
-        {/* Link to full search */}
-        {appHas(searchUrl) && (
-          <MotionLink
-            to={searchUrl}
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="mt-4 text-on-accent hover:text-on-accent text-sm transition-colors"
-          >
-            Alle Abgeordneten durchsuchen →
-          </MotionLink>
-        )}
-      </div>
-
-      {/* Footer */}
-      <footer className="relative mt-6 p-4 pointer-events-none">
-        <div className="flex justify-center gap-4 text-xs text-on-muted">
-          <Link
-            to={editionPath(surface)}
-            className="hover:text-on-muted transition-colors pointer-events-auto"
-          >
-            ← Zurück
-          </Link>
-          <span>|</span>
-          <a
-            href="https://www.moritz-waechter.de/impressum"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-on-muted transition-colors pointer-events-auto"
-          >
-            Impressum
-          </a>
-          <span>|</span>
-          <Link
-            to="/datenschutz"
-            className="hover:text-on-muted transition-colors pointer-events-auto"
-          >
-            Datenschutz
-          </Link>
-        </div>
-      </footer>
+        <footer className="relative p-4">
+          <div className="flex justify-center gap-4 text-xs text-on-muted">
+            <Link to={editionPath(surface)} className="hover:text-on transition-colors">
+              ← Zurück
+            </Link>
+            <span aria-hidden="true">|</span>
+            <a
+              href="https://www.moritz-waechter.de/impressum"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-on transition-colors"
+            >
+              Impressum
+            </a>
+            <span aria-hidden="true">|</span>
+            <Link to="/datenschutz" className="hover:text-on transition-colors">
+              Datenschutz
+            </Link>
+          </div>
+        </footer>
       </div>
     </>
   );

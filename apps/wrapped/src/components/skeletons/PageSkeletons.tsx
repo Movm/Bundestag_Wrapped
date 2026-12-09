@@ -1,14 +1,16 @@
 import { SkeletonShimmer as Block, SkeletonStatus } from '@/components/ui/Skeleton';
 
-/** Abgeordnete search: heading, intro, search field. */
+/** Abgeordnete search: eyebrow, heading, intro, search pill. */
 export function AbgeordneteSkeleton() {
   return (
-    <SkeletonStatus label="Abgeordnete werden geladen" className="min-h-screen page-bg pt-14 flex flex-col items-center justify-center gap-3 px-4 pb-20">
-      <Block className="h-12 w-full max-w-md" />
-      <Block className="h-4 w-full max-w-sm" />
-      <Block className="h-4 w-3/4 max-w-xs mb-5" />
-      <Block className="h-16 w-full max-w-lg rounded-2xl" />
-    </SkeletonStatus>
+    <div data-surface="ink">
+      <SkeletonStatus label="Abgeordnete werden geladen" className="min-h-screen pt-20 flex flex-col items-center justify-center gap-4 px-4 pb-20">
+        <Block className="h-7 w-56 rounded-full" />
+        <Block className="h-20 w-full max-w-md" />
+        <Block className="h-4 w-full max-w-sm" />
+        <Block className="h-16 w-full max-w-lg rounded-full" />
+      </SkeletonStatus>
+    </div>
   );
 }
 
