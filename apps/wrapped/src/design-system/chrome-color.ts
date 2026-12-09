@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { postToNative } from '@/lib/native-shell';
 import type { Surface } from './surfaces';
 
@@ -13,17 +13,21 @@ const icons = (surface: Surface) => (surface === 'pink' ? 'dark' : 'light');
  * native app neither exists, so the same colour goes to the shell as `chrome`.
  */
 export function useChromeColor(surface: Surface) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const initialThemeColor = meta?.content ?? '';
+    const initialBackground = document.body.style.backgroundColor;
+    return () => {
+      if (meta) meta.content = initialThemeColor;
+      document.body.style.backgroundColor = initialBackground;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
     const color = getComputedStyle(document.documentElement).getPropertyValue(`--color-wr-${surface}`).trim();
-    if (!meta || !color) return;
-    const initial = meta.content;
-    meta.content = color;
+    if (!color) return;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
     document.body.style.backgroundColor = color;
     postToNative({ type: 'chrome', color, icons: icons(surface) });
-    return () => {
-      meta.content = initial;
-      document.body.style.backgroundColor = '';
-    };
   }, [surface]);
 }
