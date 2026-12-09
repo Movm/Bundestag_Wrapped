@@ -17,6 +17,7 @@ Element.prototype.animate ??= function animate() {
   return { cancel() {}, finish() {}, pause() {}, play() {}, commit() {}, addEventListener() {}, removeEventListener() {}, finished: Promise.resolve(), onfinish: null } as unknown as Animation;
 };
 Element.prototype.scrollTo = (() => {}) as typeof Element.prototype.scrollTo;
+Element.prototype.scrollIntoView ??= (() => {}) as typeof Element.prototype.scrollIntoView;
 window.scrollTo = (() => {}) as typeof window.scrollTo;
 
 /** Serves the checked-in data from apps/wrapped/public; the 2026 edition is a basic-auth preview there. */
