@@ -11,6 +11,7 @@
  */
 import { buildSeats, type Seat } from '@/shared/cover/seats';
 import { random } from '@/shared/cover/random';
+import { SPACE_MARKUP, createSpace } from './space';
 
 export interface CoverController {
   readonly root: HTMLElement;
@@ -35,31 +36,9 @@ export interface CoverController {
 const EASE_IN = 'cubic-bezier(.2,1.25,.4,1)';
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const ROCKET = '<div style="position:relative;width:60px;height:24px;margin:-12px 0 0 -30px">'
-  + '<i data-trail="0" style="left:-12px;top:8px;width:8px;height:8px;border-radius:50%;background:#ff4fa0"></i>'
-  + '<i data-trail="1" style="left:-25px;top:9px;width:6px;height:6px;border-radius:50%;background:#b98cff"></i>'
-  + '<i data-trail="2" style="left:-36px;top:10px;width:4px;height:4px;border-radius:50%;background:#fff"></i>'
-  + '<i style="left:6px;top:-6px;width:24px;height:14px;border-radius:2px;background:#7b3ff2;transform:skewX(40deg)"></i>'
-  + '<i style="left:6px;top:16px;width:24px;height:14px;border-radius:2px;background:#7b3ff2;transform:skewX(-40deg)"></i>'
-  + '<i style="left:0;top:7px;width:62px;height:10px;border-radius:3px 999px 999px 3px;background:#fff"></i>'
-  + '<i style="left:34px;top:9px;width:12px;height:6px;border-radius:999px;background:#ff4fa0"></i></div>';
-const UFO = '<div data-wobble style="position:relative;width:46px;height:22px;margin:-11px 0 0 -23px">'
-  + '<i style="left:14px;top:0;width:18px;height:12px;border-radius:999px 999px 0 0;background:#b98cff"></i>'
-  + '<i style="left:0;top:10px;width:46px;height:10px;border-radius:999px;background:#ff4fa0"></i>'
-  + '<i data-blink style="left:21px;top:13px;width:4px;height:4px;border-radius:50%;background:#fff"></i></div>';
-const SAT = '<div style="position:relative;width:51px;height:9px;margin:-5px 0 0 -25px">'
-  + '<i style="left:0;top:0;width:18px;height:9px;border-radius:1px;background:#7b3ff2"></i>'
-  + '<i style="left:21px;top:0;width:9px;height:9px;border-radius:2px;background:#fff"></i>'
-  + '<i data-blink style="left:23px;top:-7px;width:5px;height:5px;border-radius:50%;background:#ff4fa0"></i>'
-  + '<i style="left:33px;top:0;width:18px;height:9px;border-radius:1px;background:#7b3ff2"></i></div>';
 
 function markup(eagleSrc: string): string {
-  return '<div class="cv-bg" aria-hidden="true">'
-    + '<div class="cv-glow cv-glow--a"></div><div class="cv-glow cv-glow--b"></div><div class="cv-glow cv-glow--c"></div><div class="cv-fade"></div>'
-    + '<div class="cv-stars"><canvas></canvas></div><div class="cv-stars"><canvas></canvas></div><div class="cv-stars"><canvas></canvas></div>'
-    + '<div class="cv-shoot"></div><div class="cv-planet"></div>'
-    + `<div class="cv-fly" data-fly="rocket">${ROCKET}</div><div class="cv-fly" data-fly="ufo">${UFO}</div><div class="cv-fly" data-fly="sat">${SAT}</div>`
-    + '</div>'
+  return `<div class="cv-bg" aria-hidden="true">${SPACE_MARKUP}</div>`
     + '<div class="cv-main">'
     + `<div class="cv-stage" aria-hidden="true"><div class="cv-seed"></div><img class="cv-eagle" src="${eagleSrc}" alt="" width="506" height="316" decoding="async" fetchpriority="high"></div>`
     + '<div class="cv-title">'
@@ -75,25 +54,6 @@ const ENTRANCES: Record<string, Keyframe[]> = {
   pop: [{ opacity: 0, transform: 'rotate(-40deg) scale(0)' }, { opacity: 1, transform: 'rotate(-6deg) scale(1)' }],
 };
 
-/** Draws one star layer into its canvas, sized to the layer at device resolution. */
-function drawStars(canvas: HTMLCanvasElement, rand: () => number, count: number, size: number, alpha: [number, number], colors: string[], glow: boolean) {
-  const box = canvas.parentElement!.getBoundingClientRect();
-  const ratio = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.max(1, Math.round(box.width * ratio));
-  canvas.height = Math.max(1, Math.round(box.height * ratio));
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.scale(ratio, ratio);
-  for (let i = 0; i < count; i++) {
-    const color = colors[Math.floor(rand() * colors.length)];
-    ctx.globalAlpha = alpha[0] + rand() * (alpha[1] - alpha[0]);
-    ctx.fillStyle = color;
-    if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 8; }
-    ctx.beginPath();
-    ctx.arc(rand() * box.width, rand() * box.height, size / 2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
 
 export function createCover(root: HTMLElement, options: { eagleSrc: string; year: string | null }): CoverController {
   root.classList.add('cv');
@@ -104,7 +64,6 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
   const startButton = root.querySelector<HTMLButtonElement>('.cv-start')!;
   const year = root.querySelector<HTMLElement>('.cv-year')!;
   const bg = root.querySelector<HTMLElement>('.cv-bg')!;
-  const layers = [...root.querySelectorAll<HTMLElement>('.cv-stars')];
 
   const seats: Seat[] = buildSeats();
   const fragment = document.createDocumentFragment();
@@ -118,7 +77,6 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
   stage.insertBefore(fragment, seed);
 
   let story: Animation[] = []; // assembly, idle wave and exit: cancelled together
-  let ambient: Animation[] = []; // background loops
   let timers: number[] = [];
   let exiting = false;
   let paused = false;
@@ -136,13 +94,6 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
     list.push(animation);
     return animation;
   };
-
-  function paintStars() {
-    const rand = random(2026);
-    drawStars(layers[0].firstElementChild as HTMLCanvasElement, rand, 140, 1.5, [0.18, 0.38], ['#fff', '#b98cff'], false);
-    drawStars(layers[1].firstElementChild as HTMLCanvasElement, rand, 60, 2, [0.35, 0.6], ['#fff', '#fff', '#b98cff'], false);
-    drawStars(layers[2].firstElementChild as HTMLCanvasElement, rand, 18, 3, [0.55, 0.85], ['#fff', '#b98cff', '#ff4fa0'], true);
-  }
 
   function geometry() {
     const box = stage.getBoundingClientRect();
@@ -173,7 +124,7 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
       animate(story, el, ENTRANCES[el.dataset.in!], { duration: 700, delay: Number(el.dataset.delay), easing: EASE_IN, fill: 'backwards' });
     });
     animate(story, root.querySelector('.cv-eagle')!, ENTRANCES.float, { duration: 700, delay: 1250, easing: EASE_IN, fill: 'backwards' });
-    layers.forEach((layer, i) => animate(story, layer, [{ opacity: 0 }, { opacity: 1 }], { duration: 1200, delay: i * 250, easing: 'ease-out', fill: 'backwards' }));
+    space.layers.forEach((layer, i) => animate(story, layer, [{ opacity: 0 }, { opacity: 1 }], { duration: 1200, delay: i * 250, easing: 'ease-out', fill: 'backwards' }));
     later(wave, 2200 + 1500);
   }
 
@@ -189,7 +140,7 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
     });
   }
 
-  // ─── Ambient layer: glows, planet, shooting star, flyers, parallax ───────
+  // ─── Ambient layer: the shared space background, kept clear of stage and title ───
   function blockedArea(pad: number) {
     const b = bg.getBoundingClientRect(), s = stage.getBoundingClientRect();
     const title = root.querySelector('.cv-title')!.getBoundingClientRect();
@@ -198,90 +149,9 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
     return (x: number, y: number) => Math.hypot(x - ccx, y - ccy) < radius || (x > tl && x < tr && y > tt && y < tb);
   }
 
-  function freePath() {
-    const w = bg.clientWidth, h = bg.clientHeight, m = 70, hit = blockedArea(50);
-    const edge = (side: number): [number, number] => { const r = Math.random(); return ([[-m, r * h], [w + m, r * h], [r * w, -m], [r * w, h + m]] as [number, number][])[side]; };
-    for (let attempt = 0; attempt < 80; attempt++) {
-      const a = Math.floor(Math.random() * 4), b = Math.floor(Math.random() * 4);
-      if (a === b) continue;
-      const [x1, y1] = edge(a), [x2, y2] = edge(b);
-      let clear = Math.hypot(x2 - x1, y2 - y1) > 300;
-      for (let k = 0; k <= 24 && clear; k++) clear = !hit(x1 + (x2 - x1) * k / 24, y1 + (y2 - y1) * k / 24);
-      if (clear) return { x1, y1, x2, y2 };
-    }
-    return null;
-  }
-
-  function fly(kind: string, speed: number, rotate: boolean, easing: string) {
-    const el = root.querySelector(`[data-fly="${kind}"]`), path = freePath();
-    if (!el || !path) return;
-    const angle = rotate ? ` rotate(${Math.atan2(path.y2 - path.y1, path.x2 - path.x1)}rad)` : '';
-    animate(ambient, el, [
-      { opacity: 1, transform: `translate(${path.x1}px,${path.y1}px)${angle}` },
-      { opacity: 1, transform: `translate(${path.x2}px,${path.y2}px)${angle}` },
-    ], { duration: Math.hypot(path.x2 - path.x1, path.y2 - path.y1) / speed * 1000, easing });
-  }
-
-  function shootingStar() {
-    const w = bg.clientWidth, h = bg.clientHeight, hit = blockedArea(30), d = 260 + Math.random() * 200, len = 160;
-    for (let attempt = 0; attempt < 40; attempt++) {
-      const x = Math.random() * w, y = h * (0.04 + Math.random() * 0.7);
-      let clear = true;
-      for (let k = 0; k <= 8 && clear; k++) {
-        const px = x + (d + len) * 0.91 * k / 8, py = y + (d + len) * 0.41 * k / 8;
-        clear = !hit(px, py) && px <= w;
-      }
-      if (!clear) continue;
-      animate(ambient, root.querySelector('.cv-shoot')!, [
-        { opacity: 0, transform: `translate(${x}px,${y}px) rotate(24deg)` },
-        { opacity: 1, offset: 0.25 },
-        { opacity: 0, transform: `translate(${x + d * 0.91}px,${y + d * 0.41}px) rotate(24deg)` },
-      ], { duration: 900, easing: 'cubic-bezier(.3,0,.7,1)' });
-      return;
-    }
-  }
-
-  let ambientTimers: number[] = [];
-  const loop = (fn: () => void, min: number, max: number) => {
-    const go = () => { fn(); ambientTimers.push(window.setTimeout(go, min + Math.random() * (max - min))); };
-    ambientTimers.push(window.setTimeout(go, min * 0.4));
-  };
-
-  let pointerFrame = 0;
-  const onPointerMove = (event: PointerEvent) => {
-    if (pointerFrame) return;
-    pointerFrame = requestAnimationFrame(() => {
-      pointerFrame = 0;
-      const mx = event.clientX / innerWidth - 0.5, my = event.clientY / innerHeight - 0.5;
-      [6, 16, 34].forEach((f, i) => { layers[i].style.transform = `translate(${-mx * f}px,${-my * f}px)`; });
-    });
-  };
-
-  function startAmbient() {
-    if (reducedMotion() || ambient.length) return;
-    const drift: Record<string, string> = { a: 'translate(-5vw,3vh) scale(1.1)', b: 'translate(7vw,6vh) scale(.9)', c: 'translate(6vw,-5vh) scale(1.15)' };
-    const durations: Record<string, number> = { a: 17_000, b: 13_000, c: 19_000 };
-    for (const key of ['a', 'b', 'c']) {
-      animate(ambient, root.querySelector(`.cv-glow--${key}`)!, [{ transform: 'none' }, { transform: drift[key] }], { duration: durations[key], iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
-    }
-    animate(ambient, root.querySelector('.cv-planet')!, [{ transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(-14px) rotate(6deg)' }], { duration: 7000, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
-    root.querySelectorAll<HTMLElement>('[data-trail]').forEach(el => animate(ambient, el, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0.25, transform: 'scale(.5)' }], { duration: 360, delay: Number(el.dataset.trail) * 120, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
-    root.querySelectorAll('[data-blink]').forEach(el => animate(ambient, el, [{ opacity: 1 }, { opacity: 0.15 }], { duration: 700, iterations: Infinity, direction: 'alternate', easing: 'steps(2)' }));
-    root.querySelectorAll('[data-wobble]').forEach(el => animate(ambient, el, [{ transform: 'translateY(-4px) rotate(-8deg)' }, { transform: 'translateY(4px) rotate(8deg)' }], { duration: 600, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
-    loop(shootingStar, 5000, 10_000);
-    loop(() => fly('rocket', 240, true, 'cubic-bezier(.4,0,.8,1)'), 9000, 15_000);
-    loop(() => fly('ufo', 420, false, 'cubic-bezier(.7,0,.3,1)'), 15_000, 24_000);
-    loop(() => fly('sat', 35, false, 'linear'), 24_000, 36_000);
-    addEventListener('pointermove', onPointerMove, { passive: true });
-  }
-
-  function stopAmbient() {
-    ambient.forEach(a => a.cancel());
-    ambient = [];
-    ambientTimers.forEach(clearTimeout);
-    ambientTimers = [];
-    removeEventListener('pointermove', onPointerMove);
-  }
+  const space = createSpace(bg, blockedArea);
+  const startAmbient = () => space.start();
+  const stopAmbient = () => space.stop();
 
   function resetStory() {
     story.forEach(a => a.cancel());
@@ -360,16 +230,6 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
   startButton.addEventListener('click', exit);
   startButton.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && !exiting) controller.onHover?.(); });
   controller.setYear(options.year);
-  // Stars are drawn at the layer's real size: on first attach (a cover can be
-  // created detached) and again whenever that size changes.
-  let starsSize = '';
-  new ResizeObserver(() => {
-    const box = layers[0].getBoundingClientRect();
-    const size = `${Math.round(box.width)}x${Math.round(box.height)}`;
-    if (!box.width || size === starsSize) return;
-    starsSize = size;
-    paintStars();
-  }).observe(layers[0]);
   if (!pristine) {
     if (!reducedMotion()) assemble();
     startAmbient();
