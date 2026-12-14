@@ -153,9 +153,8 @@ const scopeSchema = z.enum(['all', 'semantic_search', 'search_speeches', 'search
 export const filterCatalogTool = {
   name: 'bundestag_get_filters',
   description: `List the available filter fields and their valid values for the Bundestag search tools.
-Call this FIRST whenever you want to filter a search but are unsure of the exact accepted value —
-especially for party/fraktion (short vs. long names differ by tool), document types, chunk/speech types,
-and Sachgebiete. Returns, per search surface, an array of { field, type, values?, valueSource, note }.
+Useful when the exact accepted value of a filter is unclear — especially party/fraktion (short vs.
+long names differ by tool), document types, chunk/speech types, and Sachgebiete. Returns, per search surface, an array of { field, type, values?, valueSource, note }.
 valueSource: "closed" (enum — use exactly one of the listed values), "open" (free keyword; examples given),
 "dynamic" (grows with indexing), "freeform" (e.g. a date). Read-only; makes no external calls.`,
 

@@ -7,25 +7,17 @@ console.log(`[Boot] Environment: ${process.env.NODE_ENV || 'development'}`);
 console.log('[Boot] Loading dependencies...');
 import express from 'express';
 import { randomUUID } from 'node:crypto';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 console.log('[Boot] Dependencies loaded');
 
 console.log('[Boot] Loading config...');
 import { config, validateConfig } from './config.js';
-import { allTools } from './tools/search.js';
-import { semanticSearchTools } from './tools/semanticSearch.js';
-import { analysisTools } from './tools/analysis.js';
-import { aggregateTools } from './tools/aggregate.js';
-import { abgeordnetenwatchTools } from './tools/abgeordnetenwatch.js';
-import { filterCatalogTools } from './tools/filterCatalog.js';
-import { clientConfigTool } from './tools/clientConfig.js';
 import { getCacheStats } from './utils/cache.js';
-import { debug, info, error, errDetail, getStats } from './utils/logger.js';
-import { allResources, SERVER_INSTRUCTIONS } from './resources/info.js';
-import { allResourceTemplates, registerResourceTemplates } from './resources/templates.js';
-import { allPrompts, registerPrompts } from './prompts/index.js';
+import { info, error, getStats } from './utils/logger.js';
+import { allResources } from './resources/info.js';
+import { allResourceTemplates } from './resources/templates.js';
+import { allPrompts } from './prompts/index.js';
 import {
   getMetrics,
   getMetricsContentType,
@@ -36,6 +28,8 @@ import {
 import * as indexer from './jobs/indexer.js';
 import * as qdrantService from './services/qdrant/index.js';
 import { createNotebookApiRouter } from './notebookApi/router.js';
+import { clientConfigTool } from './tools/clientConfig.js';
+import { createMcpServer, exposedTools, toolCatalog, MUTATING_TOOLS, ADMIN_TOOLS } from './server.js';
 console.log('[Boot] Config loaded');
 
 // Validate configuration
@@ -79,171 +73,6 @@ function getBaseUrl(req) {
 
 // Session management
 const transports = {};
-
-// === TOOL METADATA (single source of truth) ===
-
-// Tools that mutate server state (indexing jobs) — everything else is read-only.
-const MUTATING_TOOLS = new Set([
-  'bundestag_reindex_protocols',
-  'bundestag_trigger_indexing',
-  'bundestag_trigger_document_indexing',
-  'bundestag_trigger_protocol_indexing'
-]);
-
-// Destructive mutations (data loss) — clients should gate these behind confirmation.
-const DESTRUCTIVE_TOOLS = new Set([
-  'bundestag_reindex_protocols' // deletes all protocol chunks before rebuilding
-]);
-
-// The indexing/reindex tools kick off (and reindex_protocols wipes) server-side
-// jobs — operational actions that a public MCP client should not be able to
-// trigger. The background indexer runs on its own schedule, so these manual
-// triggers are hidden from the tool surface by default; set
-// EXPOSE_INDEXING_TOOLS=true on a local/admin instance to expose them.
-const EXPOSE_INDEXING_TOOLS = process.env.EXPOSE_INDEXING_TOOLS === 'true';
-function isExposedTool(name) {
-  return EXPOSE_INDEXING_TOOLS || !MUTATING_TOOLS.has(name);
-}
-
-// Every registered tool, in registration order. clientConfigTool is local-only
-// (generates config text, no external calls) — the rest hit the DIP/Qdrant APIs.
-const ALL_TOOLS = [...allTools, ...semanticSearchTools, ...analysisTools, ...aggregateTools, ...abgeordnetenwatchTools, ...filterCatalogTools, clientConfigTool]
-  .filter((tool) => isExposedTool(tool.name));
-
-// Derive the Directory-required `title` annotation from the tool name so it
-// stays in sync automatically (e.g. bundestag_search_drucksachen → "Search Drucksachen").
-function humanizeTitle(name) {
-  return name
-    .replace(/^bundestag_/, '')
-    .split('_')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-}
-
-// Standard MCP annotations for a tool, derived from the mutation sets above.
-function annotationsFor(name) {
-  const readOnly = !MUTATING_TOOLS.has(name);
-  return {
-    title: humanizeTitle(name),
-    readOnlyHint: readOnly,
-    destructiveHint: DESTRUCTIVE_TOOLS.has(name),
-    idempotentHint: readOnly,
-    // Tools either read public/open datasets or operate on this server's private
-    // indexes; none publish, send, or otherwise change public internet state.
-    openWorldHint: false
-  };
-}
-
-// Compact tool catalog for the discovery/info endpoints — generated from the
-// live registry so it can never drift from the actually-registered tools.
-function toolCatalog() {
-  return ALL_TOOLS.map((tool) => ({
-    name: tool.name,
-    description: tool.description.split('\n')[0].trim(),
-    annotations: annotationsFor(tool.name)
-  }));
-}
-
-// MCP Server Factory
-function createMcpServer(baseUrl) {
-  const server = new McpServer({
-    name: 'bundestag-mcp',
-    version: '1.0.0'
-  }, {
-    // Injected into the client's system prompt via the initialize result, so the
-    // model gets tool-selection guidance without having to read a resource first.
-    instructions: SERVER_INSTRUCTIONS
-  });
-
-  // === MCP RESOURCES ===
-
-  for (const resource of allResources) {
-    server.resource(
-      resource.uri,
-      resource.description,
-      async () => {
-        const content = await resource.handler();
-        const text = typeof content === 'string'
-          ? content
-          : JSON.stringify(content, null, 2);
-
-        return {
-          contents: [{
-            uri: resource.uri,
-            mimeType: resource.mimeType,
-            text
-          }]
-        };
-      }
-    );
-  }
-
-  // === MCP TOOLS ===
-
-  // Register all search/entity/analysis/aggregate tools (clientConfigTool below).
-  // Indexing/reindex tools are excluded unless EXPOSE_INDEXING_TOOLS is set.
-  const allToolsCombined = [...allTools, ...semanticSearchTools, ...analysisTools, ...aggregateTools, ...abgeordnetenwatchTools, ...filterCatalogTools]
-    .filter((tool) => isExposedTool(tool.name));
-  for (const tool of allToolsCombined) {
-    server.tool(
-      tool.name,
-      tool.description,
-      tool.inputSchema,
-      annotationsFor(tool.name),
-      async (params) => {
-        const startedAt = Date.now();
-        try {
-          const result = await tool.handler(params);
-          debug('Tool', `${tool.name} completed`, {
-            ms: Date.now() - startedAt,
-            isError: !!result.error
-          });
-          return {
-            content: [{
-              type: 'text',
-              text: JSON.stringify(result, null, 2)
-            }],
-            isError: !!result.error
-          };
-        } catch (err) {
-          error('Tool', `${tool.name} failed: ${errDetail(err)}`, { ms: Date.now() - startedAt });
-          return {
-            content: [{
-              type: 'text',
-              text: JSON.stringify({ error: true, message: errDetail(err), tool: tool.name })
-            }],
-            isError: true
-          };
-        }
-      }
-    );
-  }
-
-  // Client Config Tool
-  server.tool(
-    clientConfigTool.name,
-    clientConfigTool.description,
-    clientConfigTool.inputSchema,
-    annotationsFor(clientConfigTool.name),
-    async ({ client }) => {
-      const result = clientConfigTool.handler({ client }, baseUrl);
-      return {
-        content: [{
-          type: 'text',
-          text: JSON.stringify(result, null, 2)
-        }]
-      };
-    }
-  );
-
-  // === MCP PROMPTS ===
-  registerPrompts(server);
-
-  // === MCP RESOURCE TEMPLATES ===
-  registerResourceTemplates(server);
-
-  return server;
-}
 
 // Root endpoint for basic health check (ChatGPT connector wizard)
 app.get('/', (req, res) => {
@@ -724,11 +553,14 @@ httpServer = app.listen(PORT, () => {
   });
   console.log('='.repeat(50));
   console.log('Tools:');
-  ALL_TOOLS.forEach(t => {
+  exposedTools().forEach(t => {
     console.log(`  ${t.name}`);
   });
-  if (!EXPOSE_INDEXING_TOOLS) {
+  if (process.env.EXPOSE_INDEXING_TOOLS !== 'true') {
     console.log(`  (${MUTATING_TOOLS.size} indexing tools hidden — set EXPOSE_INDEXING_TOOLS=true to expose)`);
+  }
+  if (process.env.EXPOSE_ADMIN_TOOLS !== 'true') {
+    console.log(`  (${ADMIN_TOOLS.size} operator tools hidden — set EXPOSE_ADMIN_TOOLS=true to expose)`);
   }
   console.log('='.repeat(50));
   console.log('Prompts:');

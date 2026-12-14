@@ -87,7 +87,7 @@ The server exposes:
   - Aktivitäten: search, get
   - Semantic search: search, speeches, document sections, status, trigger_indexing (10 tools)
   - NLP Analysis: extract_speeches, analyze_text, analyze_tone, classify_topics, analysis_health, speaker_profile, compare_parties
-  - Utility: estimate_size, cache_stats, get_client_config
+  - Utility: estimate_size (cache_stats, get_client_config only with EXPOSE_ADMIN_TOOLS=true)
 - **Prompts**: 8 workflow templates (search-legislation, track-proceeding, mp-activity-report, analyze-debate, compare-factions, find-statements, topic-trends, speaker-deep-dive)
 - **Resources**: system-prompt, info, wahlperioden, drucksachetypen, factions
 

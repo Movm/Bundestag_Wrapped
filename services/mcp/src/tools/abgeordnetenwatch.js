@@ -3,9 +3,10 @@
  * side-jobs, roll-call tallies) layered on top of the official DIP record.
  *
  * All data comes from the open Abgeordnetenwatch API (CC0). These tools return
- * pre-trimmed, source-linked facts. Guardrails for the model live in each tool's
- * description and in the server instructions: only stated facts, always cite the
- * source, explain income levels 1–10 rather than inventing sums, Germany only.
+ * pre-trimmed, source-linked facts. Guardrails for the model (only stated facts,
+ * cite the source, explain income levels 1–10 rather than inventing sums, Germany
+ * only) live in the server instructions; tool descriptions only describe, as the
+ * Claude connector directory requires.
  */
 
 import { z } from 'zod';
@@ -68,7 +69,7 @@ export const searchPoliticiansTool = {
   name: 'abgeordnetenwatch_search_politicians',
   description: `Resolve an MP name to Abgeordnetenwatch politician candidates (id, party, profile URL).
 Fuzzy CONTAINS match — a query can return several people; pick by party/period. Germany only (CC0 data).
-Use the returned id with the voting-record / side-jobs tools. Always cite the abgeordnetenwatch.de profile URL.`,
+The returned id works with the voting-record / side-jobs tools; each match carries its abgeordnetenwatch.de profile URL as source.`,
   inputSchema: {
     name: nameSchema,
     limit: z.number().int().min(1).max(20).default(5).describe('Max candidates')
@@ -86,7 +87,7 @@ Use the returned id with the voting-record / side-jobs tools. Always cite the ab
 export const votingRecordTool = {
   name: 'abgeordnetenwatch_voting_record',
   description: `An MP's roll-call voting behaviour from Abgeordnetenwatch: current mandate, recent named votes, and — if you pass a topic — their exact vote on matching polls.
-Give either \`name\` (resolved fuzzily) or \`politicianId\`. Vote values: yes / no / abstain / no_show. Report the concrete vote with the poll label and source link; do not infer motives. Germany only.`,
+Give either \`name\` (resolved fuzzily) or \`politicianId\`. Vote values: yes / no / abstain / no_show; each vote carries its poll label and source link. Germany only.`,
   inputSchema: {
     name: nameSchema.optional(),
     politicianId: politicianIdSchema.optional(),
@@ -113,7 +114,7 @@ Give either \`name\` (resolved fuzzily) or \`politicianId\`. Vote values: yes / 
 export const sidejobsTool = {
   name: 'abgeordnetenwatch_sidejobs',
   description: `An MP's declared Nebentätigkeiten (side-jobs / outside income) from Abgeordnetenwatch, highest income first.
-Give either \`name\` or \`politicianId\`. Income is reported as the official level 1–10 (level 1 = up to 1.000 €, level 10 = over 250.000 €) — state the LEVEL and explain it; never invent an exact euro sum. Report neutrally; these are public transparency facts. Germany only.`,
+Give either \`name\` or \`politicianId\`. Income is reported as the official level 1–10 (level 1 = up to 1.000 €, level 10 = over 250.000 €), not as an exact euro sum. Public transparency data, Germany only.`,
   inputSchema: {
     name: nameSchema.optional(),
     politicianId: politicianIdSchema.optional(),
@@ -158,7 +159,7 @@ Returns poll id, label, date, accepted/rejected and a short intro. Feed a poll i
 export const pollTallyTool = {
   name: 'abgeordnetenwatch_poll_tally',
   description: `Aggregated result of a named Bundestag vote (Abstimmung): total yes/no/abstain/no_show plus a per-faction breakdown.
-Pass a poll id from abgeordnetenwatch_search_polls. The tally is computed over all cast votes. State whether the motion was accepted and cite the source. Germany only.`,
+Pass a poll id from abgeordnetenwatch_search_polls. The tally is computed over all cast votes and includes whether the motion was accepted and the source URL. Germany only.`,
   inputSchema: {
     pollId: z.coerce.number().int().positive().describe('Abgeordnetenwatch poll id')
   },
@@ -175,7 +176,7 @@ Pass a poll id from abgeordnetenwatch_search_polls. The tally is computed over a
 export const politicianProfileTool = {
   name: 'abgeordnetenwatch_politician_profile',
   description: `Combined transparency profile of one MP from Abgeordnetenwatch: mandate + recent votes + side-jobs in a single call.
-Give \`name\`, OR \`bundestagPersonId\` (a DIP person id from bundestag_get_person / bundestag_search_personen) to bridge the official record to the transparency layer — the two systems share NO id, so this joins them by NAME. Watch the \`notes\` for ambiguous matches and confirm identity before attributing votes. Explain income levels 1–10; cite the source. Germany only.`,
+Give \`name\`, OR \`bundestagPersonId\` (a DIP person id from bundestag_get_person / bundestag_search_personen) to bridge the official record to the transparency layer — the two systems share NO id, so this joins them by NAME. Ambiguous name matches are flagged in \`notes\`. Income appears as levels 1–10; results carry abgeordnetenwatch.de source links. Germany only.`,
   inputSchema: {
     name: nameSchema.optional(),
     bundestagPersonId: z.coerce.number().int().positive().optional()

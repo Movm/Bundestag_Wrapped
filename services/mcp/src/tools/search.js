@@ -828,10 +828,10 @@ export const searchDrucksachenTextTool = {
   name: 'bundestag_search_drucksachen_text',
   description: `Retrieve the full text of Drucksachen, scoped by ID, Wahlperiode or date (DIP API).
 
-IMPORTANT: the DIP API has NO full-text search — it cannot find documents by a phrase in
-their body. For content/phrase search of Drucksachen use bundestag_search_document_sections
-(semantic search over vectorized chunks). This tool only *returns the full text* of documents
-you scope via drucksache_id / wahlperiode / date range.`,
+The DIP API offers no phrase search in document bodies, so this tool does not search text:
+it returns the full text of the documents scoped by drucksache_id / wahlperiode / date range.
+Phrase and content search over Drucksachen is bundestag_search_document_sections (semantic
+search over vectorized chunks).`,
 
   inputSchema: {
     drucksache_id: z.coerce.number().int().positive().optional()
@@ -874,10 +874,10 @@ export const searchPlenarprotokolleTextTool = {
   name: 'bundestag_search_plenarprotokolle_text',
   description: `Retrieve the full text of Plenarprotokolle, scoped by ID, Wahlperiode or date (DIP API).
 
-IMPORTANT: the DIP API has NO full-text search — it cannot find protocols by a phrase in
-their transcript. To search what was said (per-speech results with speaker/party) use
-bundestag_search_speeches (semantic). This tool only *returns the full transcript text* of
-protocols you scope via plenarprotokoll_id / wahlperiode / date range.`,
+The DIP API offers no phrase search in transcripts, so this tool does not search text:
+it returns the full transcript of the protocols scoped by plenarprotokoll_id / wahlperiode /
+date range. Searching what was said (per-speech results with speaker/party) is
+bundestag_search_speeches (semantic).`,
 
   inputSchema: {
     plenarprotokoll_id: z.coerce.number().int().positive().optional()
