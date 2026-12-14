@@ -164,18 +164,6 @@
         "destructive_justification": "Does not delete, overwrite, revoke, or perform irreversible actions."
       }
     },
-    "bundestag_cache_stats": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Only reports in-memory cache statistics from the MCP server.",
-        "open_world_justification": "Does not create, publish, submit, or modify any public internet state.",
-        "destructive_justification": "Does not delete, overwrite, revoke, or perform irreversible actions."
-      }
-    },
     "bundestag_estimate_size": {
       "annotations": {
         "readOnlyHint": true,
@@ -448,18 +436,6 @@
       },
       "justifications": {
         "read_only_justification": "Only returns a static catalog of accepted filter fields and values.",
-        "open_world_justification": "Does not create, publish, submit, or modify any public internet state.",
-        "destructive_justification": "Does not delete, overwrite, revoke, or perform irreversible actions."
-      }
-    },
-    "get_client_config": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Only generates local client configuration text for connecting to this MCP server.",
         "open_world_justification": "Does not create, publish, submit, or modify any public internet state.",
         "destructive_justification": "Does not delete, overwrite, revoke, or perform irreversible actions."
       }

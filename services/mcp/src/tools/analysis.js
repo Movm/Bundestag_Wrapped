@@ -82,7 +82,7 @@ export const extractSpeechesTool = {
 Provide EITHER a plenarprotokoll_id (the full transcript is fetched and parsed
 server-side — the preferred path) OR raw protocol text. Parsing requires the COMPLETE
 protocol structure: each speaker must be introduced by the presiding officer, so
-snippets/excerpts return nothing. Always pass a whole protocol or its id.
+snippets/excerpts return nothing, so input is a whole protocol or its id.
 
 Identifies speech boundaries via "Name (Party):" (MPs) and "Name, Role:" (government).
 Returns per speech: speaker (+ academic title), party, speech type
@@ -394,13 +394,10 @@ Analyzes all speeches from a specific speaker to create a detailed profile inclu
 - Tone scores (aggression, collaboration, solution-focus, etc.)
 - Topic focus (which policy areas they speak about most)
 
-TWO-STEP TOOL — do both steps yourself, automatically, without asking the user for
-speeches. When the user asks to profile/analyse a speaker's rhetoric:
-1. Call bundestag_search_speeches(speaker="<name>", query="<topic or the name>", limit=50-100,
-   fields="full") first. fields:"full" is REQUIRED — the default response truncates speech text
-   to a snippet, and the analysis needs the complete text.
-2. Pass that call's \`results\` array straight into this tool's \`speeches\` (the search
-   fields speakerParty/speechType/firstName are accepted and mapped automatically).
+Input: the speeches to analyse. The \`results\` array of bundestag_search_speeches
+(speaker="<name>", limit 50-100, fields="full") fits \`speeches\` directly; its fields
+speakerParty/speechType/firstName are mapped automatically. The analysis needs complete speech
+text — the default (non-"full") search response carries only a snippet.
 
 Example:
 1. const r = bundestag_search_speeches(speaker="Friedrich Merz", query="Friedrich Merz", limit=100, fields="full")
@@ -479,14 +476,11 @@ Analyzes speeches from multiple parties and creates a comparative profile includ
 - Which policy areas each party emphasizes
 - Comparative topic scores across parties
 
-TWO-STEP TOOL — do both steps yourself, automatically, without asking the user for
-speeches. When the user asks to compare parties on a topic:
-1. Call bundestag_search_speeches(query="<topic>", limit=100-200, fields="full") first
-   (optionally filtered by date). Use a high limit so several parties are represented, and
-   fields:"full" so the analysis sees complete speech text, not the truncated snippet.
-2. Pass that call's \`results\` array straight into this tool's \`speeches\` — the search
-   field speakerParty is accepted and mapped to party, and speeches are grouped by party
-   automatically.
+Input: the speeches to compare. The \`results\` array of bundestag_search_speeches
+(query="<topic>", limit 100-200 so several parties are represented, fields="full") fits
+\`speeches\` directly; speakerParty is mapped to party and speeches are grouped by party
+automatically. The analysis needs complete speech text — the default (non-"full") search
+response carries only a snippet.
 
 Example:
 1. const r = bundestag_search_speeches(query="Klimaschutz", limit=150, fields="full")

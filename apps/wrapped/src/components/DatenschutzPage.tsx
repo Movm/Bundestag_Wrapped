@@ -121,8 +121,48 @@ export function DatenschutzPage() {
             </p>
           </section>
 
+          <section id="mcp">
+            <h2 className="text-lg font-semibold text-on mb-2">5. MCP-Server (mcp.bundestag-wrapped.de)</h2>
+            <p className="mb-3">
+              Unter mcp.bundestag-wrapped.de betreiben wir einen öffentlichen MCP-Server, den
+              KI-Assistenten wie Claude oder ChatGPT als Connector einbinden können. Er braucht
+              kein Konto und keine Anmeldung und liest ausschließlich öffentliche Daten.
+            </p>
+            <p className="mb-2">
+              <strong className="text-on">Was verarbeitet wird:</strong> nur die Angaben, die der
+              Assistent beim Aufruf eines Werkzeugs übermittelt (z.B. Suchbegriff, Name einer
+              Abgeordneten, Dokumentnummer, Zeitraum). Den Gesprächsverlauf, Ihre Dateien oder
+              Ihr Konto beim KI-Anbieter sieht der Server nicht.
+            </p>
+            <p className="mb-2">
+              <strong className="text-on">Weitergabe:</strong> Um eine Anfrage zu beantworten,
+              gehen die Werkzeug-Angaben an:
+            </p>
+            <ul className="list-disc list-inside space-y-1 ml-2 mb-3">
+              <li>die DIP-Schnittstelle des Deutschen Bundestages (Dokumente, Vorgänge, Personen)</li>
+              <li>die offene Schnittstelle von abgeordnetenwatch.de (Abstimmungen, Nebentätigkeiten)</li>
+              <li>
+                Mistral AI (Paris, Frankreich), um Suchbegriffe der semantischen Suche in einen
+                Vektor umzuwandeln
+              </li>
+              <li>unseren eigenen Analysedienst für Ton- und Themenanalysen, auf demselben Server</li>
+            </ul>
+            <p className="mb-3">
+              <strong className="text-on">Speicherung:</strong> Antworten werden kurz im
+              Arbeitsspeicher zwischengespeichert (5 Minuten bis 24 Stunden) und gehen mit jedem
+              Neustart verloren. Die Protokolle des MCP-Servers enthalten Endpunkt, Trefferzahl und
+              Antwortzeit, aber weder Suchbegriffe noch IP-Adressen. Der Server läuft bei der
+              netcup GmbH in Deutschland.
+            </p>
+            <p>
+              Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am Betrieb
+              eines frei zugänglichen Recherchewerkzeugs). Wie Ihr KI-Anbieter mit Ihren Eingaben
+              umgeht, regelt dessen eigene Datenschutzerklärung.
+            </p>
+          </section>
+
           <section>
-            <h2 className="text-lg font-semibold text-on mb-2">5. Externe Links</h2>
+            <h2 className="text-lg font-semibold text-on mb-2">6. Externe Links</h2>
             <p>
               Diese Website enthält Links zu externen Websites (GitHub, Bundestag).
               Für deren Inhalte und Datenschutzpraktiken sind die jeweiligen Betreiber verantwortlich.
@@ -130,7 +170,7 @@ export function DatenschutzPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-on mb-2">6. Ihre Rechte</h2>
+            <h2 className="text-lg font-semibold text-on mb-2">7. Ihre Rechte</h2>
             <p className="mb-3">
               Sie haben gegenüber uns folgende Rechte hinsichtlich Ihrer personenbezogenen Daten:
             </p>
@@ -159,7 +199,7 @@ export function DatenschutzPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-on mb-2">7. Lizenzen</h2>
+            <h2 className="text-lg font-semibold text-on mb-2">8. Lizenzen</h2>
             <p>
               Informationen zu verwendeten Musik- und Soundlizenzen finden Sie auf der{' '}
               <a

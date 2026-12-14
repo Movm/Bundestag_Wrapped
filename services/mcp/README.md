@@ -215,8 +215,8 @@ These tools use a Python FastAPI service with spaCy's German language model for 
 | Tool | Description |
 |------|-------------|
 | `bundestag_estimate_size` | Check document/protocol size BEFORE fetching to manage context window |
-| `bundestag_cache_stats` | Show cache statistics |
-| `get_client_config` | Generate MCP client configurations |
+| `bundestag_cache_stats` | Show cache statistics (hidden unless `EXPOSE_ADMIN_TOOLS=true`) |
+| `get_client_config` | Generate MCP client configurations (hidden unless `EXPOSE_ADMIN_TOOLS=true`) |
 
 ### Common Parameters
 

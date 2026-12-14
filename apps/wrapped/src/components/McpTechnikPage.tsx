@@ -82,12 +82,10 @@ const CAPABILITIES: { title: string; badge: string; purpose: string; tools: stri
 const META_TOOLS = [
   'get_filters',
   'estimate_size',
-  'cache_stats',
   'semantic_search_status',
   'protocol_search_status',
   'document_search_status',
   'analysis_health',
-  'get_client_config',
 ];
 
 const code = 'font-mono text-xs bg-wr-card border border-track rounded px-1.5 py-0.5 text-on';
