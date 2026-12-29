@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { debateOutcome, describeVote, sortPositions, weekRange, type Debate, type Decision } from './woche-data';
+import { debateOutcome, decisionSources, describeVote, drucksacheUrl, sortPositions, weekRange, type Debate, type Decision } from './woche-data';
 
 const decision = (gegenstand: string, ausgang: Decision['ausgang']): Decision => ({ gegenstand, ausgang, zitat: '' });
 const outcome = (...beschluesse: Decision[]) => debateOutcome({ beschluesse } as Debate).label;
@@ -16,6 +16,14 @@ describe('week data', () => {
     expect(outcome(decision('Gesetzentwurf der Bundesregierung', 'angenommen'), decision('Antrag der Grünen', 'abgelehnt'))).toBe('Gesetz angenommen');
     expect(outcome(decision('Gesetzentwurf der Grünen', 'abgelehnt'), decision('Antrag der Linken', 'abgelehnt'))).toBe('Abgelehnt');
     expect(outcome(decision('Antrag der Grünen', 'überwiesen'), decision('Antrag der Linken', 'abgelehnt'))).toBe('Mehrere Beschlüsse');
+  });
+
+  it('names the original papers of a decision', () => {
+    expect(drucksacheUrl('21/6807')).toBe('https://dserver.bundestag.de/btd/21/068/2106807.pdf');
+    expect(drucksacheUrl('21/789')).toBe('https://dserver.bundestag.de/btd/21/007/2100789.pdf');
+    expect(decisionSources({ ...decision('Antrag', 'abgelehnt'), drucksache: '21/1', beschlussempfehlung: '21/2' }))
+      .toEqual([{ label: 'Drucksache', number: '21/1' }, { label: 'Beschlussempfehlung', number: '21/2' }]);
+    expect(decisionSources(decision('Antrag', 'überwiesen'))).toEqual([]);
   });
 
   it('names only the sides that exist', () => {

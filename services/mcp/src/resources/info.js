@@ -42,6 +42,7 @@ Access to the German Bundestag's official documentation (DIP API) plus a semanti
 | A person and their activities | \`bundestag_search_personen\` → \`bundestag_search_aktivitaeten\` |
 | One document by ID | \`bundestag_get_*\` (run \`bundestag_estimate_size\` first for full text) |
 | Rhetoric / tone / topics | \`bundestag_speaker_profile\`, \`bundestag_compare_parties\` (two-step — see below), \`bundestag_analyze_tone\`, \`bundestag_classify_topics\` (need the NLP service — check \`bundestag_analysis_health\`) |
+| **What happened in a sitting week** (debates, decisions, positions) | \`bundestag_weekly_summary\`, then again with \`debateId\` for quotes. AI-written: say so and link the protocol or Drucksache |
 | **How an MP voted** (roll-calls) | \`abgeordnetenwatch_voting_record\` (name or politicianId) — DIP has no vote data |
 | **An MP's side-jobs / outside income** | \`abgeordnetenwatch_sidejobs\` — income as level 1–10, not the DIP |
 | **Result of a named vote, by faction** | \`abgeordnetenwatch_search_polls\` → \`abgeordnetenwatch_poll_tally\` |

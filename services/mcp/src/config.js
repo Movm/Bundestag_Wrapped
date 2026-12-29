@@ -33,6 +33,12 @@ export const config = {
     timeout: 15000
   },
 
+  // The public website; its weekly summaries are read from /data/woche/.
+  website: {
+    url: (process.env.WRAPPED_SITE_URL || 'https://bundestag-wrapped.de').replace(/\/+$/, ''),
+    timeout: 15000
+  },
+
   cache: {
     apiResponseTTL: 5 * 60 * 1000,      // 5 minutes for API responses
     entityTTL: 15 * 60 * 1000,          // 15 minutes for single entities

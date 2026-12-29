@@ -6,6 +6,9 @@ export interface Decision {
   gegenstand: string;
   ausgang: 'angenommen' | 'abgelehnt' | 'überwiesen' | 'offen';
   zitat: string;
+  /** Numbers like "21/6807": the motion or bill itself, and the committee's recommendation on it. */
+  drucksache?: string;
+  beschlussempfehlung?: string;
   /** The vote was on a recommendation to reject: a "ja" in `stimmen` means "reject". `dafuer` is always about the motion. */
   ablehnung_empfohlen?: true;
   stimmen?: { ja: number; nein: number; enthaltung: number };
@@ -88,6 +91,21 @@ const list = new Intl.ListFormat('de');
 export function describeVote({ dafuer = [], dagegen = [], enthalten = [] }: Decision): string {
   const sides = [['Dafür', dafuer], ['Dagegen', dagegen], ['Enthalten', enthalten]] as const;
   return sides.filter(([, parties]) => parties.length).map(([label, parties]) => `${label}: ${list.format(parties.map(partyName))}.`).join(' ');
+}
+
+/** "21/6807" → the PDF on the Bundestag's document server. */
+export function drucksacheUrl(number: string): string {
+  const [period, id] = number.split('/');
+  const padded = id.padStart(5, '0');
+  return `https://dserver.bundestag.de/btd/${period}/${padded.slice(0, 3)}/${period}${padded}.pdf`;
+}
+
+/** The original papers behind a decision. */
+export function decisionSources({ drucksache, beschlussempfehlung }: Decision): { label: string; number: string }[] {
+  return [
+    ...(drucksache ? [{ label: 'Drucksache', number: drucksache }] : []),
+    ...(beschlussempfehlung ? [{ label: 'Beschlussempfehlung', number: beschlussempfehlung }] : []),
+  ];
 }
 
 const parse = (iso: string) => new Date(`${iso}T12:00:00Z`);

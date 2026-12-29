@@ -7,7 +7,7 @@ import { getPartyTone } from '@/lib/party-colors';
 import { cn } from '@/lib/utils';
 import { SpeechArc } from './SpeechArc';
 import {
-  OUTCOME, dayAndMonth, debateOutcome, describeVote, monthAndYear, partyName, sortPositions, weekIndexQuery, weekQuery, weekRange, weekday,
+  OUTCOME, dayAndMonth, debateOutcome, decisionSources, describeVote, drucksacheUrl, monthAndYear, partyName, sortPositions, weekIndexQuery, weekQuery, weekRange, weekday,
   type Debate, type Decision, type Position, type Tone, type Week, type WeekEntry,
 } from './woche-data';
 import './woche.css';
@@ -46,12 +46,18 @@ function Decisions({ decisions }: { decisions: Decision[] }) {
     <ul className="woche-decisions" data-surface="light">
       {decisions.map((decision, index) => {
         const vote = describeVote(decision);
+        const sources = decisionSources(decision);
         return (
           <li key={index}>
             <Outcome {...OUTCOME[decision.ausgang]} />
             <h3>{decision.gegenstand}</h3>
             {vote && <p>{vote}</p>}
             {decision.stimmen && <VoteBar decision={decision} />}
+            {sources.length > 0 && (
+              <p className="woche-sources">
+                {sources.map(({ label, number }) => <a key={number} href={drucksacheUrl(number)}>{label} {number}</a>)}
+              </p>
+            )}
           </li>
         );
       })}
@@ -215,6 +221,7 @@ function WeekView({ week, weeks }: { week: Week; weeks: WeekEntry[] }) {
             </div>
             <div>
               <h3>Zum Nachlesen</h3>
+              <p>Die Drucksachen sind direkt beim Beschluss verlinkt.</p>
               <ul>
                 {week.sitzungen.map(({ nummer, datum }) => {
                   const [period, number] = nummer.split('/');
