@@ -13,7 +13,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { SITE_CONFIG } from '../src/components/seo/constants.ts';
-import { EDITION_PAGES, SITE_PAGES, fullTitle, mdbProfileMeta, speakerStoryMeta } from '../src/components/seo/route-meta.ts';
+import { EDITION_PAGES, SITE_PAGES, fullTitle, mdbProfileMeta, speakerStoryMeta, weekMeta } from '../src/components/seo/route-meta.ts';
 import { displaySpeakerName } from '../src/lib/speaker-profile-utils.ts';
 
 const appRoot = path.resolve(import.meta.dirname, '..');
@@ -47,6 +47,10 @@ export function renderHead(template, { title, description, canonical, ogType = '
 export function collectRoutes(publicDir) {
   const registry = readJson(path.join(publicDir, 'data/editions.json'));
   const routes = Object.entries(SITE_PAGES).map(([route, meta]) => ({ route, canonical: route, siteName: SITE_CONFIG.siteName, ...meta }));
+  const weeks = readJson(path.join(publicDir, 'data/woche/index.json'));
+  const addWeek = (route, week) => routes.push({ route, canonical: route, siteName: SITE_CONFIG.siteName, ...weekMeta(week) });
+  addWeek('/woche', weeks[0]);
+  for (const week of weeks) addWeek(`/woche/${week.von}`, week);
   for (const edition of registry.editions.filter(item => item.status === 'published')) {
     const manifestFile = path.join(publicDir, edition.manifestUrl.replace(/^\//, ''));
     const manifest = readJson(manifestFile);

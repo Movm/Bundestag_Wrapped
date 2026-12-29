@@ -19,6 +19,7 @@ const TermsPage = lazy(() => import('@/components/TermsPage').then(m => ({ defau
 const DokumentationPage = lazy(() => import('@/components/DokumentationPage').then(m => ({ default: m.DokumentationPage })));
 const McpPage = lazy(() => import('@/components/McpPage').then(m => ({ default: m.McpPage })));
 const McpTechnikPage = lazy(() => import('@/components/McpTechnikPage').then(m => ({ default: m.McpTechnikPage })));
+const WochePage = lazy(() => import('@/components/woche/WochePage').then(m => ({ default: m.WochePage })));
 const SuchePage = lazy(() => import('@/components/SuchePage').then(m => ({ default: m.SuchePage })));
 const AbgeordnetePage = lazy(() => import('@/components/AbgeordnetePage').then(m => ({ default: m.AbgeordnetePage })));
 const MdbProfilePage = lazy(() => import('@/components/MdbProfilePage').then(m => ({ default: m.MdbProfilePage })));
@@ -52,6 +53,8 @@ export default function App() {
             <Route path="/reden" element={<CurrentEditionRedirect legacy />} />
             <Route path="/abgeordnete" element={<CurrentEditionRedirect legacy />} />
             <Route path="/abgeordnete/:slug" element={<CurrentEditionRedirect legacy />} />
+            <Route path="/woche" element={<WochePage />} />
+            <Route path="/woche/:von" element={<WochePage />} />
           </Route>
 
           <Route path="/:editionId" element={<EditionDarkLayout />}>

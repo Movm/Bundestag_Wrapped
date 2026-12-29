@@ -11,6 +11,7 @@ const SITE_URL = 'https://bundestag-wrapped.de';
 const STATIC_PAGES = [
   // The front door: the current edition, or the construction page while it is superseded.
   { path: '/', priority: '1.0', changefreq: 'weekly' },
+  { path: '/woche', priority: '0.9', changefreq: 'weekly' },
   { path: '/mcp', priority: '0.6', changefreq: 'monthly' },
   { path: '/mcp/technik', priority: '0.4', changefreq: 'monthly' },
   { path: '/datenschutz', priority: '0.3', changefreq: 'yearly' },
@@ -62,6 +63,10 @@ function generateSitemap() {
     <priority>${page.priority}</priority>
   </url>
 `;
+  }
+
+  for (const week of readJson(path.join(publicDir, 'data/woche/index.json'))) {
+    xml += `  <url>\n    <loc>${SITE_URL}/woche/${week.von}</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
   }
 
   for (const edition of editions) {
