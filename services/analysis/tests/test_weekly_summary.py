@@ -9,7 +9,7 @@ from noun_analysis.cli import main
 from noun_analysis.cli.commands import weekly
 from noun_analysis.weekly.inference import InferenceClient, parse_json_object
 from noun_analysis.weekly.protocol_xml import parse_session
-from noun_analysis.weekly.summarize import check_debate, quote_matches, summarize_week, to_markdown, week_bounds
+from noun_analysis.weekly.summarize import check_debate, find_passage, is_quoting_others, quote_matches, summarize_week, to_markdown, week_bounds
 
 XML = """<?xml version="1.0" encoding="UTF-8"?>
 <dbtplenarprotokoll wahlperiode="21" sitzung-nr="117" sitzung-datum="16.12.2026">
@@ -36,11 +36,11 @@ XML = """<?xml version="1.0" encoding="UTF-8"?>
 <tagesordnungspunkt top-id="Zusatzpunkt 2"><p klasse="T_fett">Ohne Aussprache</p></tagesordnungspunkt>
 </sitzungsverlauf></dbtplenarprotokoll>""".encode()
 
-GOOD = {"fraktion": "GRÜNE", "position": "Mehr Schiene.", "rede": "ID1", "zitat": "mehr Geld für die Schiene ausgeben"}
+GOOD = {"fraktion": "Bündnis 90/Die Grünen", "position": "Mehr Schiene.", "zitat": "mehr Geld für die Schiene ausgeben"}
 DEBATE = {
     "thema": "Testgesetz",
     "worum_es_ging": "Um Tests.",
-    "positionen": [GOOD, {**GOOD, "fraktion": "SPD"}, {**GOOD, "zitat": "weniger Geld für die Schiene ausgeben"}, {**GOOD, "rede": "ID9"}],
+    "positionen": [GOOD, {**GOOD, "fraktion": "SPD"}, {**GOOD, "zitat": "Autobahnen sind uns wichtiger als die Bahn"}],
     "ergebnis": {"text": "Angenommen.", "zitat": "in zweiter Beratung angenommen"},
 }
 
@@ -63,7 +63,8 @@ def test_parses_speakers_questions_and_chair():
 def test_drops_statements_the_protocol_does_not_confirm():
     debate, dropped = check_debate(DEBATE, parse_session(XML).items[0])
     assert [p["beleg"]["person"] for p in debate["positionen"]] == ["Dr. Ada Beispiel"]
-    assert len(dropped) == 3
+    assert debate["positionen"][0]["beleg"]["rede"] == "ID1"
+    assert len(dropped) == 2
     assert debate["ergebnis"]["text"] == "Angenommen."
 
 
@@ -91,11 +92,9 @@ def test_reads_json_behind_reasoning_and_fences():
 
 
 async def test_summarizes_the_week_and_repairs_broken_json():
-    week = {"titel": "Woche", "einleitung": "Kurz.", "schwerpunkte": [
-        {"ueberschrift": "A", "text": "B", "debatten": ["21/117#1", "erfunden"]},
-        {"ueberschrift": "C", "text": "D", "debatten": ["erfunden"]},
-    ]}
-    answers = iter(["kaputt", json.dumps(DEBATE), json.dumps(week)])
+    week = {"debatten": ["21/117#1", "erfunden", "21/117#1"]}
+    retry = {"positionen": [{"fraktion": "SPD", "position": "Skeptisch.", "zitat": "Wie soll das bitte finanziert werden"}]}
+    answers = iter(["kaputt", json.dumps(DEBATE), json.dumps(retry), json.dumps(week)])
 
     def handler(request):
         assert request.headers["authorization"] == "Bearer t"
@@ -106,10 +105,13 @@ async def test_summarizes_the_week_and_repairs_broken_json():
 
     async with InferenceClient("t", transport=httpx.MockTransport(handler)) as client:
         summary = await summarize_week([parse_session(XML)], client)
-    assert [h["debatten"] for h in summary["schwerpunkte"]] == [["21/117#1"]]
+    assert summary["schwerpunkte"] == ["21/117#1"]
     assert summary["ohne_aussprache"] == 1
-    assert summary["modell"]["prompt_tokens"] == 30
-    assert "KI-generiert" in to_markdown(summary)
+    assert [p["fraktion"] for p in summary["debatten"][0]["positionen"]] == ["GRÜNE", "SPD"]
+    assert summary["pruefung"]["ohne_position"] == ["21/117#1: Bundesregierung"]
+    assert summary["modell"]["prompt_tokens"] == 40
+    markdown = to_markdown(summary)
+    assert "KI-generiert" in markdown and markdown.count("### Testgesetz") == 1
 
 
 def test_week_without_sitting_writes_nothing(monkeypatch, tmp_path):
@@ -121,3 +123,64 @@ def test_week_without_sitting_writes_nothing(monkeypatch, tmp_path):
     result = CliRunner().invoke(main, ["weekly-summary", "--week", "2026-12-23", "-o", str(tmp_path / "out")])
     assert result.exit_code == 0 and "No sitting" in result.output
     assert not (tmp_path / "out").exists()
+
+
+async def test_an_unusable_answer_costs_one_debate_not_the_week():
+    week = {"debatten": []}
+
+    def handler(request):
+        # A model that reasons up to the token limit returns a message without content.
+        is_debate = "SITZUNGSLEITUNG\n" in request.content.decode().replace("\\n", "\n")
+        message = {} if is_debate else {"content": json.dumps(week)}
+        return httpx.Response(200, json={"choices": [{"message": message}]})
+
+    async with InferenceClient("t", transport=httpx.MockTransport(handler)) as client:
+        summary = await summarize_week([parse_session(XML)], client)
+    assert summary["debatten"] == []
+    assert len(summary["pruefung"]["verworfen"]) == 1
+
+
+def test_a_sentence_put_in_someone_elses_mouth_is_not_a_position():
+    speech = "Sagen Sie doch einfach: „Ja, das ist ungerecht. Wir als Bundesregierung stoppen das jetzt“? Das „neue“ Gesetz lehnen wir ab."
+    assert is_quoting_others("Wir als Bundesregierung stoppen das jetzt", speech)
+    assert not is_quoting_others("Das neue Gesetz lehnen wir ab", speech)
+
+
+def test_roll_call_results_reach_the_debate_they_belong_to():
+    vote = """<p klasse="J">Wir stimmen namentlich ab über Drucksache 21/8868.</p></tagesordnungspunkt>
+<tagesordnungspunkt top-id="Tagesordnungspunkt 9"><p klasse="J">Ergebnis der Abstimmung über Drucksache 21/8868 liegt vor:</p>
+<p klasse="J">Abgegebene Stimmen 561. Damit ist der Gesetzentwurf angenommen.</p><p klasse="AL_Namen">Knut Name</p></tagesordnungspunkt>
+<tagesordnungspunkt top-id="Zusatzpunkt 2">"""
+    first, later, other = parse_session(XML.decode().replace('</tagesordnungspunkt>\n<tagesordnungspunkt top-id="Zusatzpunkt 2">', vote).encode()).items
+    assert "Später verkündet: Ergebnis der Abstimmung" in first.chair and "561" in first.chair
+    assert "Später" not in later.chair + other.chair
+    assert "Knut Name" not in later.chair
+
+
+def test_marks_the_item_where_a_preliminary_protocol_stops():
+    note = "<p>Der gesamte und damit endgültige Stenografische Bericht der 117. Sitzung wird am 22. Dezember veröffentlicht.</p>"
+    items = parse_session(XML.decode().replace("</rede>\n</tages", f"</rede>{note}</tages").encode()).items
+    assert [item.complete for item in items] == [False, True]
+
+
+def test_ending_a_debate_is_not_a_result():
+    raw = {**DEBATE, "ergebnis": {"text": "Die Aussprache wurde geschlossen.", "zitat": "in zweiter Beratung angenommen"}}
+    assert check_debate(raw, parse_session(XML).items[0])[0]["ergebnis"] is None
+
+
+def test_a_slightly_wrong_quote_becomes_the_original_sentence():
+    speech = "Guten Tag. Deshalb ist Inklusion keine Aufgabe für ein Ministerium allein. Danke."
+    original = "Deshalb ist Inklusion keine Aufgabe für ein Ministerium allein."
+    assert find_passage("Inklusion ist keine Aufgabe für ein Ministerium allein", speech) == original
+    assert find_passage("Inklusion ist eine Aufgabe der Länder und Kommunen", speech) is None
+
+
+def test_a_referral_is_not_reported_as_a_rejection():
+    item = parse_session(XML).items[0]
+    item.chair += "\nInterfraktionell wird die Überweisung der Vorlage vorgeschlagen."
+    quote = "wird die Überweisung der Vorlage vorgeschlagen"
+    results = [
+        check_debate({"ergebnis": {"text": text, "zitat": quote}}, item)[0]["ergebnis"]
+        for text in ("Der Antrag wurde abgelehnt.", "Der Antrag wurde überwiesen.")
+    ]
+    assert results[0] is None and results[1] is not None

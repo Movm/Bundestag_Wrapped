@@ -37,7 +37,15 @@ class InferenceClient:
         await self._http.aclose()
 
     async def _chat(self, messages: list[dict]) -> str:
-        body = {"model": self.model, "messages": messages, "temperature": 0.1}
+        # Bienenelfe can reason until the token limit and then return no answer at all.
+        body = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": 0.1,
+            "max_tokens": 8000,
+            "reasoning_effort": "none",
+            "response_format": {"type": "json_object"},
+        }
         async with self._slots:
             # A spent monthly budget also answers 429, so the retries stay few.
             for attempt in range(4):
@@ -56,7 +64,7 @@ class InferenceClient:
         data = response.json()
         for key in self.usage:
             self.usage[key] += (data.get("usage") or {}).get(key, 0)
-        return data["choices"][0]["message"]["content"] or ""
+        return data["choices"][0]["message"].get("content") or ""
 
     async def chat_json(self, system: str, user: str) -> dict:
         """Ask for a JSON object; show the model its mistake once if it does not parse."""

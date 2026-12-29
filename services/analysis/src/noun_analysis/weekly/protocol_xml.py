@@ -14,6 +14,10 @@ from noun_analysis.factions import normalize_party
 GOVERNMENT = "Bundesregierung"
 OTHER = "Weitere"
 
+# The XML is first published as a preliminary version that stops mid-debate with this note.
+PRELIMINARY = "endgültige Stenografische Bericht"
+DOCUMENT_NUMBER = re.compile(r"\b\d{2}/\d{2,5}\b")
+
 
 @dataclass
 class Speech:
@@ -30,6 +34,7 @@ class AgendaItem:
     title: str
     speeches: list[Speech] = field(default_factory=list)
     chair: str = ""
+    complete: bool = True
 
 
 @dataclass
@@ -40,7 +45,14 @@ class Session:
 
 
 def _text(element: ET.Element) -> str:
-    return re.sub(r"\s+", " ", "".join(element.itertext())).strip()
+    def parts(node: ET.Element):
+        yield node.text or ""
+        for child in node:
+            if child.tag not in ("sup", "fussnote"):
+                yield from parts(child)
+            yield child.tail or ""
+
+    return re.sub(r"\s+", " ", "".join(parts(element))).strip()
 
 
 def _speaker(redner: ET.Element) -> tuple[str, str]:
@@ -76,6 +88,25 @@ def _read_speech(rede: ET.Element, chair: list[str]) -> list[Speech]:
     ]
 
 
+def _add_announced_votes(items: list[AgendaItem]) -> None:
+    """Copy roll-call results to the debate they belong to.
+
+    They are read out during a later agenda item and name the documents voted on.
+    """
+    announcements = []
+    for item in items:
+        paragraphs = item.chair.split("\n")
+        for before, result in zip(paragraphs, paragraphs[1:]):
+            if re.match(r"Abgegebene Stimm", result):
+                announcements.append((item, f"{before} {result}"))
+    for source, announcement in announcements:
+        documents = set(DOCUMENT_NUMBER.findall(announcement))
+        for item in items:
+            named = documents & set(DOCUMENT_NUMBER.findall(f"{item.title} {item.chair}"))
+            if item is not source and named and "namentlich" in item.chair:
+                item.chair += f"\nSpäter verkündet: {announcement}"
+
+
 def parse_session(xml: bytes) -> Session:
     root = ET.fromstring(xml)
     number = f"{root.get('wahlperiode')}/{root.get('sitzung-nr')}"
@@ -88,9 +119,11 @@ def parse_session(xml: bytes) -> Session:
             if child.tag == "rede":
                 speeches.extend(_read_speech(child, chair))
             elif child.tag == "p":
-                chair.append(_text(child))
-                if child.get("klasse", "").startswith("T"):
+                style = child.get("klasse", "")
+                if style.startswith("T"):
                     titles.append(_text(child))
+                elif not style.startswith("AL_"):  # Name lists of roll-call votes.
+                    chair.append(_text(child))
         items.append(
             AgendaItem(
                 id=f"{number}#{index}",
@@ -98,7 +131,9 @@ def parse_session(xml: bytes) -> Session:
                 title=" ".join(titles),
                 speeches=speeches,
                 chair="\n".join(chair),
+                complete=PRELIMINARY not in " ".join(chair),
             )
         )
+    _add_announced_votes(items)
     day = datetime.strptime(root.get("sitzung-datum", ""), "%d.%m.%Y").date()
     return Session(number, day, items)
