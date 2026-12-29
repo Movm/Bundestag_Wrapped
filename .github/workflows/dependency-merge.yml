@@ -1,0 +1,65 @@
+name: Merge dependency updates
+
+# Hourly, for open dependency pull requests of this repository:
+#   1. syncs the root pnpm-lock.yaml on Dependabot's npm branches,
+#   2. squash-merges ONE pull request that is up to date with main and fully
+#      green: automation/security-fixes, or a Dependabot patch/minor update.
+# Majors and updates without a declared semver level wait for a human.
+#
+# Runs on a schedule because GitHub blocks pull_request_target in public
+# repositories since 2026-12-02, and Dependabot-triggered runs get no secrets.
+#
+# Needs the secret WRAPPED_DATA_PAT (scripts/renew-deploy-secrets.sh data):
+# pushes and merges made with GITHUB_TOKEN start neither CI nor the deployment.
+# To stop automatic merging, disable this workflow under Actions.
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      dryRun:
+        description: 'Only print the decisions'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+
+concurrency:
+  group: dependency-merge
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WRITE_TOKEN: ${{ secrets.WRAPPED_DATA_PAT }}
+      DRY_RUN: ${{ inputs.dryRun && '1' || '' }}
+    steps:
+      - name: Check the token
+        run: |
+          if [[ -z "$WRITE_TOKEN" ]]; then
+            echo "::error title=WRAPPED_DATA_PAT is missing::Run scripts/renew-deploy-secrets.sh data"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Sync lockfiles of Dependabot npm branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/sync-dependabot-lockfiles.sh
+
+      - name: Merge the next green low-risk pull request
+        if: ${{ !cancelled() && env.WRITE_TOKEN != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/merge-dependency-prs.sh

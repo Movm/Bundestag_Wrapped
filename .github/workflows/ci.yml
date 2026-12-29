@@ -51,6 +51,9 @@ jobs:
       - name: Test edition validator negative cases
         run: pnpm test:edition-validator
 
+      - name: Test vulnerability fixer
+        run: node --test scripts/fix-vulnerabilities.test.mjs
+
       - name: Lint
         run: pnpm -r lint
 
