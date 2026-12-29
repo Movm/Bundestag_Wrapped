@@ -76,7 +76,7 @@ Canvas-based image generation for social sharing in `src/lib/`:
 
 `/<edition>#<slideId>` (e.g. `/2026#reveal-drama`) opens the story directly on that slide. `ScrollContainer` reads the hash once on mount, so it also works for the speaker story (`/<edition>/wrapped/<slug>#speaker-quiz`). An unknown id is ignored and the story starts normally.
 
-Without a hash the story always opens on the cover. Saved progress (7 days) is never restored on its own: the cover then offers "Fortsetzen" and "Neu beginnen" (web `cover.ts`, native `CoverTitle.tsx`).
+Without a hash the story always opens on the cover. Saved progress (7 days) is never restored on its own: the cover then offers "Fortsetzen" and "Neu beginnen" (web `cover.ts`, native `CoverTitle.tsx`). The speaker story does the same (`SpeakerIntroSlide`).
 
 - **Dev (`npm run dev`):** skips the intro and quiz gates, so any slide is reachable.
 - **Production:** the gates stay. A link past an unanswered quiz (or the cover) stops at it (`boundedTarget`); slides you have already unlocked are reachable. The accessibility path that lifts all gates is the existing "Lesemodus" toggle in the slide navigation.

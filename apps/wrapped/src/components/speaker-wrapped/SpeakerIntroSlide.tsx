@@ -13,16 +13,19 @@ import './speaker.css';
 
 interface SpeakerIntroSlideProps {
   speaker: SpeakerWrapped;
-  onStart?: () => void;
+  /** `restart`: "Neu beginnen" was pressed. */
+  onStart?: (restart: boolean) => void;
+  /** Saved progress exists: offers "Fortsetzen" and "Neu beginnen". */
+  resumable?: boolean;
 }
 
 /** Speaker cover: huge name, party pill, start button (unlocks the scroll). */
-export function SpeakerIntroSlide({ speaker, onStart }: SpeakerIntroSlideProps) {
+export function SpeakerIntroSlide({ speaker, onStart, resumable = false }: SpeakerIntroSlideProps) {
   const surface = editionSurface(useOptionalEdition());
 
-  const handleStart = () => {
+  const handleStart = (restart: boolean) => {
     playSound('click');
-    onStart?.();
+    onStart?.(restart);
   };
 
   return (
@@ -34,8 +37,9 @@ export function SpeakerIntroSlide({ speaker, onStart }: SpeakerIntroSlideProps) 
       <motion.span variants={ENTER.pop} className="sp-party" style={{ background: getPartyTone(speaker.party, 'light') }}>
         {speaker.party}
       </motion.span>
-      <motion.div variants={ENTER.rise}>
-        <ActionButton size="lg" icon="right" onClick={handleStart}>Los geht's</ActionButton>
+      <motion.div variants={ENTER.rise} className="flex flex-wrap gap-3">
+        <ActionButton size="lg" icon="right" onClick={() => handleStart(false)}>{resumable ? 'Fortsetzen' : "Los geht's"}</ActionButton>
+        {resumable && <ActionButton size="lg" icon="restart" variant="outline" onClick={() => handleStart(true)}>Neu beginnen</ActionButton>}
       </motion.div>
     </Slide>
   );

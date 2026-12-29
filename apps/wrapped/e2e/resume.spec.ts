@@ -50,3 +50,32 @@ test('"Neu beginnen" drops answers and position and starts with the first slide'
   const quiz = await page.evaluate(() => JSON.parse(localStorage.getItem('quiz-storage-v2') ?? '{}').state?.answersByScope);
   expect(quiz[QUIZ_SCOPE]).toEqual({});
 });
+
+test.describe('speaker story', () => {
+  const KEY = 'speaker-wrapped-progress-shared-speaker:2026:fixture-b';
+  const cover = (page: Page) => slide(page, 'speaker-intro');
+
+  test.beforeEach(async ({ page }) => {
+    await page.evaluate(key => {
+      localStorage.setItem(key, JSON.stringify({ currentSection: 'speaker-share', savedAt: Date.now() }));
+      localStorage.setItem('speaker-quiz-storage-v2', JSON.stringify({ state: { answersByScope: { 'speaker-quiz:shared-speaker:2026:fixture-b': { 'shared-speaker': true } } }, version: 0 }));
+    }, KEY);
+    await page.goto('/2026/wrapped/shared-speaker');
+  });
+
+  test('opens on its cover, continues on request and does not offer it after a restart', async ({ page }) => {
+    await expect(cover(page)).toHaveAttribute('data-active', 'true');
+    await cover(page).getByRole('button', { name: 'Fortsetzen' }).click();
+    await expect(slide(page, 'speaker-share')).toHaveAttribute('data-active', 'true');
+    await slide(page, 'speaker-share').getByRole('button', { name: 'Nochmal ansehen' }).click();
+    await expect(cover(page).getByRole('button', { name: "Los geht's" })).toBeVisible();
+    await expect(cover(page).getByRole('button', { name: 'Fortsetzen' })).toHaveCount(0);
+  });
+
+  test('"Neu beginnen" drops the answer and starts with the first slide', async ({ page }) => {
+    await cover(page).getByRole('button', { name: 'Neu beginnen' }).click();
+    await expect(cover(page)).toHaveAttribute('data-active', 'false');
+    await expect(page.locator('[data-slide-id]').nth(1)).toHaveAttribute('data-active', 'true');
+    expect(await page.evaluate(() => localStorage.getItem('speaker-quiz-storage-v2'))).not.toContain('"shared-speaker":true');
+  });
+});
