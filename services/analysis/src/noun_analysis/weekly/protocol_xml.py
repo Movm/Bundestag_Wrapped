@@ -17,7 +17,10 @@ OTHER = "Weitere"
 # The XML of a long sitting is a preliminary version that stops mid-debate with this note.
 # dserver never replaces it: sittings from March were still cut in December.
 PRELIMINARY = "endgültige Stenografische Bericht"
-RESULT = re.compile(r"Abgegebene Stimm|Stimm(?:en|karten) abgegeben")
+# The chair has returned to the current debate or moved on to the next one.
+OTHER_BUSINESS = re.compile(r"\b(?:das|dem|der) Wort\b|Aussprache|Redner|\brufe\b.*\bauf\b", re.IGNORECASE)
+VOTE_OPENED = re.compile(r"eröffne\b[^.]*\bnamentliche")
+RESULT = re.compile(r"Abgegebene Stimm|\d Stimm(?:en|karten) abgegeben|abgegeben[^.]{0,40}\d+ Stimm|Mit Ja haben[^.]*\d")
 DOCUMENT_NUMBER = re.compile(r"\b\d{2}/\d{2,5}\b")
 
 
@@ -127,19 +130,47 @@ def _add_announced_votes(items: list[AgendaItem]) -> None:
     They are read out during a later agenda item and name the documents voted on or their titles.
     """
     announcements = []
+    own_text = {}  # Without the announcements, which name the documents of other debates.
     for item in items:
-        paragraphs = item.chair.split("\n")
-        for before, result in zip(paragraphs, paragraphs[1:]):
-            if RESULT.search(result):
-                announcements.append((item, f"{before} {result}"))
+        paragraphs = [text for text in item.chair.split("\n") if "in der Liste der entschuldigten Abgeordneten" not in text]
+        own_documents = set(DOCUMENT_NUMBER.findall(item.title))
+        announced: set[int] = set()
+        results = [index for index, text in enumerate(paragraphs) if RESULT.search(text)]
+        for index in results:
+            end = index + 1
+            # Votes that had to wait for this result follow it: the third reading, a motion for a resolution.
+            while end < len(paragraphs) and end + 1 not in results and not OTHER_BUSINESS.search(paragraphs[end]) and not own_documents & set(DOCUMENT_NUMBER.findall(paragraphs[end])):
+                end += 1
+            # The line before names the vote, unless it only says "I now give the result".
+            start = max(0, index - 1)
+            if start and not DOCUMENT_NUMBER.search(paragraphs[start]) and "„" not in paragraphs[start]:
+                start -= 1
+            announcements.append((item, " ".join(paragraphs[start:end])))
+            announced.update(range(start, end))
+        own_text[item.id] = " ".join([item.title, *(text for index, text in enumerate(paragraphs) if index not in announced)])
+    position = {item.id: index for index, item in enumerate(items)}
+    waiting = {item.id for item in items if VOTE_OPENED.search(own_text[item.id])}
+    unmatched = []
     for source, announcement in announcements:
+        matched = False
         documents = set(DOCUMENT_NUMBER.findall(announcement))
         titles = re.findall(r"„([^“]{12,})“", announcement)
         for item in items:
-            text = f"{item.title} {item.chair}"
+            text = own_text[item.id]
             named = documents & set(DOCUMENT_NUMBER.findall(text)) or any(title in text for title in titles)
             if item is not source and named and "namentlich" in item.chair:
                 item.chair += f"\nSpäter verkündet: {announcement}"
+                own_text[item.id] += announcement  # It may open another vote whose result follows even later.
+                (waiting.add if VOTE_OPENED.search(announcement) else waiting.discard)(item.id)
+                matched = True
+        if not matched:
+            unmatched.append((source, announcement))
+    # A result without a number or quoted title is clear if only one earlier debate still waits for one.
+    for source, announcement in unmatched:
+        earlier = [item for item in items[: position[source.id]] if item.id in waiting]
+        if len(earlier) == 1 and not VOTE_OPENED.search(own_text[source.id]):
+            earlier[0].chair += f"\nSpäter verkündet: {announcement}"
+            waiting.discard(earlier[0].id)
 
 
 def parse_session(xml: bytes) -> Session:
@@ -166,10 +197,20 @@ def parse_session(xml: bytes) -> Session:
                         documents.append(Documents(heading, DOCUMENT_NUMBER.findall(titles[-1])))
                 else:
                     _read_chair(child, chair, roll_calls)
+        label = element.get("top-id", "")
+        interrupted = next((item for item in items if not titles and item.label == label), None)
+        if interrupted:  # The item goes on after a short interruption.
+            interrupted.chair += "\n" + "\n".join(chair)
+            interrupted.speeches += speeches
+            chair, speeches = [], []
+        elif label == "Zur Geschäftsordnung" and items:
+            # A procedural debate interrupts an item; the votes on that item follow after it.
+            items[-1].chair += "\n" + "\n".join(chair)
+            chair = []
         items.append(
             AgendaItem(
                 id=f"{number}#{index}",
-                label=element.get("top-id", ""),
+                label=label,
                 title=" ".join(titles),
                 speeches=speeches,
                 chair="\n".join(chair),

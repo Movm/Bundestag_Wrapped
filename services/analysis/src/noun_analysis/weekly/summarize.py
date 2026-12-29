@@ -130,8 +130,8 @@ def _factions(names: object) -> list[str]:
 
 def _plain_names(text: object) -> str:
     """Write the factions as in running text, not in the capitals of the protocol."""
-    text = re.sub(r"\bGRÜNE(N?)\b", lambda match: "Grüne" + match[1].lower(), str(text or ""))
-    return re.sub(r"\bLINKE(N?)\b", lambda match: "Linke" + match[1].lower(), text.replace("DIE LINKE", "Die Linke"))
+    text = re.sub(r"\bGRÜNE([Nn]?)\b", lambda match: "Grüne" + match[1].lower(), str(text or ""))
+    return re.sub(r"\bLINKE([Nn]?)\b", lambda match: "Linke" + match[1].lower(), text.replace("DIE LINKE", "Die Linke"))
 
 
 def _votes_before(quote: str, chair: str) -> list[str]:
@@ -171,6 +171,9 @@ def _check_decision(raw: object, item: AgendaItem) -> dict | None:
     subject, outcome, quote = str(raw.get("gegenstand") or ""), raw.get("ausgang"), raw.get("zitat")
     if not subject or outcome not in OUTCOMES or not quote_matches(quote, chair):
         return None
+    # Not every motion gets a vote of its own: some lapse once another one is adopted.
+    if outcome == "offen" and "erledigt" in quote.casefold():
+        return None
     # If only the lead committee is disputed, the motion is referred all the same.
     if outcome == "offen" and "überweisung" in quote.casefold():
         outcome = "überwiesen"
@@ -187,18 +190,21 @@ def _check_decision(raw: object, item: AgendaItem) -> dict | None:
     # A referral must not turn into a vote, and adopting "reject this" rejects the motion.
     against = raw.get("ablehnung_empfohlen") is True
     votes_before = _votes_before(quote, chair)
+    if "empfehlung" in quote.casefold() and votes_before and all("für erledigt" in vote for vote in votes_before):
+        return None
     if outcome == "angenommen" and (
         against or ("empfehlung" in quote.casefold() and all("abzulehnen" in vote for vote in votes_before))
     ):
         return None
     said_text = re.sub(r"\bnicht angenommen\b", "abgelehnt", quote.casefold())
+    said_text = re.sub(r"\bannahme des gesetzentwurf", "angenommen", said_text)
     said = {word for word in ("angenommen", "abgelehnt") if word in said_text}
     if outcome not in said:
         if outcome != "abgelehnt" or not said or not against:
             return None
         decision["ablehnung_empfohlen"] = True
     # "Rejected: recommendation to reject the motion" would read as the opposite.
-    if outcome == "abgelehnt" and re.search(r"empfehlung|empfiehlt|ablehnung", subject, re.IGNORECASE):
+    if outcome == "abgelehnt" and re.match(r"(die |zur )?(beschluss)?empfehlung|.*\bempfiehlt|(die |zur )?ablehnung", subject, re.IGNORECASE):
         return None
     votes = raw.get("stimmen")
     if isinstance(votes, dict):
@@ -234,6 +240,9 @@ def is_quoting_others(quote: str, source: str) -> bool:
     pattern = "[\x01\x02]*".join(re.escape(char) for char in _normalize(quote))
     match = re.search(pattern, before)
     if match is None:
+        return False
+    # „Reform“ ist die Antwort: only the first word is in marks, the sentence is the speaker's own.
+    if re.match(r"„[^“\s]+“\s+\w", quote.strip()):
         return False
     head = before[: match.start()]
     return head.rfind("\x01") > head.rfind("\x02")
