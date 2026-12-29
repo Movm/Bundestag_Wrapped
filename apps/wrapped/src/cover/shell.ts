@@ -12,6 +12,8 @@ export interface CoverShell {
   host: HTMLElement;
   /** "Los geht’s" was pressed before React was ready; the wipe already ran. */
   startRequested: boolean;
+  /** That press was "Neu beginnen". */
+  restart: boolean;
 }
 
 declare global {
@@ -29,19 +31,19 @@ let instance: CoverController | null = null;
  * first load (its animations keep running across the DOM move), otherwise
  * creates it. `startRequested` tells the caller to continue at once.
  */
-export function acquireCover(): { controller: CoverController; startRequested: boolean } {
+export function acquireCover(): { controller: CoverController; startRequested: boolean; restart: boolean } {
   const shell = window.__btCover;
   if (shell) {
     window.__btCover = undefined;
     instance = shell.controller;
-    return { controller: instance, startRequested: shell.startRequested };
+    return { controller: instance, startRequested: shell.startRequested, restart: shell.restart };
   }
   if (!instance) {
     const create = window.__btCreateCover;
     if (!create) throw new Error('Cover boot script missing from index.html');
     instance = create(document.createElement('div'), { eagleSrc: assetUrl(EAGLE_SRC), year: null });
   }
-  return { controller: instance, startRequested: false };
+  return { controller: instance, startRequested: false, restart: false };
 }
 
 /** Removes the boot overlay once its cover has moved into the story. */

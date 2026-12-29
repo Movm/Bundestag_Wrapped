@@ -76,6 +76,14 @@ describe('IntroSlide in the native shell', () => {
     expect(onStart).toHaveBeenCalledTimes(2);
   });
 
+  it('reports saved progress and passes "Neu beginnen" on', () => {
+    act(() => root.render(<SlideEffectsContext.Provider value><IntroSlide onStart={onStart} resumable /></SlideEffectsContext.Provider>));
+    expect(send).toHaveBeenLastCalledWith({ type: 'cover', visible: true, year: 2026, muted: false, resume: true });
+    act(() => shell.receive({ type: 'story.start', restart: true }));
+    expect(startPrimed).toHaveBeenCalledWith(true);
+    expect(onStart).toHaveBeenCalledWith(true);
+  });
+
   it('ignores a second story.start after a mute toggle inside the same visible period', () => {
     act(() => root.render(slide(true)));
     act(() => shell.receive({ type: 'story.start' }));

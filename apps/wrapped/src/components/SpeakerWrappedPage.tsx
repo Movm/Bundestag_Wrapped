@@ -4,6 +4,7 @@ import { useSpeakerData } from '@/hooks/useDataQueries';
 import { SpeakerSEO } from '@/components/seo/SpeakerSEO';
 import { ScrollContainer, type ScrollContainerRef } from '@/components/main-wrapped/ScrollContainer';
 import { SlideSection } from '@/components/main-wrapped/SlideSection';
+import { slideIndexFromHash } from '@/components/main-wrapped/slide-navigation';
 import { playSound } from '@/lib/sounds';
 import {
   SPEAKER_SLIDES,
@@ -26,9 +27,10 @@ export function SpeakerWrappedPage() {
   const scrollElementRef = useRef<HTMLDivElement>(null);
 
   // Scroll state with persistence
-  const { currentSection, initialSection, setCurrentSection, handleRestart: clearSpeakerProgress } = useSpeakerScrollWrapped(slug);
+  const { currentSection, savedSection, setCurrentSection, handleRestart: clearSpeakerProgress } = useSpeakerScrollWrapped(slug);
 
-  const [introStarted, setIntroStarted] = useState(() => !!initialSection && initialSection !== 'speaker-intro');
+  // Always opens on the cover; only a #slideId link of a reader who has started before skips it.
+  const [introStarted, setIntroStarted] = useState(() => savedSection !== null && slideIndexFromHash(window.location.hash, SPEAKER_SLIDES) > 0);
   const quizAnswer = useSpeakerQuizCorrect(surface, slug);
   const isQuizAnswered = quizAnswer !== null;
   const [restartCount, setRestartCount] = useState(0);
@@ -37,6 +39,7 @@ export function SpeakerWrappedPage() {
   // The Perfect Match slide needs the edition's match data.
   const hasMatch = Boolean(useOptionalEdition()?.manifest?.assets.match);
   const slides = useMemo<readonly SpeakerSlideType[]>(() => (hasMatch ? SPEAKER_SLIDES : SPEAKER_SLIDES.filter(slide => slide !== 'speaker-match')), [hasMatch]);
+  const resumeSection = !introStarted && savedSection && slides.includes(savedSection) ? savedSection : null;
   const sectionIndex = slides.indexOf(currentSection);
 
   // Play sound on section change
@@ -49,12 +52,14 @@ export function SpeakerWrappedPage() {
   }, [currentSection]);
 
   // Handle intro start (unlock scroll)
-  const handleIntroStart = useCallback(() => {
+  const handleIntroStart = useCallback((restart: boolean) => {
+    if (restart) clearSpeakerProgress();
     setIntroStarted(true);
     requestAnimationFrame(() => {
-      scrollContainerRef.current?.scrollToNextSlide('speaker-intro');
+      if (resumeSection && !restart) scrollContainerRef.current?.scrollToSlide(resumeSection);
+      else scrollContainerRef.current?.scrollToNextSlide('speaker-intro');
     });
-  }, []);
+  }, [resumeSection, clearSpeakerProgress]);
 
   // Handle quiz answer (store in Zustand, like main wrapped)
   const handleQuizAnswer = useCallback((isCorrect: boolean) => {
@@ -110,7 +115,6 @@ export function SpeakerWrappedPage() {
         <ScrollContainer
           ref={scrollContainerRef}
           scrollElementRef={scrollElementRef}
-          initialSection={initialSection}
           onSectionChange={handleSectionChange}
         >
           {slides.map((slideId, index) => (
@@ -121,6 +125,7 @@ export function SpeakerWrappedPage() {
                 slide={slideId}
                 speaker={data}
                 onStart={handleIntroStart}
+                resumable={slideId === 'speaker-intro' && resumeSection !== null}
                 onQuizAnswer={handleQuizAnswer}
                 onQuizComplete={handleQuizComplete}
                 onRestart={handleRestart}

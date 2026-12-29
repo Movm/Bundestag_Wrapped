@@ -15,14 +15,16 @@ import { SPACE_MARKUP, createSpace } from './space';
 
 export interface CoverController {
   readonly root: HTMLElement;
-  /** Called on the "Los geht’s" press itself (sound, music). */
-  onPress: (() => void) | null;
+  /** Called on the press of a start button itself (sound, music). */
+  onPress: ((restart: boolean) => void) | null;
   /** Called when a mouse pointer enters "Los geht’s" (sound). */
   onHover: (() => void) | null;
   /** Called when the seats start assembling (sound). */
   onAssemble: (() => void) | null;
-  /** Called once the pink wipe covers the screen (or at once with reduced motion). */
-  onStart: (() => void) | null;
+  /** Offers "Fortsetzen" and "Neu beginnen" instead of "Los geht’s". */
+  setResumable(resumable: boolean): void;
+  /** Called once the pink wipe covers the screen (or at once with reduced motion). `restart`: "Neu beginnen" was pressed. */
+  onStart: ((restart: boolean) => void) | null;
   /** True between "Los geht’s" and the end of the wipe. */
   readonly exiting: boolean;
   setYear(year: string | null): void;
@@ -43,7 +45,10 @@ function markup(eagleSrc: string): string {
     + `<div class="cv-stage" aria-hidden="true"><div class="cv-seed"></div><img class="cv-eagle" src="${eagleSrc}" alt="" width="506" height="316" decoding="async" fetchpriority="high"></div>`
     + '<div class="cv-title">'
     + '<h1 class="cv-h1"><span data-in="up" data-delay="1350">Bundestag</span> <span class="cv-pink" data-in="up" data-delay="1430">Wrapped</span> <span class="cv-year" data-in="pop" data-delay="1600" hidden></span></h1>'
+    + '<div class="cv-actions">'
     + '<button type="button" class="cv-start" data-in="up" data-delay="1650">Los geht’s</button>'
+    + '<button type="button" class="cv-start cv-restart" data-in="up" data-delay="1720" hidden>Neu beginnen</button>'
+    + '</div>'
     + '</div></div>'
     + '<div class="cv-burst" aria-hidden="true"></div>';
 }
@@ -62,6 +67,7 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
   const seed = root.querySelector<HTMLElement>('.cv-seed')!;
   const burst = root.querySelector<HTMLElement>('.cv-burst')!;
   const startButton = root.querySelector<HTMLButtonElement>('.cv-start')!;
+  const restartButton = root.querySelector<HTMLButtonElement>('.cv-restart')!;
   const year = root.querySelector<HTMLElement>('.cv-year')!;
   const bg = root.querySelector<HTMLElement>('.cv-bg')!;
 
@@ -160,10 +166,10 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
   }
 
   /** Seats fall into the centre, the seed pops, a pink wipe covers the screen. */
-  function exit() {
+  function exit(restart: boolean) {
     if (exiting) return;
-    controller.onPress?.();
-    if (reducedMotion()) { controller.onStart?.(); return; }
+    controller.onPress?.(restart);
+    if (reducedMotion()) { controller.onStart?.(restart); return; }
     exiting = true;
     resetStory();
     const { width, height, cx, cy, left, top } = geometry();
@@ -189,7 +195,7 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
       { transform: `translate(${x}px,${y}px) scale(${width * 0.03 / base})` },
       { transform: `translate(${x}px,${y}px) scale(${reach / base})` },
     ], { duration: 750, easing: 'cubic-bezier(.75,0,.2,1)', fill: 'forwards' }), 1500);
-    later(() => { exiting = false; collapsed = true; controller.onStart?.(); }, 2280);
+    later(() => { exiting = false; collapsed = true; controller.onStart?.(restart); }, 2280);
   }
 
   const controller: CoverController = {
@@ -199,6 +205,10 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
     onAssemble: null,
     onStart: null,
     get exiting() { return exiting; },
+    setResumable(resumable) {
+      startButton.textContent = resumable ? 'Fortsetzen' : 'Los geht’s';
+      restartButton.hidden = !resumable;
+    },
     setYear(value) { year.textContent = value ?? ''; year.hidden = !value; },
     replay() {
       exiting = false;
@@ -227,8 +237,11 @@ export function createCover(root: HTMLElement, options: { eagleSrc: string; year
     },
   };
 
-  startButton.addEventListener('click', exit);
-  startButton.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && !exiting) controller.onHover?.(); });
+  startButton.addEventListener('click', () => exit(false));
+  restartButton.addEventListener('click', () => exit(true));
+  for (const button of [startButton, restartButton]) {
+    button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && !exiting) controller.onHover?.(); });
+  }
   controller.setYear(options.year);
   if (!pristine) {
     if (!reducedMotion()) assemble();

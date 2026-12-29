@@ -54,8 +54,23 @@ function YearPill({ year, size, clocks, reducedMotion }: { year: number | null; 
   );
 }
 
-/** „Bundestag Wrapped" with the year pill, and „Los geht’s". */
-export function CoverTitle({ layout, year, clocks, reducedMotion, onPress, onLayout }: { layout: CoverLayout; year: number | null; clocks: Clocks; reducedMotion: boolean; onPress: () => void; onLayout?: (event: LayoutChangeEvent) => void }) {
+function CoverButton({ label, secondary = false, layout, clocks, onPress }: { label: string; secondary?: boolean; layout: CoverLayout; clocks: Clocks; onPress?: () => void }) {
+  return (
+    <Animate element="button" clocks={clocks}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={[styles.button, secondary && styles.buttonSecondary, { height: layout.button.height, paddingHorizontal: layout.button.paddingX }]}
+      >
+        <Text style={[styles.action, secondary && styles.actionSecondary, { fontSize: layout.button.fontSize }]}>{label}</Text>
+      </Pressable>
+    </Animate>
+  );
+}
+
+/** „Bundestag Wrapped" with the year pill, and „Los geht’s" (or „Fortsetzen" and „Neu beginnen" with saved progress). */
+export function CoverTitle({ layout, year, clocks, reducedMotion, resume = false, onPress, onRestart, onLayout }: { layout: CoverLayout; year: number | null; clocks: Clocks; reducedMotion: boolean; resume?: boolean; onPress: () => void; onRestart?: () => void; onLayout?: (event: LayoutChangeEvent) => void }) {
   const size = layout.titleSize;
   const word = { fontSize: size, lineHeight: size * (LINE_HEIGHT + 2 * LINE_BLEED), marginVertical: -LINE_BLEED * size, letterSpacing: -0.045 * size };
   const label = year === null ? 'Bundestag Wrapped' : `Bundestag Wrapped ${year}`;
@@ -66,16 +81,10 @@ export function CoverTitle({ layout, year, clocks, reducedMotion, onPress, onLay
         <Animate element="wrapped" clocks={clocks}><Text style={[styles.display, word, { color: PINK }]}>Wrapped</Text></Animate>
         <YearPill year={year} size={size} clocks={clocks} reducedMotion={reducedMotion} />
       </View>
-      <Animate element="button" clocks={clocks}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Los geht’s"
-          onPress={onPress}
-          style={[styles.button, { height: layout.button.height, paddingHorizontal: layout.button.paddingX }]}
-        >
-          <Text style={[styles.action, { fontSize: layout.button.fontSize }]}>Los geht’s</Text>
-        </Pressable>
-      </Animate>
+      <View style={styles.actions}>
+        <CoverButton label={resume ? 'Fortsetzen' : 'Los geht’s'} layout={layout} clocks={clocks} onPress={onPress} />
+        {resume && <CoverButton label="Neu beginnen" secondary layout={layout} clocks={clocks} onPress={onRestart} />}
+      </View>
     </View>
   );
 }
@@ -87,6 +96,9 @@ const styles = StyleSheet.create({
   display: { fontFamily: 'Cover Display', color: '#fff', textTransform: 'uppercase', ...(Platform.OS === 'android' ? { includeFontPadding: false } : null) },
   pill: { backgroundColor: PINK, borderRadius: 999 },
   pillText: { color: INK },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12 },
   button: { borderRadius: 999, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center' },
+  buttonSecondary: { backgroundColor: INK, borderWidth: 2, borderColor: '#fff' },
   action: { fontFamily: 'Cover Action', color: INK, ...(Platform.OS === 'android' ? { includeFontPadding: false } : null) },
+  actionSecondary: { color: '#fff' },
 });

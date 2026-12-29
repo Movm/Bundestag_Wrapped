@@ -33,7 +33,7 @@ export function useCoverBridge(receive: (message: NativeToWeb) => void) {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
         return;
       case 'sendStoryStart':
-        receive({ type: 'story.start' });
+        receive(stateRef.current.restart ? { type: 'story.start', restart: true } : { type: 'story.start' });
         return;
       case 'startAssembly':
         setAssemblyRun(n => n + 1);
@@ -71,9 +71,11 @@ export function useCoverBridge(receive: (message: NativeToWeb) => void) {
     if (typeof m !== 'object' || m === null || m.type !== 'cover' || typeof m.visible !== 'boolean') return;
     if (m.year !== null && typeof m.year !== 'number') return;
     if (m.muted !== undefined && typeof m.muted !== 'boolean') return;
-    dispatch({ type: 'web.cover', visible: m.visible, year: m.year, muted: m.muted });
+    if (m.resume !== undefined && typeof m.resume !== 'boolean') return;
+    dispatch({ type: 'web.cover', visible: m.visible, year: m.year, muted: m.muted, resume: m.resume });
   }, [dispatch]);
   const press = useCallback(() => dispatch({ type: 'press' }), [dispatch]);
+  const pressRestart = useCallback(() => dispatch({ type: 'press', restart: true }), [dispatch]);
 
-  return { state, assemblyRun, onWebCover, press };
+  return { state, assemblyRun, onWebCover, press, pressRestart };
 }

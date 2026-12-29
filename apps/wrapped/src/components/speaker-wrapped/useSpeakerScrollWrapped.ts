@@ -71,7 +71,8 @@ function clearProgress(slug: string, surface: ReturnType<typeof editionSurface>)
 
 export interface SpeakerScrollWrappedState {
   currentSection: SpeakerSlideType;
-  initialSection: SpeakerSlideType | null;
+  /** Saved position of an earlier visit ("Fortsetzen" on the cover), null without one or after a restart. */
+  savedSection: SpeakerSlideType | null;
   setCurrentSection: (section: SpeakerSlideType) => void;
   handleRestart: () => void;
 }
@@ -79,16 +80,13 @@ export interface SpeakerScrollWrappedState {
 export function useSpeakerScrollWrapped(slug: string): SpeakerScrollWrappedState {
   const edition = useOptionalEdition();
   const surface = useMemo(() => editionSurface(edition), [edition]);
-  // Load initial section from localStorage
-  const initialSection = useMemo(() => {
+  const [restarted, setRestarted] = useState(false);
+  const savedSection = useMemo(() => {
     const saved = getSavedProgress(slug, surface);
-    return saved || 'speaker-intro';
+    return saved === 'speaker-intro' ? null : saved;
   }, [slug, surface]);
 
-  const [currentSection, setCurrentSection] = useState<SpeakerSlideType>(initialSection);
-
-  // Track initial section for scroll restoration (null after first render)
-  const restoredSection = initialSection !== 'speaker-intro' ? initialSection : null;
+  const [currentSection, setCurrentSection] = useState<SpeakerSlideType>('speaker-intro');
 
   // Clear quiz progress action from store
   const clearQuizProgress = useSpeakerQuizStore((state) => state.clearProgress);
@@ -109,13 +107,14 @@ export function useSpeakerScrollWrapped(slug: string): SpeakerScrollWrappedState
     return () => {
       clearProgress(slug, surface);
       clearQuizProgress(surface, slug);
+      setRestarted(true);
       setCurrentSection('speaker-intro');
     };
   }, [slug, surface, clearQuizProgress]);
 
   return {
     currentSection,
-    initialSection: restoredSection,
+    savedSection: restarted ? null : savedSection,
     setCurrentSection,
     handleRestart,
   };

@@ -32,6 +32,17 @@ describe('CoverTitle', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('offers "Fortsetzen" and "Neu beginnen" with saved progress', async () => {
+    const onPress = jest.fn(), onRestart = jest.fn();
+    await render(<CoverTitle layout={layout} year={2026} clocks={clocks} reducedMotion={false} resume onPress={onPress} onRestart={onRestart} />);
+    expect(screen.queryByRole('button', { name: 'Los geht’s' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Neu beginnen' }));
+    expect(onRestart).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Fortsetzen' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
   it('labels the header without a year until the year is known', async () => {
     await title(null);
     expect(screen.getByRole('header', { name: 'Bundestag Wrapped' })).toBeTruthy();

@@ -60,6 +60,15 @@ describe('useCoverBridge', () => {
     expect(hook.result.current.state).toMatchObject({ year: 2026, webReady: true, phase: { name: 'showing' } });
   });
 
+  it('takes the saved progress from a web.cover and sends "Neu beginnen" along with story.start', async () => {
+    const { receive, hook } = await setup();
+    await act(async () => hook.result.current.onWebCover({ ...cover(true), resume: true }));
+    expect(hook.result.current.state.resume).toBe(true);
+    await act(async () => hook.result.current.pressRestart());
+    await act(async () => { jest.advanceTimersByTime(COVER_TIMING.exitDone + 200); });
+    expect(receive).toHaveBeenCalledWith({ type: 'story.start', restart: true });
+  });
+
   it('a lost story.start never ends in "no cover, web still on its intro"', async () => {
     const { receive, hook } = await setup();
     await act(async () => hook.result.current.onWebCover(cover(true)));

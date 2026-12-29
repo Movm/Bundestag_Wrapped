@@ -114,11 +114,17 @@ export function useSlideShareData(slide: SlideType): SlideData | null {
  */
 interface SlideRendererProps {
   slide: SlideType;
-  onComplete: () => void;
+  onComplete?: () => void;
+  /** A start button on the cover; `restart` drops saved progress. */
+  onStart?: (restart: boolean) => void;
+  /** Saved progress exists, the cover offers to continue it. */
+  resumable?: boolean;
   onRestart?: () => void;
   quizModel?: EditionQuizModel;
   quizSlides?: readonly `quiz-${string}`[];
 }
+const noop = () => {};
+
 function getQuizNumber(slideId: string, quizSlides: readonly `quiz-${string}`[]): number {
   const index = quizSlides.indexOf(slideId as `quiz-${string}`);
   return index >= 0 ? index + 1 : 0;
@@ -305,7 +311,9 @@ function ChancellorSlideWrapper({ part }: { part: 'intro' | 'split' | 'focus' | 
 
 export const SlideRenderer = memo(function SlideRenderer({
   slide,
-  onComplete,
+  onComplete = noop,
+  onStart,
+  resumable,
   onRestart,
   quizModel,
   quizSlides,
@@ -340,7 +348,7 @@ export const SlideRenderer = memo(function SlideRenderer({
     }
     switch (slide) {
     case 'intro':
-      return <IntroSlide onStart={onComplete} />;
+      return <IntroSlide onStart={onStart} resumable={resumable} />;
 
     case 'intro-sound':
       return <SoundHintSlide />;

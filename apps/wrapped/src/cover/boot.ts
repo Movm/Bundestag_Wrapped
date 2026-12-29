@@ -5,6 +5,7 @@
  */
 import { createCover } from './cover';
 import { COVER_ROUTE, EAGLE_SRC, type CoverShell } from './shell';
+import { hasSavedProgress } from '@/lib/wrapped-storage';
 import { unlockMusicDecks } from '@/lib/audio-unlock';
 
 const DATA_PATH = /^\/data\/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.json$/;
@@ -43,8 +44,10 @@ if (host && match && document.documentElement.classList.contains('cover-boot')) 
   host.appendChild(root);
   const year = match[1] ?? document.documentElement.dataset.coverYear ?? null;
   const controller = createCover(root, { eagleSrc: EAGLE_SRC, year });
-  const shell: CoverShell = { controller, host, startRequested: false };
-  controller.onStart = () => { shell.startRequested = true; };
+  const shell: CoverShell = { controller, host, startRequested: false, restart: false };
+  // The data version is not known yet, so this is a first guess; IntroSlide sets the final state.
+  if (year) controller.setResumable(hasSavedProgress(year));
+  controller.onStart = restart => { shell.startRequested = true; shell.restart = restart; };
   // The click is the reader's only press before the story. Safari lets an
   // <audio> element play later only if it played inside a press, so the music
   // decks are unlocked here; otherwise the story would start without music.

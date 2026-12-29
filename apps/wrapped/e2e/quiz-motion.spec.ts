@@ -67,12 +67,13 @@ test('shows the cover again, not the pink wipe, after coming back to it', async 
   await expect(page.locator('#intro h1')).toBeVisible();
 });
 
-test('draws the cover at full size when a restored story goes back to it', async ({ page }) => {
+test('draws the cover at full size when a story opened on a linked slide goes back to it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/2025');
   await storyStart(page).click();
   await expect(page.locator('#info-disclaimer')).toHaveAttribute('data-active', 'true');
-  // Reload: the story resumes at the saved slide and builds the cover off screen.
+  // A slide link skips the cover for a reader who has started before, so it is built off screen.
+  await page.goto('/2025#info-disclaimer');
   await page.reload();
   await expect(page.locator('#info-disclaimer')).toHaveAttribute('data-active', 'true');
   await page.keyboard.press('ArrowUp');
