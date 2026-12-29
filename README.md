@@ -245,4 +245,5 @@ open-source work of [spaCy](https://spacy.io/), [Qdrant](https://qdrant.tech/),
 
 © 2026 Moritz Wächter. Released under the **[GNU AGPL-3.0](LICENSE)** — you're free to use, study,
 and modify it, but modified versions you distribute _or run as a network service_ must stay open
-under the same license. Made with 💗 at [bundestag-wrapped.de](https://bundestag-wrapped.de).
+under the same license. Additional terms in [NOTICE](NOTICE): attribution must be preserved,
+and app store distribution is permitted. Made with 💗 at [bundestag-wrapped.de](https://bundestag-wrapped.de).
