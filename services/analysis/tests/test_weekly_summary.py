@@ -8,8 +8,8 @@ from click.testing import CliRunner
 from noun_analysis.cli import main
 from noun_analysis.cli.commands import weekly
 from noun_analysis.weekly.inference import InferenceClient, parse_json_object
-from noun_analysis.weekly.protocol_xml import parse_session
-from noun_analysis.weekly.summarize import _plain_names, check_debate, find_passage, is_quoting_others, quote_matches, summarize_week, to_markdown, week_bounds
+from noun_analysis.weekly.protocol_xml import AgendaItem, parse_session
+from noun_analysis.weekly.summarize import _check_decision, _plain_names, check_debate, find_passage, is_quoting_others, quote_matches, summarize_week, to_markdown, week_bounds
 
 XML = """<?xml version="1.0" encoding="UTF-8"?>
 <dbtplenarprotokoll wahlperiode="21" sitzung-nr="117" sitzung-datum="16.12.2026">
@@ -282,3 +282,53 @@ def test_a_decision_links_its_document_and_the_recommendation_on_it():
     assert sources("21/2000") == ("21/2000", "21/9100")
     assert sources("21/3000") == ("21/3000", None)
     assert sources("21/7777") == (None, None)
+
+
+def test_votes_that_waited_for_a_roll_call_go_back_to_their_debate():
+    def item(name, title, *chair):
+        lines = "".join(f'<p klasse="J">{line}</p>' for line in chair)
+        return f'<tagesordnungspunkt top-id="{name}"><p klasse="T_NaS">{title}</p>{lines}</tagesordnungspunkt>'
+
+    xml = f"""<dbtplenarprotokoll wahlperiode="21" sitzung-nr="1" sitzung-datum="01.10.2026"><sitzungsverlauf>
+{item("TOP 1", "Gesetz Drucksache 21/1000", "Ich eröffne die namentliche Abstimmung.")}
+{item("TOP 2", "Antrag Drucksache 21/2000", "Die Vorlage auf Drucksache 21/2000 wird überwiesen.", "Ich komme zurück zum Gesetz auf Drucksache 21/1000.", "Das Ergebnis lautet:", "Abgegebene Stimmkarten 500.", "Dritte Beratung", "Damit ist der Gesetzentwurf angenommen.", "Wir stimmen namentlich ab über den Entschließungsantrag auf Drucksache 21/1001.")}
+{item("TOP 3", "Bericht Drucksache 21/3000", "Ergebnis zu Drucksache 21/1001:", "Abgegebene Stimmkarten 501.", "Damit ist der Entschließungsantrag abgelehnt.", "Das Wort hat Frau Beispiel.", "Der Bericht ist angenommen.")}
+</sitzungsverlauf></dbtplenarprotokoll>"""
+    first, second, third = parse_session(xml.encode()).items
+    assert "Damit ist der Gesetzentwurf angenommen." in first.chair
+    assert "Damit ist der Entschließungsantrag abgelehnt." in first.chair
+    assert "überwiesen" not in first.chair and "Bericht" not in first.chair
+    assert "Später verkündet" not in second.chair + third.chair
+
+
+def test_an_interrupted_item_and_a_result_without_a_number_find_their_debate():
+    def item(name, title, *chair):
+        lines = "".join(f'<p klasse="J">{line}</p>' for line in chair)
+        return f'<tagesordnungspunkt top-id="{name}">{title and f"""<p klasse="T_NaS">{title}</p>"""}{lines}</tagesordnungspunkt>'
+
+    xml = f"""<dbtplenarprotokoll wahlperiode="21" sitzung-nr="1" sitzung-datum="01.10.2026"><sitzungsverlauf>
+{item("TOP 1", "Gesetz Drucksache 21/1000", "Ich unterbreche kurz.")}
+{item("TOP 2", "Immunität Drucksache 21/2000", "Der Vollzug wird genehmigt.")}
+{item("TOP 1", "", "Ich eröffne die namentliche Abstimmung.")}
+{item("TOP 3", "Bericht Drucksache 21/3000", "Ergebnis der Abstimmung zum Straßenverkehr:", "Abgegebene Stimmkarten 501. Der Gesetzentwurf ist abgelehnt.")}
+</sitzungsverlauf></dbtplenarprotokoll>"""
+    first, second, rest, _ = parse_session(xml.encode()).items
+    assert "Ich eröffne" in first.chair and not rest.chair
+    assert first.chair.endswith("Der Gesetzentwurf ist abgelehnt.")
+    assert "Später" not in second.chair
+
+
+def test_a_bill_declared_settled_is_neither_adopted_nor_rejected():
+    chair = (
+        "Der Ausschuss empfiehlt, den Gesetzentwurf für erledigt zu erklären. Die Beschlussempfehlung ist angenommen."
+    )
+    item = AgendaItem("21/1#1", "TOP 1", "Diäten", chair=chair)
+    decision = {"gegenstand": "Gesetzentwurf", "zitat": "Die Beschlussempfehlung ist angenommen."}
+    assert _check_decision(decision | {"ausgang": "angenommen"}, item) is None
+    assert _check_decision(decision | {"ausgang": "abgelehnt", "ablehnung_empfohlen": True}, item) is None
+
+
+def test_a_sentence_opening_with_a_word_in_marks_is_the_speakers_own():
+    source = "„Reform“ ist die Antwort, nicht die Abschaffung. Sie sagen: „Die Steuer muss ganz weg.“"
+    assert not is_quoting_others("„Reform“ ist die Antwort, nicht die Abschaffung.", source)
+    assert is_quoting_others("Die Steuer muss ganz weg.", source)
