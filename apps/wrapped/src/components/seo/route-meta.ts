@@ -3,6 +3,7 @@
  * and scripts/prerender-heads.mjs writes it into a static index.html per route:
  * link-preview crawlers do not run scripts and only ever see that file.
  */
+import { weekRange } from '../woche/week-range.ts';
 import { PAGE_META, SITE_CONFIG } from './constants.ts';
 
 export interface RouteMeta {
@@ -41,6 +42,15 @@ export function mdbProfileMeta(displayName: string, party: string): RouteMeta {
     title: `${displayName} (${party})`,
     description: `${displayName}: Profil mit Signaturwort, Themen, Reden, Abstimmungen und Nebentätigkeiten aus Bundestag Wrapped.`,
     ogType: 'profile',
+  };
+}
+
+/** A published week, or the page itself while no week is known. */
+export function weekMeta(week?: { tage: string[]; themen: string[] }): RouteMeta {
+  if (!week) return PAGE_META.week;
+  return {
+    title: `${PAGE_META.week.title}, ${weekRange(week.tage)}`,
+    description: `${week.themen.join(', ')}: die Debatten im Bundestag mit den Positionen aller Fraktionen, belegt mit Zitaten aus dem Protokoll.`,
   };
 }
 
