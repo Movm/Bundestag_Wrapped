@@ -32,6 +32,7 @@ import {
   type ScrollContainerRef,
   type SlideType,
 } from './main-wrapped';
+import { slideIndexFromHash } from './main-wrapped/slide-navigation';
 import { SlideShareFAB } from './slides/shared';
 
 interface MainWrappedPageProps {
@@ -61,7 +62,7 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
   const activeQuizSlides = useMemo(() => getQuizSlides(activeSlides), [activeSlides]);
 
   // Simplified: quiz state is in quizStore, not passed as props
-  const { currentSection, initialSection, setCurrentSection } = useScrollWrapped(activeSlides);
+  const { currentSection, savedSection, setCurrentSection } = useScrollWrapped(activeSlides);
 
   const quizAnswers = useQuizStore(state => state.answersByScope[quizScope(surface)]);
   const resetQuiz = useQuizStore((state) => state.reset);
@@ -70,10 +71,12 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
   useSlideTransitionSound(currentSection);
 
   // Track if intro slide has been started (for scroll lock)
-  // If we're restoring past intro, mark as started
+  // The story always opens on the cover, which offers to continue saved progress.
+  // Only a #slideId link of a reader who has started before skips it.
   const [introStarted, setIntroStarted] = useState(
-    () => initialSection !== null && initialSection !== 'intro'
+    () => savedSection !== null && slideIndexFromHash(window.location.hash, activeSlides) > 0
   );
+  const resumeSection = introStarted ? null : savedSection;
 
   // Switch the theme music with the section. The first track is started by
   // "Los geht’s" itself (IntroSlide → themeMusic.startPrimed), inside the click,
@@ -96,8 +99,9 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
   const firstThemeSlide = activeSlides[1];
   useEffect(() => {
     if (introStarted || !firstThemeSlide) return;
-    return themeMusic.prime(getThemeForSlide(firstThemeSlide, surface.editionId));
-  }, [introStarted, firstThemeSlide, surface.editionId]);
+    const first = getThemeForSlide(firstThemeSlide, surface.editionId);
+    return themeMusic.prime(resumeSection ? getThemeForSlide(resumeSection, surface.editionId) : first, first);
+  }, [introStarted, firstThemeSlide, resumeSection, surface.editionId]);
 
   // Clean up theme music when leaving the page to free memory
   useEffect(() => {
@@ -110,22 +114,35 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
   // transition (time-sliced, so the click frame stays short) and scroll only
   // after it has committed — before that, the cover is still forward-blocked.
   // A reader who comes back to the cover is already started: just move on.
-  const pendingStart = useRef(false);
+  // "Fortsetzen" cuts to the saved slide instead, "Neu beginnen" drops the progress first.
+  const pendingStart = useRef<{ resumeAt: SlideType | null } | null>(null);
   const startedRef = useRef(introStarted);
   useEffect(() => { startedRef.current = introStarted; }, [introStarted]);
-  const handleQuizComplete = useCallback((slideId: string) => {
-    if (slideId !== 'intro') return;
+  const handleStart = useCallback((restart: boolean) => {
     if (startedRef.current) {
       requestAnimationFrame(() => scrollContainerRef.current?.scrollToNextSlide('intro', true, COVER_START_SURFACE));
       return;
     }
-    pendingStart.current = true;
-    startTransition(() => setIntroStarted(true));
-  }, []);
+    if (restart) {
+      clearWrappedProgress(surface);
+      resetQuiz(surface);
+    }
+    const resumeAt = restart ? null : resumeSection;
+    pendingStart.current = { resumeAt };
+    startTransition(() => {
+      setIntroStarted(true);
+      // Together with the start, so the music goes straight to the saved slide's track.
+      if (resumeAt) setCurrentSection(resumeAt);
+    });
+  }, [surface, resetQuiz, resumeSection, setCurrentSection]);
   useEffect(() => {
-    if (!introStarted || !pendingStart.current) return;
-    pendingStart.current = false;
-    const frame = requestAnimationFrame(() => scrollContainerRef.current?.scrollToNextSlide('intro', true, COVER_START_SURFACE));
+    const pending = pendingStart.current;
+    if (!introStarted || !pending) return;
+    pendingStart.current = null;
+    const frame = requestAnimationFrame(() => {
+      if (pending.resumeAt) scrollContainerRef.current?.scrollToSlide(pending.resumeAt, COVER_START_SURFACE);
+      else scrollContainerRef.current?.scrollToNextSlide('intro', true, COVER_START_SURFACE);
+    });
     return () => cancelAnimationFrame(frame);
   }, [introStarted]);
 
@@ -141,22 +158,12 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
     setCurrentSection(id as SlideType);
   }, [setCurrentSection]);
 
-  // Pre-compute slide callbacks (simplified - quiz answers handled by store)
-  const slideCallbacks = useMemo(() => {
-    return Object.fromEntries(
-      activeSlides.map((slideId) => [
-        slideId,
-        { onComplete: () => handleQuizComplete(slideId) },
-      ])
-    ) as Record<SlideType, { onComplete: () => void }>;
-  }, [activeSlides, handleQuizComplete]);
-
   // Debug: Track re-renders and prop changes
   useDebugRender('MainWrappedPage', {
     currentSection,
     introStarted,
     dataLoaded: !!data,
-    handleQuizComplete,
+    handleStart,
   });
 
   // Share data from store (only subscribes when on shareable slide)
@@ -165,13 +172,11 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
 
   // A failed load must not stay hidden behind the boot cover.
   useEffect(() => { if (error) { console.error(error); dismissBootCover(); } }, [error]);
-  // Restoring to a later slide: the cover slide stays hidden (its effects do
-  // not run), so the boot cover would never be adopted. Drop it instead.
-  // A #slideId link lands on a later slide without `initialSection`, so the
-  // section the container settles on counts too.
+  // A #slideId link lands on a later slide: the cover slide stays hidden (its
+  // effects do not run), so the boot cover would never be adopted. Drop it instead.
   useEffect(() => {
-    if (data && ((initialSection && initialSection !== 'intro') || currentSection !== 'intro')) dismissBootCover();
-  }, [data, initialSection, currentSection]);
+    if (data && currentSection !== 'intro') dismissBootCover();
+  }, [data, currentSection]);
 
   if (loading) {
     return null;
@@ -206,14 +211,14 @@ export function MainWrappedPage({ isMenuOpen, onMenuToggle, onRestart }: MainWra
         <ScrollContainer
           ref={scrollContainerRef}
           scrollElementRef={scrollElementRef}
-          initialSection={initialSection}
           onSectionChange={handleSectionChange}
         >
           {activeSlides.map((slideId, index) => (
             <SlideSection key={slideId} id={slideId} className={slideId === 'intro' ? 'story-section--cover' : undefined} forwardBlocked={(slideId === 'intro' && !introStarted) || (slideId.startsWith('quiz-') && !(slideId in (quizAnswers ?? {})))} active={Math.abs(index - activeSlides.findIndex(id => id === currentSection)) <= 1}>
               <SlideRenderer
                 slide={slideId}
-                onComplete={slideCallbacks[slideId].onComplete}
+                onStart={handleStart}
+                resumable={slideId === 'intro' && resumeSection !== null}
                 onRestart={handleRestart}
                 quizModel={quizModel}
                 quizSlides={activeQuizSlides}

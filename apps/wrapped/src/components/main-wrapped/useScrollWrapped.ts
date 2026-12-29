@@ -12,7 +12,7 @@ import { editionSurface } from '@/edition/surface';
  *
  * This hook now only manages:
  * - currentSection (which slide is visible)
- * - initialSection (for scroll restoration)
+ * - savedSection (where "Fortsetzen" on the cover leads; the story itself always opens on the cover)
  * - Section persistence to localStorage
  *
  * Quiz state (answers, correctCount) is in quizStore with selective subscriptions.
@@ -21,14 +21,13 @@ export interface ScrollWrappedState {
   // Current slide
   currentSection: SlideType;
 
-  // Restored section (for scroll restoration on mount)
-  initialSection: SlideType | null;
+  // Saved position of an earlier visit, null without one
+  savedSection: SlideType | null;
 
   // Actions
   setCurrentSection: (section: SlideType) => void;
 }
 
-// Load initial section from localStorage
 export function normalizeSection(
   section: string | null | undefined,
   activeSlides: readonly SlideType[],
@@ -37,12 +36,12 @@ export function normalizeSection(
   return activeSlides[0] ?? 'intro';
 }
 
-function getInitialSection(
+function getSavedSection(
   surface: ReturnType<typeof editionSurface>,
   activeSlides: readonly SlideType[],
-): SlideType {
-  const saved = getWrappedProgress(surface, activeSlides);
-  return normalizeSection(saved?.currentSection, activeSlides);
+): SlideType | null {
+  const section = normalizeSection(getWrappedProgress(surface, activeSlides)?.currentSection, activeSlides);
+  return section === 'intro' ? null : section;
 }
 
 export function useScrollWrapped(activeSlides: readonly SlideType[] = SLIDES): ScrollWrappedState {
@@ -51,15 +50,13 @@ export function useScrollWrapped(activeSlides: readonly SlideType[] = SLIDES): S
     () => editionSurface(edition),
     [edition],
   );
-  const initialSection = useMemo(
-    () => getInitialSection(surface, activeSlides),
+  const savedSection = useMemo(
+    () => getSavedSection(surface, activeSlides),
     [activeSlides, surface],
   );
-  const [currentSection, setCurrentSection] = useState<SlideType>(initialSection);
+  const [currentSection, setCurrentSection] = useState<SlideType>(activeSlides[0] ?? 'intro');
 
-  // Track initial section for scroll restoration (null after first render)
   const normalizedCurrentSection = normalizeSection(currentSection, activeSlides);
-  const restoredSection = initialSection !== 'intro' ? initialSection : null;
 
   // An edition update can remove a story group. Repair both the visible section
   // and persisted progress before a renderer can be asked for a missing slide.
@@ -84,7 +81,7 @@ export function useScrollWrapped(activeSlides: readonly SlideType[] = SLIDES): S
 
   return {
     currentSection: normalizedCurrentSection,
-    initialSection: restoredSection,
+    savedSection,
     setCurrentSection,
   };
 }

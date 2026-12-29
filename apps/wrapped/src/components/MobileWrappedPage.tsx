@@ -46,10 +46,10 @@ export function MobileWrappedPage({ data, onComplete }: MobileWrappedPageProps) 
   }, [data, setData]);
 
   // Simplified: quiz state is in quizStore, not passed as props
-  const { currentSection, initialSection, setCurrentSection } = useScrollWrapped();
+  const { currentSection, setCurrentSection } = useScrollWrapped();
 
   const quizAnswers = useQuizStore(state => state.answersByScope[quizScope(LEGACY_SURFACE)]);
-  const [introStarted, setIntroStarted] = useState(() => !!initialSection && initialSection !== 'intro');
+  const [introStarted, setIntroStarted] = useState(false);
   const resetQuiz = useQuizStore((state) => state.reset);
 
   // Play subtle whoosh sound on slide transitions
@@ -93,13 +93,13 @@ export function MobileWrappedPage({ data, onComplete }: MobileWrappedPageProps) 
     <div className="relative bg-neutral-950 min-h-screen h-full">
       <ScrollContainer
         ref={scrollContainerRef}
-        initialSection={initialSection}
         onSectionChange={handleSectionChange}
       >
         {SLIDES.map((slideId) => (
           <SlideSection key={slideId} id={slideId} forwardBlocked={(slideId === 'intro' && !introStarted) || (slideId.startsWith('quiz-') && !(slideId in (quizAnswers ?? {})))}>
             <SlideRenderer
               slide={slideId}
+              onStart={slideCallbacks[slideId].onComplete}
               onComplete={slideCallbacks[slideId].onComplete}
             />
           </SlideSection>

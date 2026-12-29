@@ -31,7 +31,7 @@ let splashHidden = false;
  * splash; `coverMachine` (via `useCoverBridge`) decides when it goes. After the fade it unmounts,
  * so no frame callback or canvas keeps running behind the story.
  */
-export function NativeCover({ state, assemblyRun, press }: Props) {
+export function NativeCover({ state, assemblyRun, press, pressRestart }: Props) {
   const hidden = state.phase.name === 'hidden';
   const [gone, setGone] = useState(false);
   const opacity = useSharedValue(1);
@@ -67,12 +67,12 @@ export function NativeCover({ state, assemblyRun, press }: Props) {
       onLayout={onLayout}
     >
       {/* A new key per assembly ("Neu starten"): fresh clocks, fresh geometry. */}
-      <CoverScene key={assemblyRun} state={state} press={press} />
+      <CoverScene key={assemblyRun} state={state} press={press} pressRestart={pressRestart} />
     </Animated.View>
   );
 }
 
-function CoverScene({ state, press }: Pick<Props, 'state' | 'press'>) {
+function CoverScene({ state, press, pressRestart }: Pick<Props, 'state' | 'press' | 'pressRestart'>) {
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const layout = useMemo(() => coverLayout(window, insets), [window, insets]);
@@ -144,7 +144,7 @@ function CoverScene({ state, press }: Pick<Props, 'state' | 'press'>) {
             <Image source={EAGLE} style={StyleSheet.absoluteFill} contentFit="contain" accessible={false} />
           </Animated.View>
         </View>
-        <CoverTitle layout={layout} year={state.year} clocks={clocks} reducedMotion={reducedMotion} onPress={press} onLayout={onTitleLayout} />
+        <CoverTitle layout={layout} year={state.year} clocks={clocks} reducedMotion={reducedMotion} resume={state.resume} onPress={press} onRestart={pressRestart} onLayout={onTitleLayout} />
       </View>
       {stage && <WipeLayer size={size} stage={stage} exit={exit} />}
     </View>

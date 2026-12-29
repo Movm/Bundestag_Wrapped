@@ -12,7 +12,10 @@ import { acquireCover, releaseBootShell } from '@/cover/shell';
 import type { CoverController } from '@/cover/cover';
 
 interface IntroSlideProps {
-  onStart?: () => void;
+  /** `restart`: "Neu beginnen" was pressed, saved progress is to be dropped. */
+  onStart?: (restart: boolean) => void;
+  /** Saved progress exists: the cover offers "Fortsetzen" and "Neu beginnen". */
+  resumable?: boolean;
 }
 
 /**
@@ -20,7 +23,7 @@ interface IntroSlideProps {
  * (src/cover/cover.ts) and usually already painted by the inline boot script;
  * this slide adopts that element, so the first visit never waits for React.
  */
-export const IntroSlide = memo(function IntroSlide({ onStart }: IntroSlideProps) {
+export const IntroSlide = memo(function IntroSlide({ onStart, resumable = false }: IntroSlideProps) {
   const edition = useOptionalEdition();
   const year = editionSurface(edition).year;
   const active = useSlideEffectsActive();
@@ -35,24 +38,25 @@ export const IntroSlide = memo(function IntroSlide({ onStart }: IntroSlideProps)
     const host = hostRef.current;
     if (!host || native) return;
     const bootHost = window.__btCover?.host ?? null;
-    const { controller, startRequested } = acquireCover();
+    const { controller, startRequested, restart } = acquireCover();
     const hadFocus = controller.root.contains(document.activeElement);
     host.appendChild(controller.root);
     releaseBootShell(bootHost);
     if (hadFocus) controller.root.querySelector<HTMLButtonElement>('.cv-start')?.focus({ preventScroll: true });
     // Inside the "Los geht’s" click: the only moment every browser lets music start.
-    controller.onPress = () => { playSound('start'); themeMusic.startPrimed(); };
+    controller.onPress = restart => { playSound('start'); themeMusic.startPrimed(restart); };
     // Silent on a first visit (no press yet, browsers forbid sound); heard after "Neu starten".
     controller.onAssemble = () => playSound('assemble');
     // Like the quiz options; silent until the first press, as every sound is.
     controller.onHover = () => playSound('hover');
-    controller.onStart = () => onStartRef.current?.();
+    controller.onStart = restart => onStartRef.current?.(restart);
     coverRef.current = controller;
     // "Los geht’s" was pressed on the boot cover before the story was ready.
-    if (startRequested) onStartRef.current?.();
+    if (startRequested) onStartRef.current?.(restart);
     return () => { controller.onStart = null; controller.onPress = null; controller.onHover = null; controller.onAssemble = null; };
   }, [native]);
 
+  useLayoutEffect(() => { coverRef.current?.setResumable(resumable); }, [resumable]);
   useEffect(() => { coverRef.current?.setYear(year ? String(year) : null); }, [year]);
 
   useEffect(() => {
@@ -67,7 +71,7 @@ export const IntroSlide = memo(function IntroSlide({ onStart }: IntroSlideProps)
   // cover: the last report holds until the page is visible again, so native neither hides the cover
   // nor replays its assembly on return, and a press in flight still lands.
   const pageVisible = usePageVisible();
-  const reportRef = useRef({ year: year ?? null, muted });
+  const reportRef = useRef({ year: year ?? null, muted, ...(resumable && { resume: true }) });
   const startedRef = useRef(false);
   /** What this slide last told native; only a cover reported visible takes "Los geht's". */
   const reportedVisibleRef = useRef(false);
@@ -77,7 +81,7 @@ export const IntroSlide = memo(function IntroSlide({ onStart }: IntroSlideProps)
   const unsubscribedAtRef = useRef<{ epoch: number; visible: boolean } | null>(null);
   useEffect(() => {
     if (!native) return;
-    reportRef.current = { year: year ?? null, muted };
+    reportRef.current = { year: year ?? null, muted, ...(resumable && { resume: true }) };
     if (!pageVisible) return;
     // Only the move to visible re-arms "Los geht's"; a mute or year change inside the same visible period must not.
     if (active && !reportedVisibleRef.current) {
@@ -86,7 +90,7 @@ export const IntroSlide = memo(function IntroSlide({ onStart }: IntroSlideProps)
     }
     reportedVisibleRef.current = active;
     reportCover({ visible: active, ...reportRef.current });
-  }, [native, active, year, muted, pageVisible]);
+  }, [native, active, year, muted, resumable, pageVisible]);
   useEffect(() => {
     if (!native) return;
     // native-shell hands over story.start messages that came while nobody listened. They answer a
@@ -95,12 +99,12 @@ export const IntroSlide = memo(function IntroSlide({ onStart }: IntroSlideProps)
     const before = unsubscribedAtRef.current;
     const bufferCurrent = before !== null && before.visible && before.epoch === coverEpochRef.current;
     let draining = true;
-    const off = onNativeMessage('story.start', () => {
+    const off = onNativeMessage('story.start', ({ restart = false }) => {
       if (draining && !bufferCurrent) return;
       if (!reportedVisibleRef.current || startedRef.current) return;
       startedRef.current = true;
-      themeMusic.startPrimed();
-      onStartRef.current?.();
+      themeMusic.startPrimed(restart);
+      onStartRef.current?.(restart);
     });
     draining = false;
     return () => {

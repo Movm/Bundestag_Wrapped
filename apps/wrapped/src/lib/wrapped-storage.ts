@@ -69,6 +69,21 @@ export function getWrappedProgress(
   }
 }
 
+/** Whether any data version of the edition has unexpired progress. For the boot cover, which runs before the manifest is known. */
+export function hasSavedProgress(editionId: string): boolean {
+  try {
+    const prefix = `${STORAGE_KEY}:${editionId}:`;
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      const data = key?.startsWith(prefix) ? readProgress(key) : null;
+      if (data && Date.now() - data.savedAt <= TTL_MS) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Save progress to localStorage with current timestamp.
  */

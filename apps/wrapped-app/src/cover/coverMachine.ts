@@ -32,6 +32,10 @@ export interface CoverState {
   webVisible: boolean;
   year: number | null;
   muted: boolean;
+  /** The web has saved progress: offer "Fortsetzen" and "Neu beginnen" instead of "Los geht’s". */
+  resume: boolean;
+  /** The last press was "Neu beginnen"; travels with `story.start`. */
+  restart: boolean;
   /** Fixed at creation (the OS setting). */
   reducedMotion: boolean;
   /** Time of the first event; the 12 s fallback counts from here. */
@@ -45,15 +49,15 @@ export interface CoverState {
 }
 
 export type CoverEvent =
-  | { type: 'web.cover'; visible: boolean; year: number | null; muted?: boolean }
-  | { type: 'press' }
+  | { type: 'web.cover'; visible: boolean; year: number | null; muted?: boolean; resume?: boolean }
+  | { type: 'press'; restart?: boolean }
   | { type: 'tick' }
   | { type: 'appActive' };
 
 export type CoverEffect = 'playStartSound' | 'haptic' | 'sendStoryStart' | 'fadeOut' | 'startAssembly';
 
 export function initialCoverState({ reducedMotion }: { reducedMotion: boolean }): CoverState {
-  return { phase: { name: 'showing' }, webReady: false, webSeen: false, webVisible: false, year: null, muted: false, reducedMotion, startedAt: null, gaveUp: false };
+  return { phase: { name: 'showing' }, webReady: false, webSeen: false, webVisible: false, year: null, muted: false, resume: false, restart: false, reducedMotion, startedAt: null, gaveUp: false };
 }
 
 type Result = { state: CoverState; effects: CoverEffect[] };
@@ -96,7 +100,7 @@ function advance(state: CoverState, now: number): Result {
 }
 
 function onWebCover(state: CoverState, event: Extract<CoverEvent, { type: 'web.cover' }>, now: number, effects: CoverEffect[]): Result {
-  const next: CoverState = { ...state, webSeen: true, webVisible: event.visible, year: event.year, muted: event.muted ?? false, gaveUp: false };
+  const next: CoverState = { ...state, webSeen: true, webVisible: event.visible, year: event.year, muted: event.muted ?? false, resume: event.resume ?? false, gaveUp: false };
   const { phase } = state;
   if (state.gaveUp && phase.name === 'hidden') {
     // The web finally woke up after the fallback: stay hidden, just let it start its story.
@@ -115,8 +119,9 @@ function onWebCover(state: CoverState, event: Extract<CoverEvent, { type: 'web.c
   return { state: ready, effects };
 }
 
-function onPress(state: CoverState, now: number, effects: CoverEffect[]): Result {
-  if (state.phase.name !== 'showing') return { state, effects };
+function onPress(current: CoverState, restart: boolean, now: number, effects: CoverEffect[]): Result {
+  if (current.phase.name !== 'showing') return { state: current, effects };
+  const state = { ...current, restart };
   const feedback: CoverEffect[] = state.muted ? ['haptic'] : ['playStartSound', 'haptic'];
   if (state.reducedMotion) return handOver(state, now, [...effects, ...feedback]);
   return { state: { ...state, phase: { name: 'exiting', since: now } }, effects: [...effects, ...feedback] };
@@ -129,7 +134,7 @@ export function reduce(state: CoverState, event: CoverEvent, now: number): Resul
     case 'web.cover':
       return onWebCover(current, event, now, effects);
     case 'press':
-      return onPress(current, now, effects);
+      return onPress(current, event.restart ?? false, now, effects);
     case 'tick':
     case 'appActive':
       return { state: current, effects };
