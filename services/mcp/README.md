@@ -72,7 +72,7 @@ ChatGPT, or [Quick Start](#quick-start) to self-host.
 - **Structured Logging** - JSON logs with categories and levels
 
 ### MCP Protocol
-- **39 Tools** - Search, retrieval, semantic search, speech search, NLP analysis, and Abgeordnetenwatch transparency data
+- **37 Tools** - Search, retrieval, semantic search, speech search, NLP analysis, and Abgeordnetenwatch transparency data
 - **8 Prompts** - Guided workflows for common research tasks
 - **12 Resources** - Static and dynamic resource templates
 - **Dual Mode** - Supports stateful (Claude, Cursor) and stateless (ChatGPT) clients
@@ -157,6 +157,14 @@ The server will start at `http://localhost:3000`.
 | `bundestag_get_person` | Get person details by ID |
 | `bundestag_search_aktivitaeten` | Search parliamentary activities |
 | `bundestag_get_aktivitaet` | Get specific activity by ID |
+
+### Weekly Summary
+
+| Tool | Description |
+|------|-------------|
+| `bundestag_weekly_summary` | A sitting week's debates, decisions, votes and links to the original Drucksachen; one debate with positions and quotes via `debateId` |
+
+Read live from the website (`/data/woche/`). `WRAPPED_SITE_URL` points it at another site.
 
 ### Transparency Tools (Abgeordnetenwatch)
 

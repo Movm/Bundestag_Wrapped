@@ -6,10 +6,11 @@ import { analysisTools } from '../src/tools/analysis.js';
 import { aggregateTools } from '../src/tools/aggregate.js';
 import { abgeordnetenwatchTools } from '../src/tools/abgeordnetenwatch.js';
 import { filterCatalogTools } from '../src/tools/filterCatalog.js';
+import { weeklySummaryTool } from '../src/tools/weeklySummary.js';
 import { clientConfigTool } from '../src/tools/clientConfig.js';
 import { createMcpServer, MUTATING_TOOLS, ADMIN_TOOLS } from '../src/server.js';
 
-const everyTool = [...allTools, ...semanticSearchTools, ...analysisTools, ...aggregateTools, ...abgeordnetenwatchTools, ...filterCatalogTools, clientConfigTool];
+const everyTool = [...allTools, ...semanticSearchTools, ...analysisTools, ...aggregateTools, ...abgeordnetenwatchTools, ...filterCatalogTools, weeklySummaryTool, clientConfigTool];
 
 describe('tool definitions', () => {
   it('registers a non-trivial number of tools', () => {

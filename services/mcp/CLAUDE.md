@@ -52,6 +52,7 @@ src/
 │   ├── search.js          # 15 search/entity tools with Zod schemas (incl. estimate_size)
 │   ├── analysis.js        # 7 NLP analysis tools (speech extraction, tone, topics, speaker_profile, compare_parties)
 │   ├── semanticSearch.js  # 10 semantic search tools (documents, speeches, sections)
+│   ├── weeklySummary.js   # Weekly summaries, read live from the website's /data/woche/
 │   └── clientConfig.js    # Client configuration generator tool
 ├── resources/info.js      # MCP resources (system-prompt, info, etc.)
 └── utils/

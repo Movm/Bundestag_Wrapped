@@ -262,3 +262,23 @@ def test_a_roll_call_is_found_by_title_and_reports_the_final_count():
 def test_a_dispute_about_the_lead_committee_does_not_leave_the_referral_open():
     chair = "Interfraktionell wird Überweisung der Vorlage vorgeschlagen. Die Federführung ist jedoch strittig."
     assert decide(chair, ausgang="offen", zitat="Interfraktionell wird Überweisung der Vorlage vorgeschlagen.")["ausgang"] == "überwiesen"
+
+
+def test_a_decision_links_its_document_and_the_recommendation_on_it():
+    titles = """<p klasse="T_NaS">a) Zweite Beratung des Entwurfs eines Gesetzes</p><p klasse="T_Drs">Drucksache 21/1000</p>
+<p klasse="T_NaS">Beschlussempfehlung und Bericht des Ausschusses</p><p klasse="T_Drs">Drucksache 21/9000</p>
+<p klasse="T_ZP_NaS">b) Beratung der Beschlussempfehlung zu dem Antrag</p><p klasse="T_Drs">Drucksachen 21/2000, 21/9100</p>
+<p klasse="T_NaS">c) Beratung des Antrags</p><p klasse="T_Drs">Drucksache 21/3000</p>"""
+    xml = XML.decode().replace('<tagesordnungspunkt top-id="Zusatzpunkt 2">', f'<tagesordnungspunkt top-id="Zusatzpunkt 2">{titles}')
+    item = parse_session(xml.encode()).items[-1]
+    item.chair = "Dann verfahren wir so wie vorgeschlagen."
+
+    def sources(number):
+        raw = {"gegenstand": number, "drucksache": number, "ausgang": "überwiesen", "zitat": item.chair}
+        decision = check_debate({"beschluesse": [raw]}, item)[0]["beschluesse"][0]
+        return decision.get("drucksache"), decision.get("beschlussempfehlung")
+
+    assert sources("21/1000") == ("21/1000", "21/9000")
+    assert sources("21/2000") == ("21/2000", "21/9100")
+    assert sources("21/3000") == ("21/3000", None)
+    assert sources("21/7777") == (None, None)
