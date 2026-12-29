@@ -2,7 +2,7 @@ name: Security fixes
 
 # Daily: fixes known npm vulnerabilities (transitive ones too, which Dependabot
 # leaves open) within the same major and opens or updates ONE pull request.
-# A human reviews and merges it.
+# dependency-merge.yml merges it once it is green.
 # Whatever cannot be fixed safely (major bump, no patch yet, Python) turns this
 # run red, so GitHub notifies the maintainer; the run summary lists it.
 #
@@ -68,7 +68,7 @@ jobs:
           git push --force origin "$BRANCH"
           if [[ "$open" == 0 ]]; then
             gh pr create --base main --head "$BRANCH" --title "fix(deps): patch known vulnerabilities" \
-              --body "Automatic same-major fixes for \`pnpm audit\` findings (\`scripts/fix-vulnerabilities.mjs\`). Please review and merge."
+              --body "Automatic same-major fixes for \`pnpm audit\` findings (\`scripts/fix-vulnerabilities.mjs\`). Merged automatically once every check is green."
           fi
 
       - name: Report what needs a human
