@@ -13,7 +13,9 @@ interface SpeakerSlideRendererProps {
   slide: SpeakerSlideType;
   speaker: SpeakerWrapped;
   quizAnswer?: boolean | null;
-  onStart?: () => void;
+  /** `restart` drops saved progress. */
+  onStart?: (restart: boolean) => void;
+  resumable?: boolean;
   onQuizAnswer?: (isCorrect: boolean) => void;
   onQuizComplete?: () => void;
   onRestart?: () => void;
@@ -29,13 +31,14 @@ export const SpeakerSlideRenderer = memo(function SpeakerSlideRenderer({
   speaker,
   quizAnswer,
   onStart,
+  resumable,
   onQuizAnswer,
   onQuizComplete,
   onRestart,
 }: SpeakerSlideRendererProps) {
   switch (slide) {
     case 'speaker-intro':
-      return <SpeakerIntroSlide speaker={speaker} onStart={onStart} />;
+      return <SpeakerIntroSlide speaker={speaker} onStart={onStart} resumable={resumable} />;
 
     case 'speaker-animal':
       return <SpeakerAnimalSlide speaker={speaker} />;

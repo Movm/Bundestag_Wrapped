@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clearWrappedProgress, getWrappedProgress, setWrappedProgress } from './wrapped-storage';
+import { clearWrappedProgress, getWrappedProgress, hasSavedProgress, setWrappedProgress } from './wrapped-storage';
 
 const edition2025 = { editionId: '2025', dataVersion: 'frozen-1' };
 const edition2026 = { editionId: '2026', dataVersion: 'preview-1' };
@@ -46,5 +46,14 @@ describe('wrapped storage', () => {
     expect(getWrappedProgress(legacy)?.currentSection).toBe('topics');
     expect(window.localStorage.getItem('bundestag-wrapped-progress')).toBeNull();
     expect(getWrappedProgress(legacy)?.currentSection).toBe('topics');
+  });
+
+  it('finds unexpired progress of an edition without its data version', () => {
+    expect(hasSavedProgress('2026')).toBe(false);
+    setWrappedProgress({ currentSection: 'topics' }, edition2026);
+    expect(hasSavedProgress('2026')).toBe(true);
+    expect(hasSavedProgress('2025')).toBe(false);
+    window.localStorage.setItem(window.localStorage.key(0)!, JSON.stringify({ currentSection: 'topics', savedAt: 0 }));
+    expect(hasSavedProgress('2026')).toBe(false);
   });
 });

@@ -72,6 +72,7 @@ export class ThemeMusicManager {
   private wanted: ThemeType | null = null;
   private playing: ThemeType | null = null;
   private primed: ThemeType | null = null;
+  private primedRestart: ThemeType | null = null;
   private pendingPreload: ThemeType | null = null;
   private stopRetry: (() => void) | null = null;
 
@@ -156,15 +157,18 @@ export class ThemeMusicManager {
   /**
    * Remember the first track at once (so an early "Los geht’s" can start it) and
    * preload it when the page is idle, so pressing play only has to play.
+   * `restartTheme` is the track for "Neu beginnen" when `theme` belongs to a saved position.
    */
-  prime(theme: ThemeType): () => void {
+  prime(theme: ThemeType, restartTheme: ThemeType = theme): () => void {
     this.primed = theme;
+    this.primedRestart = restartTheme;
     return whenTrulyIdle(() => this.preload(theme));
   }
 
   /** Call synchronously inside the "Los geht’s" click: starts the primed track with the button. */
-  startPrimed(): void {
-    if (this.primed) this.playTheme(this.primed);
+  startPrimed(restart = false): void {
+    const theme = restart ? this.primedRestart : this.primed;
+    if (theme) this.playTheme(theme);
   }
 
   /** Make `theme` the track that plays, crossfading from the current one. */
@@ -258,6 +262,7 @@ export class ThemeMusicManager {
   cleanup(): void {
     this.stop();
     this.primed = null;
+    this.primedRestart = null;
     this.pendingPreload = null;
     for (const deck of this.decks ?? []) {
       deck.theme = null;

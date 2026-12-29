@@ -12,7 +12,6 @@ import { StoryContext, type Arrival } from './StoryContext';
 interface ScrollContainerProps {
   children: ReactNode;
   onSectionChange?: (sectionId: string) => void;
-  initialSection?: string | null;
   scrollElementRef?: RefObject<HTMLDivElement | null>;
   className?: string;
 }
@@ -22,12 +21,13 @@ export interface ScrollContainerRef {
    * `onScreen`: the colour the leaving slide already covered the screen with (the cover's wipe).
    */
   scrollToNextSlide: (currentSlideId: string, instant?: boolean, onScreen?: Surface) => void;
-  scrollToSlide: (slideId: string) => void;
+  /** Cuts to any slide, past the quiz gates. `onScreen` as above; without it there is no colour flood. */
+  scrollToSlide: (slideId: string, onScreen?: Surface) => void;
   containerRef: HTMLDivElement | null;
 }
 
 export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerProps>(
-  function ScrollContainer({ children, onSectionChange, initialSection, className, scrollElementRef }, ref) {
+  function ScrollContainer({ children, onSectionChange, className, scrollElementRef }, ref) {
     const internalRef = useRef<HTMLDivElement>(null);
     const containerRef = scrollElementRef ?? internalRef;
     const [readingMode, setReadingMode] = useState(false);
@@ -51,8 +51,8 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
     const arrival = useRef<Arrival>('smooth');
     const flood = useRef<SurfaceFloodRef>(null);
     const cancelNavigation = useRef(() => {});
-    const controller = useRef({ next: (_id?: string, _instant?: boolean, _onScreen?: Surface) => {}, previous: (_instant?: boolean) => {}, restore: (_id: string) => {} });
-    const [activeId, setActiveId] = useState(initialSection ?? ids[0] ?? '');
+    const controller = useRef({ next: (_id?: string, _instant?: boolean, _onScreen?: Surface) => {}, previous: (_instant?: boolean) => {}, restore: (_id: string, _onScreen?: Surface) => {} });
+    const [activeId, setActiveId] = useState(ids[0] ?? '');
     // A `#<slideId>` deep link is read once, on the first mount of the story.
     const hashHandled = useRef(false);
     const [position, setPosition] = useState({ index: 0, count: 0, blocked: true });
@@ -65,7 +65,7 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
       if (!sections.length) return;
       const top = (index: number) => sections[index].getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
       const blocked = () => sections.map(section => !reading.current && section.dataset.forwardBlocked === 'true');
-      let active = Math.max(0, sections.findIndex(section => section.id === initialSection));
+      let active = 0;
       if (!hashHandled.current) {
         hashHandled.current = true;
         const requested = slideIndexFromHash(window.location.hash, sections.map(section => section.id));
@@ -137,8 +137,8 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
         target = index;
         arrival.current = instant || reduced.matches ? 'instant' : 'smooth';
         if (instant) wantFocus();
-        // Only a deliberate cut into a new chapter gets a colour flood: not a restore, not a move inside a chapter.
-        const cut = instant && !restore && !reduced.matches && index !== active ? chapterFlood(sections[active].id, sections[index].id, onScreen) : null;
+        // Only a deliberate cut into a new chapter gets a colour flood: not a plain restore, not a move inside a chapter.
+        const cut = instant && (!restore || onScreen) && !reduced.matches && index !== active ? chapterFlood(sections[active].id, sections[index].id, onScreen) : null;
         if (cut) {
           const trigger = document.activeElement instanceof HTMLButtonElement ? document.activeElement.getBoundingClientRect() : null;
           flood.current?.play(cut.from, cut.to,
@@ -239,7 +239,7 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
           if (id) navigate(active + 1, instant, false, onScreen); else step(1, instant);
         },
         previous: (instant = false) => { wantFocus(); step(-1, instant); },
-        restore: id => { const index = sections.findIndex(section => section.id === id); if (index >= 0) navigate(index, true, true); },
+        restore: (id, onScreen) => { const index = sections.findIndex(section => section.id === id); if (index >= 0) navigate(index, true, true, onScreen); },
       };
       container.scrollTo({ top: top(active), behavior: 'instant' });
       commit();
@@ -258,11 +258,11 @@ export const ScrollContainer = forwardRef<ScrollContainerRef, ScrollContainerPro
         container.removeEventListener('touchstart', touchStart); container.removeEventListener('touchmove', touchMove);
         container.removeEventListener('touchend', touchEnd); container.removeEventListener('touchcancel', touchEnd);
       };
-    }, [initialSection, containerRef, sectionKey]);
+    }, [containerRef, sectionKey]);
 
     useImperativeHandle(ref, () => ({
       scrollToNextSlide: (id, instant, onScreen) => controller.current.next(id, instant, onScreen),
-      scrollToSlide: id => controller.current.restore(id),
+      scrollToSlide: (id, onScreen) => controller.current.restore(id, onScreen),
       get containerRef() { return containerRef.current; },
     }), [containerRef]);
 
