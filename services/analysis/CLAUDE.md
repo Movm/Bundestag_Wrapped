@@ -27,7 +27,7 @@ noun-analysis analyze -p SPD -p "CDU/CSU"     # filter specific parties
 noun-analysis analyze -m 5 -o ./results        # export to directory
 noun-analysis analyze -m 0 -o ./results -q     # batch mode (no tables, just export)
 
-# Summarise a sitting week with an LLM (prototype, needs HETZNER_INFERENCE_TOKEN)
+# Summarise a sitting week with an LLM (prototype, needs MISTRAL_API_KEY)
 noun-analysis --server https://bundestagapi.moritz-waechter.de/mcp weekly-summary --week 2026-12-16 -o ./results
 
 # Run tests

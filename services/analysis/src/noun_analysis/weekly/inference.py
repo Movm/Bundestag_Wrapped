@@ -1,13 +1,12 @@
-"""Client for an OpenAI-compatible chat API, by default Hetzner's Inference API."""
+"""Client for the Mistral chat API."""
 
 import asyncio
 import json
-import re
 
 import httpx
 
-BASE_URL = "https://inference.hetzner.com/v1"
-MODEL = "Aleph-Alpha/Bienenelfe-1"
+BASE_URL = "https://api.mistral.ai/v1"
+MODEL = "mistral-5-flash"
 RETRYABLE = {429, 500, 502, 503, 504}
 
 
@@ -16,7 +15,6 @@ class InferenceClient:
         self,
         token: str,
         model: str = MODEL,
-        base_url: str = BASE_URL,
         concurrency: int = 4,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
@@ -24,7 +22,7 @@ class InferenceClient:
         self.usage = {"prompt_tokens": 0, "completion_tokens": 0}
         self._slots = asyncio.Semaphore(concurrency)
         self._http = httpx.AsyncClient(
-            base_url=base_url,
+            base_url=BASE_URL,
             headers={"Authorization": f"Bearer {token}"},
             timeout=300,
             transport=transport,
@@ -37,17 +35,15 @@ class InferenceClient:
         await self._http.aclose()
 
     async def _chat(self, messages: list[dict]) -> str:
-        # Bienenelfe can reason until the token limit and then return no answer at all.
+        # Mistral 5 always reasons and sets the temperature itself; max_tokens covers both.
         body = {
             "model": self.model,
             "messages": messages,
-            "temperature": 0.1,
-            "max_tokens": 8000,
-            "reasoning_effort": "none",
+            "max_tokens": 32000,
+            "reasoning_effort": "low",
             "response_format": {"type": "json_object"},
         }
         async with self._slots:
-            # A spent monthly budget also answers 429, so the retries stay few.
             for attempt in range(4):
                 if attempt:
                     await asyncio.sleep(5 * 2 ** (attempt - 1))
@@ -60,11 +56,14 @@ class InferenceClient:
                 if response.status_code not in RETRYABLE:
                     break
         if response.is_error:
-            raise RuntimeError(f"Inference API: HTTP {response.status_code}: {response.text[:500]}")
+            raise RuntimeError(f"Mistral API: HTTP {response.status_code}: {response.text[:500]}")
         data = response.json()
         for key in self.usage:
             self.usage[key] += (data.get("usage") or {}).get(key, 0)
-        return data["choices"][0]["message"].get("content") or ""
+        content = data["choices"][0]["message"].get("content") or ""
+        if isinstance(content, list):  # Reasoning and answer arrive as separate parts.
+            content = "".join(part["text"] for part in content if part.get("type") == "text")
+        return content
 
     async def chat_json(self, system: str, user: str) -> dict:
         """Ask for a JSON object; show the model its mistake once if it does not parse."""
@@ -81,8 +80,7 @@ class InferenceClient:
 
 
 def parse_json_object(answer: str) -> dict:
-    """Read the JSON object from an answer that may carry reasoning or a code fence."""
-    answer = re.sub(r"<think>.*?</think>", "", answer, flags=re.DOTALL)
+    """Read the JSON object from an answer that may carry a code fence."""
     start, end = answer.find("{"), answer.rfind("}")
     if start < 0 or end < start:
         raise ValueError("kein JSON-Objekt gefunden")

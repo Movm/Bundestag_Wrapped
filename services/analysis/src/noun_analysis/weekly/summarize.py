@@ -14,7 +14,7 @@ from noun_analysis.factions import normalize_party
 from .inference import InferenceClient
 from .protocol_xml import OTHER, AgendaItem, Session
 
-# About 200,000 tokens; leaves room for the answer in a 262,144-token context.
+# About 200,000 tokens. No real debate comes close, so more points to a parsing error.
 MAX_DEBATE_CHARS = 620_000
 MIN_QUOTE_CHARS = 20
 # How close a quote must be to a sentence of the speech to be replaced by that sentence.
@@ -32,12 +32,13 @@ DEBATE_PROMPT = """Fasse diesen Tagesordnungspunkt zusammen. Format:
  "worum_es_ging": "2 bis 3 Sätze",
  "positionen": [{{"fraktion": "genau wie im Text angegeben", "position": "1 bis 2 Sätze",
    "zitat": "wörtliche Stelle aus einer Rede dieser Fraktion, die genau diese Position inhaltlich belegt"}}],
- "ergebnis": {{"text": "1 bis 2 ganze Sätze: was wurde angenommen, abgelehnt oder überwiesen", "zitat": "wörtliche Stelle aus SITZUNGSLEITUNG"}}}}
+ "ergebnis": {{"text": "ganze Sätze: was wurde angenommen, abgelehnt oder überwiesen", 
+   "zitate": ["wörtliche Stelle aus SITZUNGSLEITUNG, je eine pro genanntem Beschluss"]}}}}
 Genau eine Position für jede dieser Fraktionen: {parties}. Minister sprechen für die Bundesregierung.
 Kopiere Zitate Wort für Wort, ohne Kürzung. Nimm keine Sätze, mit denen jemand andere zitiert.
-"ergebnis" nennt nur einen Beschluss (angenommen, abgelehnt, überwiesen) zu genau diesem Punkt.
+"ergebnis" nennt jeden Beschluss (angenommen, abgelehnt, überwiesen) dieses Punktes, auch zu jedem mitberatenen Antrag.
 Achtung: Oft wird über eine Beschlussempfehlung abgestimmt, einen Antrag abzulehnen. Wird sie angenommen,
-ist der Antrag abgelehnt. Schreibe dann nur: Der Antrag wurde abgelehnt.
+ist der Antrag abgelehnt. Schreibe dann, dass der Antrag abgelehnt wurde, nicht die Empfehlung.
 Zählt am Ende eine namentliche Abstimmung, nenne deren verkündetes Ergebnis; fehlt es, schreibe das.
 Ohne Beschluss, etwa in einer Aktuellen Stunde oder Befragung, ist "ergebnis" null.
 
@@ -95,12 +96,12 @@ def find_passage(quote: object, source: str) -> str | None:
 
 
 def _result_is_backed(result: dict, chair: str) -> bool:
-    text, quote = str(result.get("text")), result.get("zitat")
-    if not quote_matches(quote, chair):
+    text, quotes = str(result.get("text")), result.get("zitate")
+    if not isinstance(quotes, list) or not quotes or not all(quote_matches(q, chair) for q in quotes):
         return False
     # A referral to committee must not turn into an adoption or a rejection.
     vote = r"angenommen|abgelehnt"
-    return not re.search(vote, text) or re.search(vote + "|gestimmt", quote) is not None
+    return not re.search(vote, text) or re.search(vote + "|gestimmt", " ".join(quotes)) is not None
 
 
 def is_quoting_others(quote: str, source: str) -> bool:

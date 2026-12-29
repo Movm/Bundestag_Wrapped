@@ -41,7 +41,7 @@ DEBATE = {
     "thema": "Testgesetz",
     "worum_es_ging": "Um Tests.",
     "positionen": [GOOD, {**GOOD, "fraktion": "SPD"}, {**GOOD, "zitat": "Autobahnen sind uns wichtiger als die Bahn"}],
-    "ergebnis": {"text": "Angenommen.", "zitat": "in zweiter Beratung angenommen"},
+    "ergebnis": {"text": "Angenommen.", "zitate": ["in zweiter Beratung angenommen"]},
 }
 
 
@@ -69,7 +69,7 @@ def test_drops_statements_the_protocol_does_not_confirm():
 
 
 def test_drops_a_result_the_chair_did_not_state():
-    raw = {**DEBATE, "ergebnis": {"text": "Abgelehnt.", "zitat": "in zweiter Beratung abgelehnt worden"}}
+    raw = {**DEBATE, "ergebnis": {"text": "Abgelehnt.", "zitate": ["in zweiter Beratung abgelehnt worden"]}}
     debate, dropped = check_debate(raw, parse_session(XML).items[0])
     assert debate["ergebnis"] is None
     assert any(reason.startswith("Ergebnis") for reason in dropped)
@@ -85,8 +85,8 @@ def test_week_bounds():
     assert week_bounds(date(2026, 12, 18)) == (date(2026, 12, 14), date(2026, 12, 20))
 
 
-def test_reads_json_behind_reasoning_and_fences():
-    assert parse_json_object('<think>{hm}</think>```json\n{"a": 1}\n```') == {"a": 1}
+def test_reads_json_behind_a_fence():
+    assert parse_json_object('```json\n{"a": 1}\n```') == {"a": 1}
     with pytest.raises(ValueError):
         parse_json_object("Leider nicht.")
 
@@ -98,8 +98,9 @@ async def test_summarizes_the_week_and_repairs_broken_json():
 
     def handler(request):
         assert request.headers["authorization"] == "Bearer t"
+        content = [{"type": "thinking", "thinking": []}, {"type": "text", "text": next(answers)}]
         return httpx.Response(200, json={
-            "choices": [{"message": {"content": next(answers)}}],
+            "choices": [{"message": {"content": content}}],
             "usage": {"prompt_tokens": 10, "completion_tokens": 2},
         })
 
@@ -118,7 +119,7 @@ def test_week_without_sitting_writes_nothing(monkeypatch, tmp_path):
     async def none(*_args):
         return []
 
-    monkeypatch.setenv("HETZNER_INFERENCE_TOKEN", "t")
+    monkeypatch.setenv("MISTRAL_API_KEY", "t")
     monkeypatch.setattr(weekly, "fetch_sessions", none)
     result = CliRunner().invoke(main, ["weekly-summary", "--week", "2026-12-23", "-o", str(tmp_path / "out")])
     assert result.exit_code == 0 and "No sitting" in result.output
@@ -164,7 +165,7 @@ def test_marks_the_item_where_a_preliminary_protocol_stops():
 
 
 def test_ending_a_debate_is_not_a_result():
-    raw = {**DEBATE, "ergebnis": {"text": "Die Aussprache wurde geschlossen.", "zitat": "in zweiter Beratung angenommen"}}
+    raw = {**DEBATE, "ergebnis": {"text": "Die Aussprache wurde geschlossen.", "zitate": ["in zweiter Beratung angenommen"]}}
     assert check_debate(raw, parse_session(XML).items[0])[0]["ergebnis"] is None
 
 
@@ -178,9 +179,13 @@ def test_a_slightly_wrong_quote_becomes_the_original_sentence():
 def test_a_referral_is_not_reported_as_a_rejection():
     item = parse_session(XML).items[0]
     item.chair += "\nInterfraktionell wird die Überweisung der Vorlage vorgeschlagen."
-    quote = "wird die Überweisung der Vorlage vorgeschlagen"
+    referral = "wird die Überweisung der Vorlage vorgeschlagen"
     results = [
-        check_debate({"ergebnis": {"text": text, "zitat": quote}}, item)[0]["ergebnis"]
-        for text in ("Der Antrag wurde abgelehnt.", "Der Antrag wurde überwiesen.")
+        check_debate({"ergebnis": {"text": text, "zitate": quotes}}, item)[0]["ergebnis"]
+        for text, quotes in (
+            ("Der Antrag wurde abgelehnt.", [referral]),
+            ("Der Antrag wurde überwiesen.", [referral]),
+            ("Überwiesen, das Gesetz angenommen.", [referral, "in zweiter Beratung angenommen"]),
+        )
     ]
-    assert results[0] is None and results[1] is not None
+    assert [result is not None for result in results] == [False, True, True]

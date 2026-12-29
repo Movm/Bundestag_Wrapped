@@ -10,7 +10,7 @@ import click
 import httpx
 
 from bundestag_mcp.client import BundestagMCPClient
-from noun_analysis.weekly.inference import BASE_URL, MODEL, InferenceClient
+from noun_analysis.weekly.inference import MODEL, InferenceClient
 from noun_analysis.weekly.protocol_xml import Session, parse_session
 from noun_analysis.weekly.summarize import summarize_week, to_markdown, week_bounds
 
@@ -37,17 +37,16 @@ async def fetch_sessions(server: str, monday: date, sunday: date, wahlperiode: i
 @click.option("--xml", "xml_files", multiple=True, type=click.Path(exists=True, path_type=Path), help="Use local protocol XML instead of downloading")
 @click.option("--wahlperiode", default=21, show_default=True)
 @click.option("--model", default=MODEL, show_default=True)
-@click.option("--base-url", default=BASE_URL, show_default=True)
 @click.option("--output", "-o", type=click.Path(file_okay=False, path_type=Path), required=True)
 @click.pass_context
-def weekly_summary(ctx, week: datetime | None, xml_files: tuple[Path, ...], wahlperiode: int, model: str, base_url: str, output: Path):
+def weekly_summary(ctx, week: datetime | None, xml_files: tuple[Path, ...], wahlperiode: int, model: str, output: Path):
     """Summarise a sitting week as JSON and Markdown; does nothing in a week without sittings.
 
-    Needs the API token in HETZNER_INFERENCE_TOKEN.
+    Needs the API key in MISTRAL_API_KEY.
     """
-    token = os.getenv("HETZNER_INFERENCE_TOKEN")
+    token = os.getenv("MISTRAL_API_KEY")
     if not token:
-        raise click.ClickException("HETZNER_INFERENCE_TOKEN is not set")
+        raise click.ClickException("MISTRAL_API_KEY is not set")
 
     async def run() -> dict | None:
         if xml_files:
@@ -58,7 +57,7 @@ def weekly_summary(ctx, week: datetime | None, xml_files: tuple[Path, ...], wahl
         if not sessions:
             return None
         sessions.sort(key=lambda session: session.date)
-        async with InferenceClient(token, model, base_url) as client:
+        async with InferenceClient(token, model) as client:
             return await summarize_week(sessions, client)
 
     summary = asyncio.run(run())
