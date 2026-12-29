@@ -29,6 +29,8 @@ noun-analysis analyze -m 0 -o ./results -q     # batch mode (no tables, just exp
 
 # Summarise a sitting week with an LLM (prototype, needs MISTRAL_API_KEY)
 noun-analysis --server https://bundestagapi.moritz-waechter.de/mcp weekly-summary --week 2026-12-16 -o ./results
+# Same, and write the week for the website's /woche page (proofread before merging)
+noun-analysis --server https://bundestagapi.moritz-waechter.de/mcp weekly-summary --week 2026-12-16 -o ./results --publish-to ../../apps/wrapped/public/data/woche
 
 # Run tests
 pytest
