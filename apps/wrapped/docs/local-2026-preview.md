@@ -45,6 +45,11 @@ with `proposePullRequest`, opens the pull request
 named it updated. Weeks without a new protocol open nothing. Merging ships the
 data; nothing else is needed.
 
+The weekly run does nothing once the edition no longer has a `preview` entry in
+`editions.json`. The pull requests of this workflow (also freeze and publish)
+need the secret `WRAPPED_DATA_PAT`; set it up or renew it with
+`scripts/renew-deploy-secrets.sh data`.
+
 The 2026 preparation step creates a local 2025 baseline for the same calendar
 period (January 1 through the cutoff, using WP20 and WP21) and stores the result
 in the optional `yearOverYear` block of `wrapped.json`. It contains topic and

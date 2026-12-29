@@ -43,6 +43,9 @@ concurrency:
   group: wrapped-edition-${{ inputs.editionId || 'weekly' }}
   cancel-in-progress: false
 
+# The data branches and pull requests use WRAPPED_DATA_PAT: a fine-grained token
+# for this repository with Contents and Pull requests write. GITHUB_TOKEN would
+# not start CI on those pull requests. scripts/renew-deploy-secrets.sh data
 env:
   MCP_SERVER: https://bundestagapi.moritz-waechter.de/mcp
   EDITION: ${{ inputs.editionId || '2026' }}
@@ -53,9 +56,32 @@ env:
   QUIZ_CONFIG: ${{ inputs.quizConfig }}
 
 jobs:
+  # The weekly run only refreshes a shipped preview. Once the edition is
+  # published there is nothing to refresh, so skip the two-hour build.
+  gate:
+    name: Check for a preview to refresh
+    if: ${{ github.event_name == 'schedule' || inputs.mode == 'preview' }}
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          build=true
+          if [[ "$EVENT" == schedule ]]; then
+            build=$(jq --arg id "$EDITION" 'any(.editions[]; .id == $id and .status == "preview")' apps/wrapped/public/data/editions.json)
+            if [[ "$build" != true ]]; then echo "Edition $EDITION has no preview entry; nothing to refresh"; fi
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
   preview:
     name: Build preview
-    if: ${{ github.event_name == 'schedule' || inputs.mode == 'preview' }}
+    needs: gate
+    if: ${{ needs.gate.outputs.build == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -99,7 +125,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.GHCR_PAT }}
+          token: ${{ secrets.WRAPPED_DATA_PAT }}
       - uses: actions/download-artifact@v8
         with:
           name: wrapped-edition-${{ env.EDITION }}-${{ env.VERSION }}
@@ -125,11 +151,11 @@ jobs:
           git grep -lF "$old" -- ':!apps/wrapped/public/data' | xargs -r sed -i "s#$old#$VERSION#g"
       - name: Create reviewed preview-data pull request
         env:
-          GH_TOKEN: ${{ secrets.GHCR_PAT }}
+          GH_TOKEN: ${{ secrets.WRAPPED_DATA_PAT }}
         run: |
           set -euo pipefail
           git config user.name wrapped-data-bot
-          git config user.email 41898282+github-actions[bot].users.noreply.github.com
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -A apps services
           git diff --cached --quiet && exit 0
           branch="automation/wrapped-preview-$EDITION"
@@ -157,7 +183,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.GHCR_PAT }}
+          token: ${{ secrets.WRAPPED_DATA_PAT }}
           fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
@@ -182,11 +208,11 @@ jobs:
           python -c "from pathlib import Path; from noun_analysis.edition.release import validate_freeze_against_index; validate_freeze_against_index(Path('$GITHUB_WORKSPACE/apps/wrapped/public/data') / '$EDITION' / '$VERSION', Path('$GITHUB_WORKSPACE/apps/wrapped/public/data/editions.json'))"
       - name: Create reviewed frozen-data pull request
         env:
-          GH_TOKEN: ${{ secrets.GHCR_PAT }}
+          GH_TOKEN: ${{ secrets.WRAPPED_DATA_PAT }}
         run: |
           set -euo pipefail
           git config user.name wrapped-data-bot
-          git config user.email 41898282+github-actions[bot].users.noreply.github.com
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add apps/wrapped/public/data
           git diff --cached --quiet && exit 0
           branch="automation/wrapped-edition-$EDITION-$VERSION"
@@ -214,7 +240,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.GHCR_PAT }}
+          token: ${{ secrets.WRAPPED_DATA_PAT }}
           fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
@@ -226,11 +252,11 @@ jobs:
           python -c "from pathlib import Path; from noun_analysis.edition.release import publish_in_index; publish_in_index(Path('apps/wrapped/public/data/editions.json'), Path('apps/wrapped/public/data') / '$EDITION' / '$VERSION')"
       - name: Create reviewed index pull request
         env:
-          GH_TOKEN: ${{ secrets.GHCR_PAT }}
+          GH_TOKEN: ${{ secrets.WRAPPED_DATA_PAT }}
         run: |
           set -euo pipefail
           git config user.name wrapped-data-bot
-          git config user.email 41898282+github-actions[bot].users.noreply.github.com
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add apps/wrapped/public/data/editions.json
           git diff --cached --quiet && exit 0
           branch="automation/wrapped-edition-index-$EDITION"
