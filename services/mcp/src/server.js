@@ -10,6 +10,7 @@ import { analysisTools } from './tools/analysis.js';
 import { aggregateTools } from './tools/aggregate.js';
 import { abgeordnetenwatchTools } from './tools/abgeordnetenwatch.js';
 import { filterCatalogTools } from './tools/filterCatalog.js';
+import { weeklySummaryTool } from './tools/weeklySummary.js';
 import { clientConfigTool } from './tools/clientConfig.js';
 import { debug, error, errDetail } from './utils/logger.js';
 import { allResources, SERVER_INSTRUCTIONS } from './resources/info.js';
@@ -54,7 +55,7 @@ function isExposedTool(name) {
 // Every exposed tool, in registration order. clientConfigTool is local-only
 // (generates config text, no external calls) — the rest hit the DIP/Qdrant APIs.
 export function exposedTools() {
-  return [...allTools, ...semanticSearchTools, ...analysisTools, ...aggregateTools, ...abgeordnetenwatchTools, ...filterCatalogTools, clientConfigTool]
+  return [...allTools, ...semanticSearchTools, ...analysisTools, ...aggregateTools, ...abgeordnetenwatchTools, ...filterCatalogTools, weeklySummaryTool, clientConfigTool]
     .filter((tool) => isExposedTool(tool.name));
 }
 

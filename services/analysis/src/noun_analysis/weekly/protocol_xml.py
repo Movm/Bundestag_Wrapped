@@ -38,12 +38,21 @@ class RollCall:
 
 
 @dataclass
+class Documents:
+    """The numbers printed below one entry of an agenda item's title."""
+
+    heading: str
+    numbers: list[str]
+
+
+@dataclass
 class AgendaItem:
     id: str
     label: str
     title: str
     speeches: list[Speech] = field(default_factory=list)
     chair: str = ""
+    documents: list[Documents] = field(default_factory=list)
     complete: bool = True
     roll_calls: list[RollCall] = field(default_factory=list)  # Of the whole sitting.
 
@@ -142,6 +151,8 @@ def parse_session(xml: bytes) -> Session:
         chair: list[str] = []
         titles: list[str] = []
         speeches: list[Speech] = []
+        documents: list[Documents] = []
+        heading = ""
         for child in element:
             if child.tag == "rede":
                 speeches.extend(_read_speech(child, chair, roll_calls))
@@ -149,6 +160,10 @@ def parse_session(xml: bytes) -> Session:
                 style = child.get("klasse", "")
                 if style.startswith("T"):
                     titles.append(_text(child))
+                    if style.endswith("_NaS"):
+                        heading = titles[-1]
+                    elif style == "T_Drs":
+                        documents.append(Documents(heading, DOCUMENT_NUMBER.findall(titles[-1])))
                 else:
                     _read_chair(child, chair, roll_calls)
         items.append(
@@ -158,6 +173,7 @@ def parse_session(xml: bytes) -> Session:
                 title=" ".join(titles),
                 speeches=speeches,
                 chair="\n".join(chair),
+                documents=documents,
                 complete=PRELIMINARY not in " ".join(chair),
                 roll_calls=roll_calls,
             )

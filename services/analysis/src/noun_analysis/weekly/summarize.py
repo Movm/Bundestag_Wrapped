@@ -12,7 +12,7 @@ from difflib import SequenceMatcher
 from noun_analysis.factions import normalize_party
 
 from .inference import InferenceClient
-from .protocol_xml import OTHER, AgendaItem, Session
+from .protocol_xml import DOCUMENT_NUMBER, OTHER, AgendaItem, Session
 
 # About 200,000 tokens. No real debate comes close, so more points to a parsing error.
 MAX_DEBATE_CHARS = 620_000
@@ -44,6 +44,7 @@ DEBATE_PROMPT = """Fasse diesen Tagesordnungspunkt zusammen. Format:
  "positionen": [{{"fraktion": "genau wie im Text angegeben", "position": "1 bis 2 Sätze",
    "zitat": "wörtliche Stelle aus einer Rede dieser Fraktion, die genau diese Position inhaltlich belegt"}}],
  "beschluesse": [{{"gegenstand": "die Vorlage selbst und von wem sie kam, etwa: Antrag der SPD zur Pflege; höchstens 10 Wörter",
+   "drucksache": "Nummer dieser Vorlage, etwa 21/1234, nicht die der Beschlussempfehlung, oder null",
    "ausgang": "angenommen, abgelehnt, überwiesen oder offen",
    "ablehnung_empfohlen": true oder false,
    "dafuer": ["Fraktion"], "dagegen": ["Fraktion"], "enthalten": ["Fraktion"],
@@ -53,6 +54,7 @@ DEBATE_PROMPT = """Fasse diesen Tagesordnungspunkt zusammen. Format:
 Genau eine Position für jede dieser Fraktionen: {parties}. Minister sprechen für die Bundesregierung.
 Kopiere Zitate Wort für Wort, ohne Kürzung. Nimm keine Sätze, mit denen jemand andere zitiert.
 "beschluesse" nennt jeden Beschluss dieses Punktes, den wichtigsten zuerst, auch zu jedem mitberatenen Antrag.
+Nennt der Titel zu einem Gesetzentwurf mehrere Drucksachen, ist die erste der Gesetzentwurf selbst.
 "gegenstand" ist immer der Antrag oder Gesetzentwurf, nie die Beschlussempfehlung, die Ablehnung oder die Überweisung.
 Lass Abstimmungen über die Federführung von Ausschüssen weg. Bei Gesetzen zählt nur die Schlussabstimmung, nicht die zweite Beratung. "ausgang" gilt für die Vorlage selbst.
 Achtung: Oft wird über eine Beschlussempfehlung abgestimmt, einen Antrag abzulehnen. Wird sie angenommen,
@@ -139,6 +141,28 @@ def _votes_before(quote: str, chair: str) -> list[str]:
     return [text[max(0, end - VOTE_WINDOW) : end] for end in ends]
 
 
+def _sources(number: object, item: AgendaItem) -> dict[str, str]:
+    """The printed papers of a decision: the motion or bill and the committee's recommendation on it."""
+    if not isinstance(number, str) or number not in DOCUMENT_NUMBER.findall(f"{item.title} {item.chair}"):
+        return {}
+    sources = {"drucksache": number}
+    for index, entry in enumerate(item.documents):
+        if number not in entry.numbers:
+            continue
+        following = item.documents[index + 1] if index + 1 < len(item.documents) else entry
+        # "Beschlussempfehlung zu dem Antrag: 21/4282, 21/9936", or an entry of its own below the bill.
+        if "Beschlussempfehlung" in entry.heading:
+            recommendation = entry.numbers[-1]
+        elif following.heading.startswith("Beschlussempfehlung"):
+            recommendation = following.numbers[0]
+        else:
+            break
+        if recommendation != number:
+            sources["beschlussempfehlung"] = recommendation
+        break
+    return sources
+
+
 def _check_decision(raw: object, item: AgendaItem) -> dict | None:
     """Return the decision with what the chair's words confirm, or None if the outcome is not backed."""
     if not isinstance(raw, dict):
@@ -157,6 +181,7 @@ def _check_decision(raw: object, item: AgendaItem) -> dict | None:
     ):
         subject = re.sub(pattern, plain, subject)
     decision = {"gegenstand": _plain_names(subject), "ausgang": outcome, "zitat": quote}
+    decision |= _sources(raw.get("drucksache"), item)
     if outcome in ("überwiesen", "offen"):
         return decision
     # A referral must not turn into a vote, and adopting "reject this" rejects the motion.
