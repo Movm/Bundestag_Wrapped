@@ -49,6 +49,11 @@ export const PAGE_META = {
     description:
       'Technische Referenz des Bundestag-MCP-Servers: 38 nur-lesende Tools, Filter, Sortierung, Endpoint und Datenquellen für Entwickler:innen.',
   },
+  week: {
+    title: 'Die Woche im Bundestag',
+    description:
+      'Worüber der Bundestag gestritten und was er beschlossen hat: die Debatten einer Sitzungswoche mit den Positionen aller Fraktionen, belegt mit Zitaten.',
+  },
   documentation: {
     title: 'Dokumentation',
     description:

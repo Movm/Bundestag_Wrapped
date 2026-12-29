@@ -11,15 +11,16 @@ describe('buildMenu', () => {
     expect(buildMenu({ ...base, hasMatch: false }).entries.map(e => e.label)).toEqual([
       'Bundestag Wrapped',
       'Abgeordnete-Wrapped',
+      'Die Woche',
       'Dokumentation',
       'MCP-Server',
     ]);
   });
 
-  it('adds Perfect Match as the third entry when the edition has a match asset', () => {
+  it('adds Perfect Match as the fourth entry when the edition has a match asset', () => {
     const entries = buildMenu({ ...base, hasMatch: true }).entries;
-    expect(entries.map(e => e.label)).toEqual(['Bundestag Wrapped', 'Abgeordnete-Wrapped', 'Perfect Match', 'Dokumentation', 'MCP-Server']);
-    expect(entries[2]).toMatchObject({ href: '/2026/perfect-match', color: 'mint', rotate: -1.5, tile: false });
+    expect(entries.map(e => e.label)).toEqual(['Bundestag Wrapped', 'Abgeordnete-Wrapped', 'Die Woche', 'Perfect Match', 'Dokumentation', 'MCP-Server']);
+    expect(entries[3]).toMatchObject({ href: '/2026/perfect-match', color: 'mint', rotate: -1.5, tile: false });
   });
 
   it('keeps colors, rotations, tiles and the soft hyphen exactly', () => {
@@ -27,15 +28,16 @@ describe('buildMenu', () => {
     expect(entries.map(e => [e.color, e.rotate, e.tile])).toEqual([
       ['pink', -2, false],
       ['violet', 1.5, false],
+      ['pink', 1.5, true],
       ['white', -1, true],
       ['mint', 2, true],
     ]);
-    expect(entries[2].title).toBe('Doku­mentation');
+    expect(entries[3].title).toBe('Doku­mentation');
   });
 
   it('keeps search and hash on every in-edition href', () => {
     const entries = buildMenu({ ...base, search: '?a=1', hash: '#x' }).entries;
-    expect(entries.map(e => e.href)).toEqual(['/2026?a=1#x', '/2026/abgeordnete?a=1#x', '/2026/dokumentation?a=1#x', '/mcp']);
+    expect(entries.map(e => e.href)).toEqual(['/2026?a=1#x', '/2026/abgeordnete?a=1#x', '/woche', '/2026/dokumentation?a=1#x', '/mcp']);
   });
 
   it('marks only the current page active and isMainPage only on the edition root', () => {
@@ -66,6 +68,7 @@ describe('buildMenu', () => {
     const menu = buildMenu({ ...base, search: '?a=1', appRoutesOnly: isAppRoute });
     const href = (label: string) => menu.entries.find(e => e.label === label)!.href;
     expect(href('Dokumentation')).toBe('https://bundestag-wrapped.de/2026/dokumentation?a=1');
+    expect(href('Die Woche')).toBe('https://bundestag-wrapped.de/woche');
     expect(href('MCP-Server')).toBe('https://bundestag-wrapped.de/mcp');
     expect(href('Abgeordnete-Wrapped')).toBe('/2026/abgeordnete?a=1');
     expect(href('Bundestag Wrapped')).toBe('/2026?a=1');

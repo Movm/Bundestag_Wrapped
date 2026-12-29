@@ -30,6 +30,7 @@ export function buildMenu({ pathname, search, hash, surface, hasMatch, appRoutes
   const raw: Omit<MenuEntry, 'active'>[] = [
     { href: `${editionPath(surface)}${suffix}`, label: 'Bundestag Wrapped', title: 'Bundestag Wrapped', color: 'pink', rotate: -2, tile: false },
     { href: `${editionPath(surface, 'abgeordnete')}${suffix}`, label: 'Abgeordnete-Wrapped', title: 'Abgeordnete-Wrapped', color: 'violet', rotate: 1.5, tile: false },
+    { href: '/woche', label: 'Die Woche', title: 'Die Woche', color: 'pink', rotate: 1.5, tile: true },
     ...(hasMatch
       ? [{ href: `${editionPath(surface, 'perfect-match')}${suffix}`, label: 'Perfect Match', title: 'Perfect Match', color: 'mint', rotate: -1.5, tile: false } as const]
       : []),

@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
-# Renews the two deploy secrets of the publish workflows and restarts the
-# failed runs.
+# Renews the deploy secrets of the publish workflows and restarts the failed
+# runs. Also sets up the token of the data workflow.
 #
 #   GHCR_PAT           classic PAT of Movm with write:packages — pushes the
 #                      images to ghcr.io/movm/* (GITHUB_TOKEN cannot, the
 #                      packages belong to the user account)
 #   COOLIFY_API_TOKEN  Coolify Cloud API token — triggers the redeploy
+#   WRAPPED_DATA_PAT   fine-grained PAT of Movm for this repository only,
+#                      Contents + Pull requests write — lets wrapped-refresh.yml
+#                      push data branches and open their pull requests
 #
 # Neither GitHub nor Coolify can create tokens via API, so the script opens
-# both pages, you paste the token, and it is checked before it is stored.
+# their pages, you paste the token, and it is checked before it is stored.
 # Tokens are never echoed or written to disk.
 #
-# Usage: scripts/renew-deploy-secrets.sh [ghcr|coolify]   (default: both)
+# Usage: scripts/renew-deploy-secrets.sh [ghcr|coolify|data]
+#        (default: ghcr and coolify)
 # Needs: gh (logged in as Movm), curl, docker (optional, for the GHCR check)
 
 set -euo pipefail
@@ -84,6 +88,29 @@ renew_coolify() {
   store COOLIFY_API_TOKEN "$token"
 }
 
+renew_data() {
+  echo "== WRAPPED_DATA_PAT =="
+  echo "Create a fine-grained token. Under 'Repository access' pick 'Only select"
+  echo "repositories' → $REPO. Contents and Pull requests (read and write) are"
+  echo "pre-selected. Note the expiry date."
+  open_url "https://github.com/settings/personal-access-tokens/new?name=Wrapped%20data%20PRs&contents=write&pull_requests=write&expires_in=366"
+  local token status
+  token="$(read_secret 'Paste the new token (github_pat_…)')"
+
+  # Both probes change nothing. git-receive-pack is refused without write access
+  # to the contents; a pull request from main into main is rejected as invalid
+  # (422) only after the permission check has passed.
+  status="$(curl -sS -o /dev/null -w '%{http_code}' -K - \
+    "https://github.com/$REPO.git/info/refs?service=git-receive-pack" <<<"user = \"x-access-token:$token\"")"
+  [[ "$status" == "200" ]] || die "token cannot push to $REPO (HTTP $status)"
+  status="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
+    -d '{"title":"permission probe","head":"main","base":"main"}' "https://api.github.com/repos/$REPO/pulls")"
+  [[ "$status" == "422" ]] || die "token cannot open pull requests in $REPO (HTTP $status)"
+  ok "token can push and open pull requests"
+
+  store WRAPPED_DATA_PAT "$token"
+}
+
 rerun_failed() {
   local wf id
   for wf in publish-mcp.yml publish-wrapped.yml; do
@@ -99,8 +126,9 @@ rerun_failed() {
 case "$WHAT" in
   ghcr) renew_ghcr ;;
   coolify) renew_coolify ;;
+  data) renew_data; exit 0 ;;
   both) renew_ghcr; echo; renew_coolify ;;
-  *) die "usage: $0 [ghcr|coolify]" ;;
+  *) die "usage: $0 [ghcr|coolify|data]" ;;
 esac
 
 echo

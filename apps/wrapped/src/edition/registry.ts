@@ -7,7 +7,7 @@ export type Edition = EditionManifest;
 
 export const LEGACY_EDITION_ID = 'legacy';
 /** Static top-level names that are pages, never edition ids (pinned to App.tsx by routes/reserved-routes.test.ts). */
-export const RESERVED_ROUTES = new Set(['abgeordnete', 'datenschutz', 'dokumentation', 'mcp', 'reden', 'statistiken', 'suche', 'terms', 'wrapped']);
+export const RESERVED_ROUTES = new Set(['abgeordnete', 'datenschutz', 'dokumentation', 'mcp', 'reden', 'statistiken', 'suche', 'terms', 'woche', 'wrapped']);
 
 /** The only routes the app renders itself; every other internal path opens on the website. */
 export const APP_ROUTE_PATTERNS = [
