@@ -2,11 +2,10 @@
 
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+import json
 import math
 from pathlib import Path
 from typing import TYPE_CHECKING
-
-import orjson
 
 from noun_analysis.analyzer import WordAnalyzer
 from noun_analysis.categorizer import WordCategorizer
@@ -20,6 +19,11 @@ from .utils import generate_slug
 
 if TYPE_CHECKING:
     from ..data import WrappedData
+
+
+def _to_json(data: dict) -> bytes:
+    # allow_nan=False: NaN/Infinity would not be valid JSON for the web app.
+    return json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode()
 
 
 class SpeakerExporter(
@@ -672,14 +676,14 @@ class SpeakerExporter(
         if data:
             slug = data['slug']
             speaker_path = output_dir / f"{slug}.json"
-            speaker_path.write_bytes(orjson.dumps(data, option=orjson.OPT_INDENT_2))
+            speaker_path.write_bytes(_to_json(data))
             return 1
         return 0
 
     def export_all(self, output_dir: Path) -> dict:
         """Export index and all individual speaker files.
 
-        Uses orjson for fast serialization and ThreadPoolExecutor for parallel I/O.
+        Uses a ThreadPoolExecutor for parallel I/O.
 
         Returns:
             Dict with export statistics
@@ -687,10 +691,10 @@ class SpeakerExporter(
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        # Export index using orjson
+        # Export index
         index = self.generate_index()
         index_path = output_dir / "index.json"
-        index_path.write_bytes(orjson.dumps(index, option=orjson.OPT_INDENT_2))
+        index_path.write_bytes(_to_json(index))
 
         # Export individual speaker files in parallel
         speakers = list(self._speaker_index.keys())

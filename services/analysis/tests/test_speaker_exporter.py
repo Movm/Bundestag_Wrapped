@@ -1,9 +1,8 @@
 """Regression tests for speaker profile export."""
 
+import json
 from collections import Counter
 from types import SimpleNamespace
-
-import orjson
 
 from noun_analysis.wrapped.speaker_export import SpeakerExporter
 
@@ -43,14 +42,14 @@ def test_speaker_export_merges_academic_title_variants(tmp_path):
     exporter = SpeakerExporter(data)
     result = exporter.export_all(tmp_path)
 
-    index = orjson.loads((tmp_path / "index.json").read_bytes())
+    index = json.loads((tmp_path / "index.json").read_bytes())
     assert result["speakers_exported"] == 1
     assert index["totalSpeakers"] == 1
     assert index["speakers"][0]["slug"] == "wolfram-weimer"
     assert index["speakers"][0]["speeches"] == 2
     assert index["speakers"][0]["words"] == 150
 
-    profile = orjson.loads((tmp_path / "wolfram-weimer.json").read_bytes())
+    profile = json.loads((tmp_path / "wolfram-weimer.json").read_bytes())
     assert profile["name"] == "Dr. Wolfram Weimer"
     assert profile["academicTitle"] == "Dr"
     assert profile["speeches"] == 2

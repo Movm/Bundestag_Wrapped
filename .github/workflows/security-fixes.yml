@@ -1,0 +1,99 @@
+name: Security fixes
+
+# Daily: fixes known npm vulnerabilities (transitive ones too, which Dependabot
+# leaves open) within the same major and opens or updates ONE pull request.
+# A human reviews and merges it.
+# Whatever cannot be fixed safely (major bump, no patch yet, Python) turns this
+# run red, so GitHub notifies the maintainer; the run summary lists it.
+#
+# Needs the secret WRAPPED_DATA_PAT (scripts/renew-deploy-secrets.sh data):
+# pull requests opened with GITHUB_TOKEN would not start CI.
+
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-fixes
+
+env:
+  BRANCH: automation/security-fixes
+
+jobs:
+  npm:
+    name: Fix npm vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Audit and fix
+        run: node scripts/fix-vulnerabilities.mjs --report "$RUNNER_TEMP/remaining.md"
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.WRAPPED_DATA_PAT }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- package.json pnpm-lock.yaml; then echo "Nothing to fix"; exit 0; fi
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error title=WRAPPED_DATA_PAT is missing::Run scripts/renew-deploy-secrets.sh data"
+            exit 1
+          fi
+          gh auth setup-git
+          open=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq length)
+          # Same fix already waiting: leave its checks running.
+          if [[ "$open" != 0 ]] && git fetch --quiet --depth=1 origin "$BRANCH" \
+            && git diff --quiet FETCH_HEAD -- package.json pnpm-lock.yaml; then
+            echo "The open pull request already contains this fix"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add package.json pnpm-lock.yaml
+          git commit -m "fix(deps): patch known vulnerabilities"
+          git push --force origin "$BRANCH"
+          if [[ "$open" == 0 ]]; then
+            gh pr create --base main --head "$BRANCH" --title "fix(deps): patch known vulnerabilities" \
+              --body "Automatic same-major fixes for \`pnpm audit\` findings (\`scripts/fix-vulnerabilities.mjs\`). Please review and merge."
+          fi
+
+      - name: Report what needs a human
+        run: |
+          report="$RUNNER_TEMP/remaining.md"
+          if [[ ! -s "$report" ]]; then exit 0; fi
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=Vulnerabilities need a human::See the run summary."
+          exit 1
+
+  python:
+    name: Audit Python dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      # Python has no lockfile: every image build installs the newest versions.
+      # A finding here therefore has no compatible fix and needs a human.
+      - name: Audit
+        run: |
+          set -o pipefail
+          pip install --quiet pip-audit
+          pip-audit services/analysis | tee -a "$GITHUB_STEP_SUMMARY"

@@ -40,6 +40,11 @@ publishes a static "Wrapped" site. Of particular interest:
 
 - **Dependabot** version updates across npm (web/mcp), pip, Docker base
   images, and GitHub Actions — see [`.github/dependabot.yml`](.github/dependabot.yml).
+- **Security fixes** ([`security-fixes.yml`](.github/workflows/security-fixes.yml))
+  audits npm and Python daily. It fixes npm findings (transitive ones too) within
+  the same major in one pull request; a human merges it. The run
+  turns red for whatever it cannot fix. Needs the secret `WRAPPED_DATA_PAT`
+  (`scripts/renew-deploy-secrets.sh data`).
 - **CodeQL** code scanning for JavaScript/TypeScript and Python on every push and
   PR to `main`, plus a weekly scheduled scan.
 - **Dependency Review** on pull requests fails the build on newly-introduced

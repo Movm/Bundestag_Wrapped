@@ -8,7 +8,8 @@
 #   COOLIFY_API_TOKEN  Coolify Cloud API token — triggers the redeploy
 #   WRAPPED_DATA_PAT   fine-grained PAT of Movm for this repository only,
 #                      Contents + Pull requests write — lets wrapped-refresh.yml
-#                      push data branches and open their pull requests
+#                      push data branches and open their pull requests, and
+#                      security-fixes.yml open its pull request
 #
 # Neither GitHub nor Coolify can create tokens via API, so the script opens
 # their pages, you paste the token, and it is checked before it is stored.
