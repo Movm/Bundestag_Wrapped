@@ -2,7 +2,7 @@
 
 import click
 
-from .commands import analyze, download, wrapped, evaluate
+from .commands import analyze, download, wrapped, evaluate, weekly
 
 
 @click.group()
@@ -60,6 +60,9 @@ main.add_command(wrapped.generate_edition)
 
 # Register commands from evaluate.py
 main.add_command(evaluate.evaluate_parser)
+
+# Register commands from weekly.py
+main.add_command(weekly.weekly_summary)
 
 
 if __name__ == "__main__":
