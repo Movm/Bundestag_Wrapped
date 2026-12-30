@@ -266,8 +266,8 @@ importers:
   services/mcp:
     dependencies:
       '@mistralai/mistralai':
-        specifier: ^4.1.0
-        version: 4.1.0(@opentelemetry/api@1.9.1)
+        specifier: ^4.3.0
+        version: 4.3.0(@opentelemetry/api@1.9.1)
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)
@@ -1985,8 +1985,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@mistralai/mistralai@4.1.0':
-    resolution: {integrity: sha512-07Ys68l6MtnTZrfJzyh1PIFdUz7hZkUeNGhljmIIYZCwSHVzyDrfW0KOPMiPvLf7J60sWmjKhH1Tvb29M9O7uw==}
+  '@mistralai/mistralai@4.3.0':
+    resolution: {integrity: sha512-EyIV5ug+kNjlwR8XkGAWdFRn1rGfYG8PCup40kKHrCNTSi7Pj3h6WaB/fFjfZINiXbjtw8ukVLrX4tJYfOFwLA==}
     peerDependencies:
       '@aws-sdk/client-s3': ^3.300.0
       '@azure/identity': ^4.0.0
@@ -7065,6 +7065,18 @@ packages:
       utf-8-validate:
         optional: true
 
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   xcode@4.0.0:
     resolution: {integrity: sha512-dDaoWzc9EP2fp9FS9PVZUkyvFxY4y1TOV9pcKaKLk++Ei/qb97XDFEVP7GnW7Osii/TzVABJ0jq2F+9/lq0TVA==}
     engines: {node: '>=14.17.0'}
@@ -9487,11 +9499,11 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@mistralai/mistralai@4.1.0(@opentelemetry/api@1.9.1)':
+  '@mistralai/mistralai@4.3.0(@opentelemetry/api@1.9.1)':
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.3(zod@4.6.7)
       '@opentelemetry/semantic-conventions': 1.45.0
-      ws: 8.23.0
+      ws: 8.23.4
       zod: 4.6.7
       zod-to-json-schema: 3.25.2(zod@4.6.7)
     optionalDependencies:
@@ -12940,7 +12952,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.23.0
+      ws: 8.23.4
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -15342,6 +15354,8 @@ snapshots:
   ws@7.5.16: {}
 
   ws@8.23.0: {}
+
+  ws@8.23.4: {}
 
   xcode@4.0.0:
     dependencies:
